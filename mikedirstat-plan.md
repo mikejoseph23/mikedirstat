@@ -25,7 +25,7 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 |-----------|-------|--------|----------------|-------|
 | [1. Project Foundation](#milestone-1-project-foundation) | Sonnet | ✅ Complete | 7 | Repo at `~/git/mikedirstat`, package, app bundle scripts |
 | [2. Spike: APFS Size Accuracy](#milestone-2-spike-apfs-size-accuracy) | Opus | 🔄 In Progress | — | Risk prototype, parallel with 3 |
-| [3. Spike: Treemap Rendering at Scale](#milestone-3-spike-treemap-rendering-at-scale) | Opus | 🔄 In Progress | — | Risk prototype, parallel with 2 |
+| [3. Spike: Treemap Rendering at Scale](#milestone-3-spike-treemap-rendering-at-scale) | Opus | ✅ Complete | 29 | Risk prototype, parallel with 2 |
 | [4. Spike Review and Architecture Lock](#milestone-4-spike-review-and-architecture-lock) | Opus | ⬜ Not Started | — | **User gate**, go/no-go |
 | [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | ⬜ Not Started | — | Progressive store, soft delete, largest milestone |
 | [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | ⬜ Not Started | — | Unit + integration |
@@ -233,21 +233,21 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 Risk prototype. Answer: can a squarified, cushion-shaded treemap of a multi-million node tree redraw fast enough, and with which renderer?
 
-- [ ] `mds synth`: generate synthetic trees of 1M, 5M and 10M nodes with realistic shape (heavy-tailed file sizes, mixed depth, a few folders with 100k+ children, about 200 distinct extensions). Deterministic from a seed.
-- [ ] Prototype the compact `FileTree` store well enough to hold the synthetic trees: integer IDs assigned at append and never changed, a name arena, and each directory's children appended as one contiguous block in arrival order (not sorted). Report bytes per node. (P1-01)
-- [ ] Prototype the `sizeOrder` permutation: one 32-bit entry per node, grouped by parent, sorted by size descending, built in parallel. Report its build time and confirm the extra 4 bytes per node. (P2-01)
-- [ ] Implement squarified layout (Bruls, Huizing, van Wijk) over the store, reading child order from `sizeOrder` instead of assuming the children are physically pre-sorted. (P2-01)
-- [ ] Implement sub-pixel culling: stop descending when a rectangle falls below a pixel threshold, and report how many leaf rectangles are actually drawn at each tree size. This is the key lever, since drawn rectangles are bounded by pixels, not by node count.
-- [ ] Implement cushion shading (van Wijk and van de Wetering, the WinDirStat look): per-leaf parabolic surface coefficients accumulated down the hierarchy, diffuse lighting from a fixed light direction.
-- [ ] Renderer A (Core Graphics path): rasterize cushions on the CPU into a bitmap in parallel tiles, present as a `CGImage` layer.
-- [ ] Renderer B (Metal): instanced quads with the cushion evaluated in the fragment shader. Note that `swift build` does not compile `.metal` files, so compile the shader from source at runtime or precompile it in a script, and report which.
-- [ ] `mds bench`: time layout and render separately for both renderers at 1M, 5M, 10M nodes and at 1500 x 800, 3000 x 1600 and 5000 x 2800 pixels. Report median and worst of 20 runs.
-- [ ] Bench the zoom cases, since zoom is in v1: layout and render rooted at a subfolder, and the on-demand lookup of one node's exact rectangle by walking the layout along its path (including through a folder with 100k+ children). (P1-18, P2-12)
-- [ ] Prototype hit testing (point to node) and measure it. Prototype highlighting all leaves of one extension as an overlay, and measure it.
-- [ ] Prototype live-resize behavior: scale the stale image during the drag, re-render on settle. Measure settle latency.
-- [ ] `mds render`: write offscreen PNGs so the look can be judged without an app. Produce exactly these two files from the same 5M synthetic tree at 3000 x 1600: `/Users/michaeljosephwork/git/mikedirstat/.orchestrator/mikedirstat/screenshots/spike-treemap-coregraphics.png` and `/Users/michaeljosephwork/git/mikedirstat/.orchestrator/mikedirstat/screenshots/spike-treemap-metal.png`. If a renderer cannot legitimately produce its image, skip the file and report that. Do not fake one.
-- [ ] Write findings to `/Users/michaeljosephwork/git/mikedirstat/spike-treemap-rendering-findings.md`: benchmark tables, bytes per node, drawn-rectangle counts, and a recommendation (renderer, culling threshold, whether the budgets in [Architecture Overview](#architecture-overview) hold).
-- [ ] Commit on `develop`.
+- [x] `mds synth`: generate synthetic trees of 1M, 5M and 10M nodes with realistic shape (heavy-tailed file sizes, mixed depth, a few folders with 100k+ children, about 200 distinct extensions). Deterministic from a seed.
+- [x] Prototype the compact `FileTree` store well enough to hold the synthetic trees: integer IDs assigned at append and never changed, a name arena, and each directory's children appended as one contiguous block in arrival order (not sorted). Report bytes per node. (P1-01)
+- [x] Prototype the `sizeOrder` permutation: one 32-bit entry per node, grouped by parent, sorted by size descending, built in parallel. Report its build time and confirm the extra 4 bytes per node. (P2-01)
+- [x] Implement squarified layout (Bruls, Huizing, van Wijk) over the store, reading child order from `sizeOrder` instead of assuming the children are physically pre-sorted. (P2-01)
+- [x] Implement sub-pixel culling: stop descending when a rectangle falls below a pixel threshold, and report how many leaf rectangles are actually drawn at each tree size. This is the key lever, since drawn rectangles are bounded by pixels, not by node count.
+- [x] Implement cushion shading (van Wijk and van de Wetering, the WinDirStat look): per-leaf parabolic surface coefficients accumulated down the hierarchy, diffuse lighting from a fixed light direction.
+- [x] Renderer A (Core Graphics path): rasterize cushions on the CPU into a bitmap in parallel tiles, present as a `CGImage` layer.
+- [x] Renderer B (Metal): instanced quads with the cushion evaluated in the fragment shader. Note that `swift build` does not compile `.metal` files, so compile the shader from source at runtime or precompile it in a script, and report which.
+- [x] `mds bench`: time layout and render separately for both renderers at 1M, 5M, 10M nodes and at 1500 x 800, 3000 x 1600 and 5000 x 2800 pixels. Report median and worst of 20 runs.
+- [x] Bench the zoom cases, since zoom is in v1: layout and render rooted at a subfolder, and the on-demand lookup of one node's exact rectangle by walking the layout along its path (including through a folder with 100k+ children). (P1-18, P2-12)
+- [x] Prototype hit testing (point to node) and measure it. Prototype highlighting all leaves of one extension as an overlay, and measure it.
+- [x] Prototype live-resize behavior: scale the stale image during the drag, re-render on settle. Measure settle latency.
+- [x] `mds render`: write offscreen PNGs so the look can be judged without an app. Produce exactly these two files from the same 5M synthetic tree at 3000 x 1600: `/Users/michaeljosephwork/git/mikedirstat/.orchestrator/mikedirstat/screenshots/spike-treemap-coregraphics.png` and `/Users/michaeljosephwork/git/mikedirstat/.orchestrator/mikedirstat/screenshots/spike-treemap-metal.png`. If a renderer cannot legitimately produce its image, skip the file and report that. Do not fake one.
+- [x] Write findings to `/Users/michaeljosephwork/git/mikedirstat/spike-treemap-rendering-findings.md`: benchmark tables, bytes per node, drawn-rectangle counts, and a recommendation (renderer, culling threshold, whether the budgets in [Architecture Overview](#architecture-overview) hold).
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -914,6 +914,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-17 18:10** - [Milestone 3](#milestone-3-spike-treemap-rendering-at-scale) complete (29 min, Opus, commits `cdd7aa6` and `0b54621`, fast-forwarded into `develop`; build green, 10 tests pass). Every treemap and memory budget holds with a wide margin: at 5M nodes and 3000x1600, layout plus render takes 10.3 ms against a 150 ms budget; finalize about 30 ms; store 52 B/node including `sizeOrder` (budget 104); highlight 2.5 ms; hit test about 0.3 microseconds; resize settle 9 to 13 ms. Recommendation: Core Graphics renderer (Metal kept as fallback, shader compiled at runtime) with a 1 px² culling threshold. Gap for [Milestone 10](#milestone-10-treemap-view): extension matches folded into remainder tiles or culled folders are not highlighted. `mds bench` now times the treemap; check it against Milestone 2's scanner timing at merge. Findings: `spike-treemap-rendering-findings.md`.
 
 **2026-11-17 17:45** - [Milestone 1](#milestone-1-project-foundation) complete (7 min, commit `d3baa8e`, Sonnet). Git repo on `develop` with `main` at the same commit, no remote. `Package.swift` declares all six targets; `swift build` and `swift test` green (XCTest, one test per test target). `make-app.sh` signs with `Developer ID Application: INTERAPP DEVELOPMENT, INC.`; ad hoc fallback with the `.dev` bundle ID verified. App window launches from `./scripts/run.sh`. `mds` stubs (`scan`, `bench`, `render`, `synth`) each in their own file. Notes: hardened runtime comes from `codesign --options runtime` (entitlements only set sandbox off); native-arch build only until Milestone 16. Dispatched Milestones 2 and 3 in parallel (Opus, separate worktrees).
 
