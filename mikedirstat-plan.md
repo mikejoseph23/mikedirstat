@@ -23,9 +23,9 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 
 | Milestone | Model | Status | Duration (min) | Notes |
 |-----------|-------|--------|----------------|-------|
-| [1. Project Foundation](#milestone-1-project-foundation) | Sonnet | 🔄 In Progress | — | Repo at `~/git/mikedirstat`, package, app bundle scripts |
-| [2. Spike: APFS Size Accuracy](#milestone-2-spike-apfs-size-accuracy) | Opus | ⬜ Not Started | — | Risk prototype, parallel with 3 |
-| [3. Spike: Treemap Rendering at Scale](#milestone-3-spike-treemap-rendering-at-scale) | Opus | ⬜ Not Started | — | Risk prototype, parallel with 2 |
+| [1. Project Foundation](#milestone-1-project-foundation) | Sonnet | ✅ Complete | 7 | Repo at `~/git/mikedirstat`, package, app bundle scripts |
+| [2. Spike: APFS Size Accuracy](#milestone-2-spike-apfs-size-accuracy) | Opus | 🔄 In Progress | — | Risk prototype, parallel with 3 |
+| [3. Spike: Treemap Rendering at Scale](#milestone-3-spike-treemap-rendering-at-scale) | Opus | 🔄 In Progress | — | Risk prototype, parallel with 2 |
 | [4. Spike Review and Architecture Lock](#milestone-4-spike-review-and-architecture-lock) | Opus | ⬜ Not Started | — | **User gate**, go/no-go |
 | [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | ⬜ Not Started | — | Progressive store, soft delete, largest milestone |
 | [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | ⬜ Not Started | — | Unit + integration |
@@ -180,20 +180,20 @@ These apply to every milestone.
 
 Stand up the repo and a buildable, launchable empty app so every later milestone has a place to put code and a way to run it.
 
-- [ ] Precondition: the project folder is `/Users/michaeljosephwork/git/mikedirstat` (the user moves it there from the Desktop before this milestone). If the working directory is anywhere else, stop and tell the user. Do not move it yourself, and do not touch `~/git/macdirstat`, which is a different project. (P1-56)
-- [ ] `git init -b develop` in `/Users/michaeljosephwork/git/mikedirstat`; create `main` from the first commit; no remote and no push.
-- [ ] Add `.gitignore` covering `.build/`, `build/`, `dist/`, `.swiftpm/`, `.DS_Store`, `.orchestrator/`, `.claude/settings.local.json`.
-- [ ] Create `Package.swift` with `swift-tools-version: 6.0`, Swift 6 language mode, strict concurrency and `platforms: [.macOS(.v15)]`, declaring **all** targets up front so later milestones do not need to edit it: `DirStatCore`, `DirStatUI`, `MikeDirStat`, `mds`, `DirStatCoreTests`, `DirStatUITests`. (P1-59, P2-18)
-- [ ] Add a placeholder source file and one passing test per target so `swift build` and `swift test` are green.
-- [ ] Add `Sources/MikeDirStat/Info.plist` (bundle ID `com.interappdev.mikedirstat`, version 0.1.0, minimum system version 15.0) and `MikeDirStat.entitlements` (hardened runtime, not sandboxed).
-- [ ] Write `scripts/make-app.sh`: builds and assembles `build/MikeDirStat.app` and signs it with a **stable** identity. The identity is `SIGN_ID` if set, otherwise the first `Developer ID Application` identity found in the keychain (the same discovery `~/git/mikedown/packages/desktop/deploy/build-mac.sh` uses). A stable signature matters because macOS drops the Full Disk Access grant when the code signature changes, and using the Developer ID for dev builds lets dev and release builds share one grant. (P1-36)
-- [ ] If no identity is found, `make-app.sh` falls back to ad hoc signing with a printed warning **and** switches the bundle ID to `com.interappdev.mikedirstat.dev`, so an unstable signature never disturbs the release build's grant or preferences. The script always prints the identity and bundle ID it used. (P1-36, P2-17)
-- [ ] Write `scripts/run.sh`: runs `make-app.sh`, then `open build/MikeDirStat.app`.
-- [ ] Minimal SwiftUI `App` with one empty window titled MikeDirStat that launches from `./scripts/run.sh`.
-- [ ] `mds` CLI skeleton with `swift-argument-parser` subcommands stubbed: `scan`, `bench`, `render`, `synth`.
-- [ ] Create project `CLAUDE.md`: build and run commands, the layout above, the toolchain floor rule, and the applicable global rules (branching, no AI attribution, commit without asking but never push, working files in root, lowercase-hyphenated doc names, markdown rules, testing philosophy, ZOMBIE blocks). Skip the .NET and SQL rules.
-- [ ] Create `BACKLOG.md` seeded from the [Post-MVP Backlog](#post-mvp-backlog), and a short `README.md`.
-- [ ] Commit on `develop`.
+- [x] Precondition: the project folder is `/Users/michaeljosephwork/git/mikedirstat` (the user moves it there from the Desktop before this milestone). If the working directory is anywhere else, stop and tell the user. Do not move it yourself, and do not touch `~/git/macdirstat`, which is a different project. (P1-56)
+- [x] `git init -b develop` in `/Users/michaeljosephwork/git/mikedirstat`; create `main` from the first commit; no remote and no push.
+- [x] Add `.gitignore` covering `.build/`, `build/`, `dist/`, `.swiftpm/`, `.DS_Store`, `.orchestrator/`, `.claude/settings.local.json`.
+- [x] Create `Package.swift` with `swift-tools-version: 6.0`, Swift 6 language mode, strict concurrency and `platforms: [.macOS(.v15)]`, declaring **all** targets up front so later milestones do not need to edit it: `DirStatCore`, `DirStatUI`, `MikeDirStat`, `mds`, `DirStatCoreTests`, `DirStatUITests`. (P1-59, P2-18)
+- [x] Add a placeholder source file and one passing test per target so `swift build` and `swift test` are green.
+- [x] Add `Sources/MikeDirStat/Info.plist` (bundle ID `com.interappdev.mikedirstat`, version 0.1.0, minimum system version 15.0) and `MikeDirStat.entitlements` (hardened runtime, not sandboxed).
+- [x] Write `scripts/make-app.sh`: builds and assembles `build/MikeDirStat.app` and signs it with a **stable** identity. The identity is `SIGN_ID` if set, otherwise the first `Developer ID Application` identity found in the keychain (the same discovery `~/git/mikedown/packages/desktop/deploy/build-mac.sh` uses). A stable signature matters because macOS drops the Full Disk Access grant when the code signature changes, and using the Developer ID for dev builds lets dev and release builds share one grant. (P1-36)
+- [x] If no identity is found, `make-app.sh` falls back to ad hoc signing with a printed warning **and** switches the bundle ID to `com.interappdev.mikedirstat.dev`, so an unstable signature never disturbs the release build's grant or preferences. The script always prints the identity and bundle ID it used. (P1-36, P2-17)
+- [x] Write `scripts/run.sh`: runs `make-app.sh`, then `open build/MikeDirStat.app`.
+- [x] Minimal SwiftUI `App` with one empty window titled MikeDirStat that launches from `./scripts/run.sh`.
+- [x] `mds` CLI skeleton with `swift-argument-parser` subcommands stubbed: `scan`, `bench`, `render`, `synth`.
+- [x] Create project `CLAUDE.md`: build and run commands, the layout above, the toolchain floor rule, and the applicable global rules (branching, no AI attribution, commit without asking but never push, working files in root, lowercase-hyphenated doc names, markdown rules, testing philosophy, ZOMBIE blocks). Skip the .NET and SQL rules.
+- [x] Create `BACKLOG.md` seeded from the [Post-MVP Backlog](#post-mvp-backlog), and a short `README.md`.
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -914,6 +914,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-17 17:45** - [Milestone 1](#milestone-1-project-foundation) complete (7 min, commit `d3baa8e`, Sonnet). Git repo on `develop` with `main` at the same commit, no remote. `Package.swift` declares all six targets; `swift build` and `swift test` green (XCTest, one test per test target). `make-app.sh` signs with `Developer ID Application: INTERAPP DEVELOPMENT, INC.`; ad hoc fallback with the `.dev` bundle ID verified. App window launches from `./scripts/run.sh`. `mds` stubs (`scan`, `bench`, `render`, `synth`) each in their own file. Notes: hardened runtime comes from `codesign --options runtime` (entitlements only set sandbox off); native-arch build only until Milestone 16. Dispatched Milestones 2 and 3 in parallel (Opus, separate worktrees).
 
 **2026-11-17 17:08** - Planning interview and edge-case review folded into the plan. Interview decisions: repo at `~/git/mikedirstat` (private GitHub repo `mikedirstat`), bundle ID `com.interappdev.mikedirstat`, macOS 15+, local sign and notarize with CI limited to build and test, DMG published to the user's own server through LymeDeploy, progressive tree with the treemap drawn at scan end and Stop keeping partial results, treemap zoom with a breadcrumb, Trash with no confirmation plus Undo, decimal units with a binary setting. All 79 answers in `mikedirstat-edge-cases.md` were integrated as tasks and test items, tagged by ID, and every contradiction it listed was fixed (see [Milestone 5](#milestone-5-core-model-and-parallel-scanner), [7](#milestone-7-app-shell-pick-and-scan-full-disk-access), [10](#milestone-10-treemap-view), [13](#milestone-13-file-actions), [16](#milestone-16-build-and-release-pipeline), [17](#milestone-17-final-regression-and-release-candidate)). No milestones were added or renumbered; the store design changed (stable IDs, `sizeOrder`, soft delete, mutation gate, see [Architecture Overview](#architecture-overview)). [Open Questions / Assumptions](#open-questions--assumptions) now lists resolved decisions, vetoable defaults and the few open items. Nothing built yet and nothing committed. Next step: user moves the folder to `~/git/mikedirstat`, then [Milestone 1](#milestone-1-project-foundation).
 
