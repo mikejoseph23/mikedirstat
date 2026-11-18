@@ -389,6 +389,13 @@ final class TreemapNSView: NSView {
         }
     }
 
+    /// The file actions menu (Milestone 13): a right-click selects the tile first.
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard let app, app.state.isLoaded, let t = tile(at: event) else { return nil }
+        app.selection.select(t.node, origin: .treemap)
+        return FileActionMenu.forTreemap(app: app)
+    }
+
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let t = trackingArea { removeTrackingArea(t) }

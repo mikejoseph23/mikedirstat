@@ -11,7 +11,10 @@ struct MikeDirStatApp: App {
                 .environment(app)
         }
         .defaultSize(width: 1180, height: 780)
-        .commands { ShellCommands(app: app) }
+        .commands {
+            ShellCommands(app: app)
+            ActionCommands(app: app)
+        }
 
         Settings {
             SettingsView()

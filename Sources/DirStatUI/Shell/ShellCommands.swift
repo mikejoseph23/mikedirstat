@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Menu bar commands: New Scan (Command-N), Choose Folder (Command-O), Rescan (Command-R) and
+/// Menu bar commands: New Scan (Command-N), Choose Folder (Command-O), Rescan (Shift-Command-R;
+/// Command-R is Reveal in Finder, Milestone 13) and
 /// Stop Scan (Command-Period). Bare Escape never stops a scan (P1-10). The standard window,
 /// edit and help menus come from SwiftUI.
 public struct ShellCommands: Commands {
@@ -19,7 +20,7 @@ public struct ShellCommands: Commands {
         }
         CommandMenu("Scan") {
             Button("Rescan") { app.rescan() }
-                .keyboardShortcut("r", modifiers: .command)
+                .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(!app.canRescan)
             Button("Stop Scan") { app.stop() }
                 .keyboardShortcut(".", modifiers: .command)

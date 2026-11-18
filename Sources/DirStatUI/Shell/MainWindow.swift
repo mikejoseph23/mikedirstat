@@ -37,6 +37,7 @@ public struct MainWindowView: View {
                         .zIndex(2)
                 }
             }
+            .overlay(alignment: .bottom) { ActionNoticeOverlay() }
             .overlay(alignment: .bottom) {
                 if let t = app.toast {
                     ToastView(text: t)
@@ -63,6 +64,7 @@ public struct MainWindowView: View {
                 .environment(app)
         }
         .background(WindowBridge(app: app))
+        .background(FileActionsBridge(app: app))
         .onAppear { app.launch() }
     }
 
@@ -85,7 +87,7 @@ public struct MainWindowView: View {
             } label: {
                 Label("Rescan", systemImage: "arrow.clockwise")
             }
-            .help("Rescan from scratch (⌘R)")
+            .help("Rescan from scratch (⇧⌘R)")
             .disabled(!app.canRescan)
             Button {
                 app.stop()
@@ -95,6 +97,7 @@ public struct MainWindowView: View {
             .help("Stop the scan and keep what was found (⌘.)")
             .disabled(!app.canStop)
         }
+        FileActionToolbarItems(app: app)
     }
 
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {

@@ -100,6 +100,7 @@ final class TreeOutlineController: NSObject, NSOutlineViewDataSource, NSOutlineV
         outline.autosaveName = TreeColumn.autosaveName
         outline.autosaveTableColumns = true
         outline.headerView?.menu = makeHeaderMenu()
+        outline.menu = FileActionMenu.forTree(app: app, outline: outline)
 
         outline.dataSource = self
         outline.delegate = self

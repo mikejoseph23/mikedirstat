@@ -58,6 +58,7 @@ struct StatusBar: View {
     private var loadedSummary: some View {
         let fmt = app.formatter
         let r = app.result!
+        _ = app.refreshTick   // totals change after Move to Trash and Undo (noteTreeMutated)
         return HStack(spacing: 12) {
             Sep()
             Text(fmt.string(app.tree?.size[0] ?? r.totalAllocated))
@@ -106,6 +107,7 @@ struct StatusBar: View {
         let fmt = app.formatter
         let notes = app.inaccessibleNotes
         HStack(spacing: 12) {
+            TrashChip()
             if StatusWording.showsAccessReminder(access: app.fullDiskAccess, notes: notes) {
                 HStack(spacing: 4) {
                     Image(systemName: "lock.open")
