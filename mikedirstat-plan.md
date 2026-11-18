@@ -35,8 +35,8 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [10. Treemap View](#milestone-10-treemap-view) | Opus | ✅ Complete | 24 | UI, zoom and breadcrumb |
 | [11. Extension List](#milestone-11-extension-list) | Opus | ✅ Complete | 11 | UI |
 | [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
-| [13. File Actions](#milestone-13-file-actions) | Opus | 🔄 In Progress | — | UI + model mutation, Trash with Undo |
-| [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
+| [13. File Actions](#milestone-13-file-actions) | Opus | ✅ Complete | 27 | UI + model mutation, Trash with Undo |
+| [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
 | [16. Build and Release Pipeline](#milestone-16-build-and-release-pipeline) | Sonnet | ✅ Complete | 45 | Local sign and notarize, publish scripts (dry run), CI tests only |
 | [17. Final Regression and Release Candidate](#milestone-17-final-regression-and-release-candidate) | Sonnet | ⬜ Not Started | — | Full pass, **user gate**, publish on the user's go |
@@ -409,7 +409,7 @@ The window, the scan flow, and the contracts the three panes plug into.
 
 - [x] Status bar: scanned root, total size, item count, scan duration, the scan time and its age ("Scanned 14:32, 25 min ago"), and the inaccessible counts by cause. There is no auto-refresh. A scan summary tooltip includes the "changed during scan" figure. (P1-48, P1-49)
 - [x] Status bar extras: "sizes approximate on this volume" when the size fallback was used; for volume-root scans "Scanned X of Y used" with a tooltip naming the usual gap (local snapshots and purgeable space, the other volumes in the container including swap, inaccessible folders). No synthetic "Unknown" or "Free Space" nodes. (P1-38, P1-40)
-- [x] Toolbar and menu bar: New Scan, Rescan (full), Stop Scan. Standard window, edit and help menus.
+- [x] Toolbar and menu bar: New Scan, Rescan (full, Shift-Command-R since Milestone 13 gave Command-R to Reveal in Finder), Stop Scan. Standard window, edit and help menus.
 - [x] Failure states that have nothing to show (root missing at scan start, zero readable items) get a clear, non-modal message. Failures mid-scan keep the partial results as described above.
 - [x] Light and dark mode both look intentional.
 - [x] Commit on `develop`.
@@ -598,37 +598,37 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Action layer and simple actions**
 
-- [ ] One action layer driven by `SelectionModel`, exposed identically through the tree context menu, the treemap context menu, the menu bar and the toolbar, with correct enabled and disabled states.
-- [ ] Availability by scan state: Reveal in Finder, Quick Look and Copy Path work during a scan. Move to Trash, Undo, Redo and every zoom command are disabled while scanning and finalizing, and enabled once loaded, including for partial results. (P1-05, P2-09)
-- [ ] Reveal in Finder (Command-R).
-- [ ] Quick Look: Space toggles `QLPreviewPanel` from both the tree and the treemap; the panel follows selection changes while open; Escape closes it first, before anything else Escape does. Quick Look is disabled for dataless files (it would download them). (P1-47, P2-14)
-- [ ] Copy Path (Option-Command-C), POSIX path to the pasteboard.
-- [ ] Zoom commands in the View menu: Zoom In (Command-Plus) jumps to the selected folder, or the selected file's parent; Zoom Out (Command-Minus) goes up one level; Reset Zoom (Command-0) returns to the scan root. The tree context menu gets "Zoom Treemap to Folder". (P1-13)
-- [ ] When any action finds its item missing, walk up to the topmost missing ancestor, detach that node from the model with a brief note, and create no undo entry. Drop any undo entries for its descendants at that moment. If the whole volume is gone, the action fails with "volume not available". (P1-41, P1-43, P1-49, P2-06)
+- [x] One action layer driven by `SelectionModel`, exposed identically through the tree context menu, the treemap context menu, the menu bar and the toolbar, with correct enabled and disabled states.
+- [x] Availability by scan state: Reveal in Finder, Quick Look and Copy Path work during a scan. Move to Trash, Undo, Redo and every zoom command are disabled while scanning and finalizing, and enabled once loaded, including for partial results. (P1-05, P2-09)
+- [x] Reveal in Finder (Command-R).
+- [x] Quick Look: Space toggles `QLPreviewPanel` from both the tree and the treemap; the panel follows selection changes while open; Escape closes it first, before anything else Escape does. Quick Look is disabled for dataless files (it would download them). (P1-47, P2-14)
+- [x] Copy Path (Option-Command-C), POSIX path to the pasteboard.
+- [x] Zoom commands in the View menu: Zoom In (Command-Plus) jumps to the selected folder, or the selected file's parent; Zoom Out (Command-Minus) goes up one level; Reset Zoom (Command-0) returns to the scan root. The tree context menu gets "Zoom Treemap to Folder". (P1-13)
+- [x] When any action finds its item missing, walk up to the topmost missing ancestor, detach that node from the model with a brief note, and create no undo entry. Drop any undo entries for its descendants at that moment. If the whole volume is gone, the action fails with "volume not available". (P1-41, P1-43, P1-49, P2-06)
 
 **Move to Trash**
 
-- [ ] Move to Trash (Command-Delete) for files and folders, with no confirmation dialog. Key-repeat events are ignored (`isARepeat`): each trash needs its own key press. (P1-26)
-- [ ] Decide the trash API by testing Finder's Put Back on macOS 15 and macOS 26 for items trashed with `FileManager.trashItem` and with `NSWorkspace.recycle`. Use whichever gives Put Back. If neither does, ship anyway (Undo covers the session), remove the Put Back expectation from the Milestone 14 checklist and the README, and record the finding in the worker summary. (P1-25)
-- [ ] All trash and restore operations run through `NSFileCoordinator` on one serial background queue, with the model updated on completion. Trash, Undo and Redo are disabled while an operation is in flight. (P1-30, P2-06)
-- [ ] Check right before trashing: the item must still exist and still be the same kind (file or folder); otherwise abort with a note. Do not compare file IDs, because a normal atomic save replaces them. (P1-29)
-- [ ] After a successful trash: detach the subtree through the mutation gate, which updates ancestor totals, item counts and extension stats; refresh the affected tree rows in place (no full reload, expansion state kept); re-layout the treemap; refresh the extension list; move selection to a sensible neighbor. (P1-20, P2-02)
-- [ ] Trash is disabled, with a tooltip saying why, for: the scan root, inaccessible nodes, mount point nodes, dataless files and cloud-only folders, nodes inside a Trash folder (`~/.Trash`, `/.Trashes`), and anything on a read-only volume (detected up front). (P1-24, P1-29, P1-47)
-- [ ] Trash is allowed for: symlinks (the link only), packages, ordinary folders that merely contain cloud-only items, folders that contain inaccessible children, and folders marked incomplete (the badge is visible; more than the shown size goes). (P1-29, P1-47)
-- [ ] Failures leave the model untouched. A volume with no Trash (common on network shares) shows "This volume has no Trash. Delete the item in Finder." There is no "delete immediately" in v1. Permission failures and locked files show the system error; there is no privilege escalation. (P1-24, P1-29)
-- [ ] Hard-linked files: trashing the owning link reassigns the bytes to a surviving link using the Milestone 4 rule, evaluated over non-tombstoned links only. The UI says "No space freed: other links to this file remain." When a file's link count exceeds the links seen in the scan, trashing its last seen link shows "Other links to this file exist outside the scanned folder; emptying the Trash will not free its space." Files flagged as clones trash with the note "may free less space than shown: this file shares blocks with copies"; their full size still leaves the totals (clone policy a). (P1-28, P2-10)
-- [ ] Status bar chip "In Trash this session: 1.2 GB" with an Open Trash button, because moving to the Trash frees nothing until the Trash is emptied. It adds on trash and redo, subtracts on undo, and resets on New Scan and Rescan. Items that free nothing (hard links, shared clones) add zero. Open Trash opens the Trash for the last trashed item's volume. No Empty Trash command in v1. If the scan root contains the Trash folder, its row is not updated until a Rescan. (P1-23, P2-15)
-- [ ] Trash while zoomed: an item inside the view re-lays out in place and the zoom stays. Trashing the zoom root itself moves selection to a neighbor, so the widen rule takes the zoom to the parent. A zoom root left empty stays put and shows the empty state. (P1-17)
+- [x] Move to Trash (Command-Delete) for files and folders, with no confirmation dialog. Key-repeat events are ignored (`isARepeat`): each trash needs its own key press. (P1-26)
+- [x] Decide the trash API by testing Finder's Put Back on macOS 15 and macOS 26 for items trashed with `FileManager.trashItem` and with `NSWorkspace.recycle`. Use whichever gives Put Back. If neither does, ship anyway (Undo covers the session), remove the Put Back expectation from the Milestone 14 checklist and the README, and record the finding in the worker summary. (P1-25)
+- [x] All trash and restore operations run through `NSFileCoordinator` on one serial background queue, with the model updated on completion. Trash, Undo and Redo are disabled while an operation is in flight. (P1-30, P2-06)
+- [x] Check right before trashing: the item must still exist and still be the same kind (file or folder); otherwise abort with a note. Do not compare file IDs, because a normal atomic save replaces them. (P1-29)
+- [x] After a successful trash: detach the subtree through the mutation gate, which updates ancestor totals, item counts and extension stats; refresh the affected tree rows in place (no full reload, expansion state kept); re-layout the treemap; refresh the extension list; move selection to a sensible neighbor. (P1-20, P2-02)
+- [x] Trash is disabled, with a tooltip saying why, for: the scan root, inaccessible nodes, mount point nodes, dataless files and cloud-only folders, nodes inside a Trash folder (`~/.Trash`, `/.Trashes`), and anything on a read-only volume (detected up front). (P1-24, P1-29, P1-47)
+- [x] Trash is allowed for: symlinks (the link only), packages, ordinary folders that merely contain cloud-only items, folders that contain inaccessible children, and folders marked incomplete (the badge is visible; more than the shown size goes). (P1-29, P1-47)
+- [x] Failures leave the model untouched. A volume with no Trash (common on network shares) shows "This volume has no Trash. Delete the item in Finder." There is no "delete immediately" in v1. Permission failures and locked files show the system error; there is no privilege escalation. (P1-24, P1-29)
+- [x] Hard-linked files: trashing the owning link reassigns the bytes to a surviving link using the Milestone 4 rule, evaluated over non-tombstoned links only. The UI says "No space freed: other links to this file remain." When a file's link count exceeds the links seen in the scan, trashing its last seen link shows "Other links to this file exist outside the scanned folder; emptying the Trash will not free its space." Files flagged as clones trash with the note "may free less space than shown: this file shares blocks with copies"; their full size still leaves the totals (clone policy a). (P1-28, P2-10)
+- [x] Status bar chip "In Trash this session: 1.2 GB" with an Open Trash button, because moving to the Trash frees nothing until the Trash is emptied. It adds on trash and redo, subtracts on undo, and resets on New Scan and Rescan. Items that free nothing (hard links, shared clones) add zero. Open Trash opens the Trash for the last trashed item's volume. No Empty Trash command in v1. If the scan root contains the Trash folder, its row is not updated until a Rescan. (P1-23, P2-15)
+- [x] Trash while zoomed: an item inside the view re-lays out in place and the zoom stays. Trashing the zoom root itself moves selection to a neighbor, so the widen rule takes the zoom to the parent. A zoom root left empty stays put and shows the empty state. (P1-17)
 
 **Undo and Redo**
 
-- [ ] Undo (Command-Z) and Redo (Shift-Command-Z) through `NSUndoManager`, available from any pane. The menu item reads "Undo Move to Trash of “name”". Redo is the same code path as trash. (P1-22)
-- [ ] Each undo entry stores the trash call's resulting URL, the original URL and the node ID, and is registered when the trash completes. Undo moves the item back, never overwrites anything, reattaches the node, and selects the restored item. (P1-21, P2-06)
-- [ ] Undo failures leave the model untouched, drop that undo entry, and say where the item is, with a "Show in Trash" button. Cases: something now exists at the original path; the original parent folder is gone; the volume is not mounted; the item is no longer at its Trash URL. (P1-21)
-- [ ] Put Back case: if the item is missing from the Trash but an item of the same kind is back at the original path, Undo treats it as restored and just reattaches the node. (P2-05)
-- [ ] Undo of a hard link trash re-runs the same ownership rule, so ownership returns to where it was with no saved state. (P1-28)
-- [ ] The undo stack is unlimited, strictly last-in-first-out (so a folder is restored before a file trashed inside it earlier), and belongs to the loaded tree: it is cleared silently on New Scan, Rescan and quit. The items stay in the Trash. (P1-22, P2-06)
-- [ ] Commit on `develop`.
+- [x] Undo (Command-Z) and Redo (Shift-Command-Z) through `NSUndoManager`, available from any pane. The menu item reads "Undo Move to Trash of “name”". Redo is the same code path as trash. (P1-22)
+- [x] Each undo entry stores the trash call's resulting URL, the original URL and the node ID, and is registered when the trash completes. Undo moves the item back, never overwrites anything, reattaches the node, and selects the restored item. (P1-21, P2-06)
+- [x] Undo failures leave the model untouched, drop that undo entry, and say where the item is, with a "Show in Trash" button. Cases: something now exists at the original path; the original parent folder is gone; the volume is not mounted; the item is no longer at its Trash URL. (P1-21)
+- [x] Put Back case: if the item is missing from the Trash but an item of the same kind is back at the original path, Undo treats it as restored and just reattaches the node. (P2-05)
+- [x] Undo of a hard link trash re-runs the same ownership rule, so ownership returns to where it was with no saved state. (P1-28)
+- [x] The undo stack is unlimited, strictly last-in-first-out (so a folder is restored before a file trashed inside it earlier), and belongs to the loaded tree: it is cleared silently on New Scan, Rescan and quit. The items stay in the Trash. (P1-22, P2-06)
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -770,6 +770,7 @@ Start: open `/Applications/MikeDirStat.app` (the installed release candidate, no
 - [ ] Walk the full loop once: select in tree, see it in treemap, double-click to zoom and use the breadcrumb to come back, highlight an extension, Quick Look, Reveal, Copy Path, Trash, totals update, Undo, totals restored.
 - [ ] Quit and relaunch. Expected: window layout, column setup and the units setting are restored.
 - [ ] One pass on macOS 15 (a Mac still on Sequoia, or a VM): install, launch, scan a folder, walk the loop above. (P1-61)
+- [ ] On macOS 15, trash a file from the app and use Put Back in Finder. Expected: it returns to its original folder (`FileManager.trashItem` was verified only on macOS 26 in Milestone 13). (P1-25)
 - [ ] User decides: ship (merge `develop` to `main` and publish), or list blockers.
 
 **Publish** (only after the user says ship; each step needs the user's go-ahead)
@@ -860,7 +861,7 @@ These came out of the edge-case review. They change visible behavior and are bui
 | Performance budgets (#18) | The numbers in [Architecture Overview](#architecture-overview) are planning targets, replaced by measured values at Milestone 4. |
 | Public download path | Assumed to be `https://www.iadev.net/mikedirstat/` with a minimal download page, following the other products. Confirm or change before Milestone 16; it is one value. |
 | Free or licensed | The plan assumes MikeDirStat is free with no license activation in v1, like MikeDown Desktop. If it should be sold through the licensing server, that is new scope. |
-| Finder's Put Back | Unverified for items trashed by an app. Milestone 13 tests it and the docs follow the result. (P1-25) |
+| Finder's Put Back | Milestone 13 chose `FileManager.trashItem`: on macOS 26.6.2 it writes Finder's Put Back records and `NSWorkspace.recycle` does not. macOS 15 is unverified, so it is checked in [Milestone 17](#milestone-17-final-regression-and-release-candidate). (P1-25) |
 | CI runner image | Whether GitHub still offers a macOS 15 image, and the current private-repo minute rate. Checked in Milestone 16. (P1-58, P1-59) |
 | macOS 15 test machine | Milestone 17 needs one hands-on pass on macOS 15. The user supplies a Mac still on Sequoia or a VM. (P1-61) |
 
@@ -924,6 +925,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 02:50** - [Milestone 13](#milestone-13-file-actions) complete (27 min, Opus, cherry-picked onto `develop`; 93 core tests and 162 UI tests pass). It adds Reveal in Finder, Quick Look, Copy Path, Move to Trash with no confirmation plus Undo and Redo, and the zoom commands, through one action layer (`app.actions: FileActions`). Trash API: `FileManager.trashItem`, because on macOS 26 it records Finder's Put Back location and `NSWorkspace.recycle` does not; macOS 15 is unverified, so a check was added to [Milestone 17](#milestone-17-final-regression-and-release-candidate) and Open Questions was updated. Rescan moved to Shift-Command-R because Command-R is Reveal in Finder ([Milestone 7](#milestone-7-app-shell-pick-and-scan-full-disk-access) item updated). It also fixed the status bar total and item count not updating after a trash. GUI check was by menu presses and screenshots only (`m13-*.png`); Space, Command-Delete, Escape and both context menus are unit-tested, and the [Milestone 14](#milestone-14-testing-actions-and-end-to-end-correctness) hands-on pass tries them. Only the worker's own temp files were trashed. Dispatched Milestone 14 (Sonnet) alongside Milestone 12.
 
 **2026-11-18 02:30** - [Milestone 9](#milestone-9-testing-shell-and-tree) complete, with the human gate bypassed per the user (19 min, Sonnet, cherry-picked onto `develop`; 93 core tests and 130 UI tests pass; only test files changed). New tests: the full state-machine transition table, the Escape-routing combinations, real mid-scan root-moved and force-detach tests, and the status wording matrix. Hands-on items verified by automation on the Developer ID build: start screen, `MDSFixture` load, home scan, Escape ignored mid-scan, Stop and Command-Period with the banner, badge and "Incomplete", Rescan, column sorts, units, Command-N then Escape, eject with results loaded, and light/dark (`m9-*.png`). **Need a person** (unchecked): Wi-Fi-off scan, iCloud Remove Download, SMB share, the first-run Full Disk Access sheet in the app, and the privacy-protected wording with access revoked; steps are in the processed M9 summary. Findings for [Milestone 15](#milestone-15-polish-performance-and-accessibility): the app quit once with no crash report, after an accessibility dump of the main window with a 9M-item tree loaded (not reproduced on a small tree); on the fixture volume the status bar reads "Scanned 42.6 MB of 21.5 MB used" because clones count per file (clone policy a), so the wording needs a clamp or an explanation. The held-mouse check was weak (no rows needed to swap); the pause logic is unit-tested. Dispatched [Milestone 12](#milestone-12-testing-treemap-and-extension-list) (Sonnet).
 
