@@ -27,9 +27,9 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [2. Spike: APFS Size Accuracy](#milestone-2-spike-apfs-size-accuracy) | Opus | ✅ Complete | 69 | Risk prototype, parallel with 3. 3 manual checks left for the user (findings §8, §10) | |
 | [3. Spike: Treemap Rendering at Scale](#milestone-3-spike-treemap-rendering-at-scale) | Opus | ✅ Complete | 29 | Risk prototype, parallel with 2 |
 | [4. Spike Review and Architecture Lock](#milestone-4-spike-review-and-architecture-lock) | Opus | ✅ Complete | 296 | **User gate**, go/no-go. Duration includes a long idle wait on a benchmark | |
-| [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | 🔄 In Progress | — | Progressive store, soft delete, largest milestone |
-| [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | ⬜ Not Started | — | Unit + integration |
-| [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | ⬜ Not Started | — | UI, freezes the pane contracts |
+| [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | ✅ Complete | 33 | Progressive store, soft delete, largest milestone |
+| [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | 🔄 In Progress | — | Unit + integration |
+| [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | 🔄 In Progress | — | UI, freezes the pane contracts |
 | [8. Directory Tree](#milestone-8-directory-tree) | Opus | ⬜ Not Started | — | UI, NSOutlineView, live during a scan |
 | [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
 | [10. Treemap View](#milestone-10-treemap-view) | Opus | ⬜ Not Started | — | UI, zoom and breadcrumb |
@@ -285,49 +285,49 @@ Production versions of the store and scanner, built on the locked decisions. Pro
 
 **Store**
 
-- [ ] `FileTree`: compact store with per-node parent, child range, name reference, allocated size, logical size, item count, modification time, extension ID and flags (directory, symlink, hard link, clone, dataless, inaccessible with its cause, package, mount point, incomplete, contains incomplete, tombstone).
-- [ ] Columns live in large virtual reservations (`mmap`, committed on first touch), so appending never reallocates or copies and indexing stays flat. Directory state and the pending counter go in a directory-only side table. (P1-01)
-- [ ] Stable IDs: a node's ID is assigned when it is appended and never changes. Each directory's direct children are appended as one contiguous block when its listing completes. There is no renumber pass, so selection, expansion state and outline wrappers survive from scanning into loaded. (P1-01)
-- [ ] Directory states: `pending` (found, not listed), `listed` (children known, descendants still scanning), `complete`. A folder never appears with only some of its children. A per-directory pending-descendant counter is rolled up with the sizes; the scan is done when the root's counter reaches zero. (P1-03)
-- [ ] Ownership during a scan: the main actor owns the store. Workers push completed directory batches onto a bounded handoff queue and block when it is full. The main actor drains it on the progress timer with a time budget per tick (about 8 ms), taking as many batches as fit and raising the budget while a backlog exists. (P1-01, P2-03)
-- [ ] Live roll-up: when a block is merged, its direct-file bytes and counts are added to every ancestor (cost is depth per directory, not per file). Live sizes are provisional until finalize. (P1-02)
-- [ ] Path reconstruction from a node ID, and node lookup from a path.
-- [ ] Lazily sorted child views per directory (size, name, item count, modified; ascending and descending), cached, and refreshable while sizes are still changing during a scan.
+- [x] `FileTree`: compact store with per-node parent, child range, name reference, allocated size, logical size, item count, modification time, extension ID and flags (directory, symlink, hard link, clone, dataless, inaccessible with its cause, package, mount point, incomplete, contains incomplete, tombstone).
+- [x] Columns live in large virtual reservations (`mmap`, committed on first touch), so appending never reallocates or copies and indexing stays flat. Directory state and the pending counter go in a directory-only side table. (P1-01)
+- [x] Stable IDs: a node's ID is assigned when it is appended and never changes. Each directory's direct children are appended as one contiguous block when its listing completes. There is no renumber pass, so selection, expansion state and outline wrappers survive from scanning into loaded. (P1-01)
+- [x] Directory states: `pending` (found, not listed), `listed` (children known, descendants still scanning), `complete`. A folder never appears with only some of its children. A per-directory pending-descendant counter is rolled up with the sizes; the scan is done when the root's counter reaches zero. (P1-03)
+- [x] Ownership during a scan: the main actor owns the store. Workers push completed directory batches onto a bounded handoff queue and block when it is full. The main actor drains it on the progress timer with a time budget per tick (about 8 ms), taking as many batches as fit and raising the budget while a backlog exists. (P1-01, P2-03)
+- [x] Live roll-up: when a block is merged, its direct-file bytes and counts are added to every ancestor (cost is depth per directory, not per file). Live sizes are provisional until finalize. (P1-02)
+- [x] Path reconstruction from a node ID, and node lookup from a path.
+- [x] Lazily sorted child views per directory (size, name, item count, modified; ascending and descending), cached, and refreshable while sizes are still changing during a scan.
 
 **Scanner**
 
-- [ ] `Scanner` with the locked API and concurrency model: bounded worker pool, one directory per unit of work, per-worker buffers handed over at directory granularity, and descriptor-relative opens with no-follow and directory-only flags so deep paths work and nothing is ever followed. Locked API: `getattrlistbulk` with options `FSOPT_ATTR_CMN_EXTENDED` only (never `FSOPT_PACK_INVAL_ATTRS` or `FSOPT_RETURN_REALDEV`), entries parsed by the returned-attributes mask, no private size or clone ID requested. (P1-48)
-- [ ] Scanner threads turn off dataless materialization with the per-thread I/O policy, so a scan never downloads anything. A cloud-only folder becomes a flagged, zero-size, non-expandable node. `EDEADLK` from open, listing or read means cloud-only, not downloaded. (P1-46)
-- [ ] Progress: lock-free counters (items, bytes, directories, errors by cause, changed during scan) plus current path, readable from the main actor at any time.
-- [ ] Cancellation: checked between directories and returns within 200 ms with no open descriptors left behind. A worker stuck in a system call (a consent prompt, a dead network mount) is abandoned: its late result is dropped using a scan generation token, its thread exits when the call returns, and a new scan gets a fresh pool. This is the one exception to "leaves no running tasks". (P1-34, P2-08)
-- [ ] Correctness rules from [Milestone 4](#milestone-4-spike-review-and-architecture-lock): allocated size, hard link dedupe with the deterministic owner rule, symlinks recorded but never followed, clone policy (a): plain allocated size, clones flagged from the extended flags only, volume boundary policy, dataless items never materialized.
-- [ ] Mount points found inside the scan root become flagged, zero-size, non-expandable nodes and are never entered. The Data volume firmlinks are the allowed exception when the root is `/`. (P1-39)
-- [ ] An explicitly chosen network or non-APFS root is allowed. The scanner checks which attributes each entry actually returned; where allocated size is missing it falls back to logical size rounded up to the volume block size and sets a "sizes approximate" flag on the result. Hard link and clone logic simply do not trigger where the filesystem has neither. (P1-38)
-- [ ] Root handling: a symlink chosen as the root is resolved once and the resolved path is recorded; a file is rejected as a root; a package is scanned like a folder. (P1-51)
-- [ ] Inaccessible folders become flagged nodes, are counted, and are never fatal. The cause is recorded per node and counted separately: `EPERM` (privacy protection) or `EACCES` (POSIX permissions). The scan result carries both counts. `EINTR` is retried up to 3 times before a folder is classified. (P1-33)
-- [ ] An entry that vanishes between listing and descending is dropped silently and counted in a separate "changed during scan" figure. It is not an inaccessible item and does not become a node. An entry swapped for a symlink or a file mid-scan is treated as vanished and never followed. (P1-48)
-- [ ] Ended early: Stop, an unmount of the root volume (watch for the notification), and a root that became unreachable (re-check after a burst of errors) all take one path that carries a reason. Directories still `pending` or mid-listing are flagged `incomplete` (a half-read listing is discarded) and their ancestors get `containsIncomplete`. Finalize still runs on what exists. (P1-08, P1-41)
-- [ ] Hold a `ProcessInfo` activity (user initiated, idle system sleep disabled) from scan start through finalize so a long scan is not throttled by App Nap or put to sleep. (P1-12)
-- [ ] No descriptors stay open after a scan ends, so the app never blocks an eject. (P1-43)
+- [x] `Scanner` with the locked API and concurrency model: bounded worker pool, one directory per unit of work, per-worker buffers handed over at directory granularity, and descriptor-relative opens with no-follow and directory-only flags so deep paths work and nothing is ever followed. Locked API: `getattrlistbulk` with options `FSOPT_ATTR_CMN_EXTENDED` only (never `FSOPT_PACK_INVAL_ATTRS` or `FSOPT_RETURN_REALDEV`), entries parsed by the returned-attributes mask, no private size or clone ID requested. (P1-48)
+- [x] Scanner threads turn off dataless materialization with the per-thread I/O policy, so a scan never downloads anything. A cloud-only folder becomes a flagged, zero-size, non-expandable node. `EDEADLK` from open, listing or read means cloud-only, not downloaded. (P1-46)
+- [x] Progress: lock-free counters (items, bytes, directories, errors by cause, changed during scan) plus current path, readable from the main actor at any time.
+- [x] Cancellation: checked between directories and returns within 200 ms with no open descriptors left behind. A worker stuck in a system call (a consent prompt, a dead network mount) is abandoned: its late result is dropped using a scan generation token, its thread exits when the call returns, and a new scan gets a fresh pool. This is the one exception to "leaves no running tasks". (P1-34, P2-08)
+- [x] Correctness rules from [Milestone 4](#milestone-4-spike-review-and-architecture-lock): allocated size, hard link dedupe with the deterministic owner rule, symlinks recorded but never followed, clone policy (a): plain allocated size, clones flagged from the extended flags only, volume boundary policy, dataless items never materialized.
+- [x] Mount points found inside the scan root become flagged, zero-size, non-expandable nodes and are never entered. The Data volume firmlinks are the allowed exception when the root is `/`. (P1-39)
+- [x] An explicitly chosen network or non-APFS root is allowed. The scanner checks which attributes each entry actually returned; where allocated size is missing it falls back to logical size rounded up to the volume block size and sets a "sizes approximate" flag on the result. Hard link and clone logic simply do not trigger where the filesystem has neither. (P1-38)
+- [x] Root handling: a symlink chosen as the root is resolved once and the resolved path is recorded; a file is rejected as a root; a package is scanned like a folder. (P1-51)
+- [x] Inaccessible folders become flagged nodes, are counted, and are never fatal. The cause is recorded per node and counted separately: `EPERM` (privacy protection) or `EACCES` (POSIX permissions). The scan result carries both counts. `EINTR` is retried up to 3 times before a folder is classified. (P1-33)
+- [x] An entry that vanishes between listing and descending is dropped silently and counted in a separate "changed during scan" figure. It is not an inaccessible item and does not become a node. An entry swapped for a symlink or a file mid-scan is treated as vanished and never followed. (P1-48)
+- [x] Ended early: Stop, an unmount of the root volume (watch for the notification), and a root that became unreachable (re-check after a burst of errors) all take one path that carries a reason. Directories still `pending` or mid-listing are flagged `incomplete` (a half-read listing is discarded) and their ancestors get `containsIncomplete`. Finalize still runs on what exists. (P1-08, P1-41)
+- [x] Hold a `ProcessInfo` activity (user initiated, idle system sleep disabled) from scan start through finalize so a long scan is not throttled by App Nap or put to sleep. (P1-12)
+- [x] No descriptors stay open after a scan ends, so the app never blocks an eject. (P1-43)
 
 **Finalize and statistics**
 
-- [ ] Finalize pass, for complete and partial scans alike: settle hard link owners, build `sizeOrder` in parallel, build `ExtensionStats`, assign the palette. No renumbering. Budget: 250 ms at 5M nodes. Subtotals may shift slightly at finalize; the root total does not. (P1-02, P2-01, P2-09)
-- [ ] The hard link group table outlives the scan. The owner rule is evaluated over the links that were seen and are not tombstoned, and the store can tell when a file's link count exceeds the links seen in the scan. (P1-28, P2-10)
-- [ ] `ExtensionStats`: per-extension bytes and file count. An extension is the text after the last dot, lowercased, if it is 1 to 16 characters, contains at least one letter and has no whitespace; otherwise the file goes in `(no extension)`. A name that starts with a dot and has no other dot has no extension. `archive.tar.gz` counts as `gz`. (P1-53)
-- [ ] Palette slots (the top extensions by bytes) are assigned at finalize and frozen for the life of the loaded tree, even if later mutations change the ranking. (P1-55)
+- [x] Finalize pass, for complete and partial scans alike: settle hard link owners, build `sizeOrder` in parallel, build `ExtensionStats`, assign the palette. No renumbering. Budget: 250 ms at 5M nodes. Subtotals may shift slightly at finalize; the root total does not. (P1-02, P2-01, P2-09)
+- [x] The hard link group table outlives the scan. The owner rule is evaluated over the links that were seen and are not tombstoned, and the store can tell when a file's link count exceeds the links seen in the scan. (P1-28, P2-10)
+- [x] `ExtensionStats`: per-extension bytes and file count. An extension is the text after the last dot, lowercased, if it is 1 to 16 characters, contains at least one letter and has no whitespace; otherwise the file goes in `(no extension)`. A name that starts with a dot and has no other dot has no extension. `archive.tar.gz` counts as `gz`. (P1-53)
+- [x] Palette slots (the top extensions by bytes) are assigned at finalize and frozen for the life of the loaded tree, even if later mutations change the ranking. (P1-55)
 
 **Mutation**
 
-- [ ] Detach and reattach API (soft delete) for later milestones: detaching marks the subtree's root as a tombstone and subtracts its totals from every ancestor and from the extension stats; the nodes stay in the store. Reattach clears the tombstone and adds the totals back. Cost is proportional to depth plus subtree size. Memory is reclaimed only by a new scan. (P1-20)
-- [ ] After a detach or reattach, re-run the hard link owner rule for the affected groups, and re-sort only the sibling groups along the ancestor chain in `sizeOrder`. (P1-28, P2-01)
-- [ ] Every consumer in the core skips tombstones: child counts, sorted child views, `sizeOrder`, path lookup, extension stats, item counts. (P2-04)
-- [ ] Mutation gate: after finalize the store is read-only except through a gate that cancels in-flight readers (layout, render) and waits for them to stop, mutates on the main actor, and bumps a generation number. Readers check cancellation often and results from an older generation are discarded. (P2-02)
+- [x] Detach and reattach API (soft delete) for later milestones: detaching marks the subtree's root as a tombstone and subtracts its totals from every ancestor and from the extension stats; the nodes stay in the store. Reattach clears the tombstone and adds the totals back. Cost is proportional to depth plus subtree size. Memory is reclaimed only by a new scan. (P1-20)
+- [x] After a detach or reattach, re-run the hard link owner rule for the affected groups, and re-sort only the sibling groups along the ancestor chain in `sizeOrder`. (P1-28, P2-01)
+- [x] Every consumer in the core skips tombstones: child counts, sorted child views, `sizeOrder`, path lookup, extension stats, item counts. (P2-04)
+- [x] Mutation gate: after finalize the store is read-only except through a gate that cancels in-flight readers (layout, render) and waits for them to stop, mutates on the main actor, and bumps a generation number. Readers check cancellation often and results from an older generation are discarded. (P2-02)
 
 **Harness**
 
-- [ ] `mds scan <path>` prints totals, top extensions, throughput, finalize time and peak memory, using the production scanner.
-- [ ] Commit on `develop`.
+- [x] `mds scan <path>` prints totals, top extensions, throughput, finalize time and peak memory, using the production scanner.
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -924,6 +924,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 00:45** - [Milestone 5](#milestone-5-core-model-and-parallel-scanner) complete (33 min, Opus, commit `7d387cb`; build green, 36 tests pass, Thread Sanitizer clean on the scanner and mutation gate tests). Measured against the locked budgets on the home folder (5.98M nodes): scan 24.5 s (4.4x `du`), peak memory 80.9 B/node, longest merge tick 7.4 ms, Stop 6 ms, finalize 38 to 47 ms (16 ms on the 5M synthetic tree), treemap layout plus render 12.1 ms. Memory right after finalize sits at the 80 B/node line (real names average 23 bytes); [Milestone 6](#milestone-6-testing-scanner-correctness-and-performance) re-measures and [Milestone 15](#milestone-15-polish-performance-and-accessibility) decides whether to tighten. Notes: the hard link key adds allocated size as a collision guard for `/`; `containsIncomplete` stays set after a detach; exFAT still returns allocated size, so the fallback is tested with `ScanOptions.ignoreAllocatedSize`. The spike engine moved to `mds scan spike`. Dispatched Milestones 6 (Sonnet) and 7 (Opus) in parallel, in separate worktrees.
 
 **2026-11-18 00:05** - [Milestone 4](#milestone-4-spike-review-and-architecture-lock) signed off by the user: the cushion look is fine, clone policy (a) (plain allocated size, matching `du`, clones flagged) is accepted, and it is a go for [Milestone 5](#milestone-5-core-model-and-parallel-scanner). Applied the 27 edits from the Milestone 4 worker across Decisions, [Architecture Overview](#architecture-overview) (locked budgets: finalize 250 ms, treemap 50 ms, memory 104 B/node peak), Milestones 5, 6, 9, 10, 12, 13 and 17, the [Post-MVP Backlog](#post-mvp-backlog) and [Open Questions](#open-questions--assumptions). **User direction: bypass every human testing gate from here to the end.** In Milestones 9, 12, 14 and 17 the workers run the hands-on checklists themselves, driving the app by automation where they can, and record anything they cannot verify without a person; nobody waits for sign-off. Pushing and any live publish or `lymedeploy` run still need the user's explicit go. Dispatched Milestone 5 (Opus).
 
