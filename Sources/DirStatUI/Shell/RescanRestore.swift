@@ -23,17 +23,32 @@ public struct RescanRestore: Sendable, Equatable {
         self.zoomRootPath = zoomRootPath
     }
 
-    /// The deepest node on `path` that exists in `tree` (the root at worst), for the zoom
-    /// fallback. Nil when `path` is not under the tree's root.
+    /// The deepest node on `path` that exists in `tree` and is worth zooming into (the root at
+    /// worst), for the zoom fallback. Nil when `path` is not under the tree's root.
+    ///
+    /// A folder the scan never listed (a partial result), a folder it could not read, and a
+    /// folder with no counted bytes that is not fully listed would show "was not
+    /// scanned" instead of the scanned area, so the restore skips them and falls back to the
+    /// nearest ancestor that was scanned.
     public static func deepestExisting(_ path: String, in tree: FileTree) -> NodeID? {
-        if let id = tree.node(atPath: path) { return id }
+        if let id = tree.node(atPath: path), isRestorable(id, in: tree) { return id }
         var p = path
         let root = tree.rootPath
         while p.count > root.count {
             p = (p as NSString).deletingLastPathComponent
-            if let id = tree.node(atPath: p) { return id }
+            if let id = tree.node(atPath: p), isRestorable(id, in: tree) { return id }
         }
         return p == root || path.hasPrefix(root) ? 0 : nil
+    }
+
+    /// True when zooming to `id` after a rescan shows scanned content: the root, or a folder
+    /// that was listed and is not an unreadable or still-empty-looking part of a partial scan.
+    static func isRestorable(_ id: NodeID, in tree: FileTree) -> Bool {
+        if id == 0 { return true }
+        guard let state = tree.directoryState(id) else { return true }  // a file: the caller checks
+        if state == .pending || tree.nodeFlags(id).contains(.inaccessible) { return false }
+        if tree.size[Int(id)] == 0 && state != .complete { return false }
+        return true
     }
 }
 
