@@ -6,7 +6,7 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 
 **Key objectives**
 
-- Scan a folder or volume in parallel, with a tree that fills in while the scan runs, live progress, and a Stop that keeps the partial results. Report sizes that match what is really on disk (allocated size, hard links counted once, symlinks not followed, APFS clones and sparse files handled).
+- Scan a folder or volume in parallel, with a tree that fills in while the scan runs, live progress, and a Stop that keeps the partial results. Report sizes that match what is really on disk (allocated size, hard links counted once, symlinks not followed, APFS clones flagged and sparse files handled).
 - Stay responsive at millions of nodes: tree expansion, treemap redraw, zoom, and selection sync must all feel instant.
 - Feel like a real Mac app: native controls, Quick Look, Finder integration, Move to Trash with Undo, light and dark mode, sensible keyboard shortcuts.
 
@@ -26,8 +26,8 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [1. Project Foundation](#milestone-1-project-foundation) | Sonnet | ✅ Complete | 7 | Repo at `~/git/mikedirstat`, package, app bundle scripts |
 | [2. Spike: APFS Size Accuracy](#milestone-2-spike-apfs-size-accuracy) | Opus | ✅ Complete | 69 | Risk prototype, parallel with 3. 3 manual checks left for the user (findings §8, §10) | |
 | [3. Spike: Treemap Rendering at Scale](#milestone-3-spike-treemap-rendering-at-scale) | Opus | ✅ Complete | 29 | Risk prototype, parallel with 2 |
-| [4. Spike Review and Architecture Lock](#milestone-4-spike-review-and-architecture-lock) | Opus | 🔄 Awaiting sign-off | 296 | **User gate**, go/no-go. Duration includes a long idle wait on a benchmark | |
-| [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | ⬜ Not Started | — | Progressive store, soft delete, largest milestone |
+| [4. Spike Review and Architecture Lock](#milestone-4-spike-review-and-architecture-lock) | Opus | ✅ Complete | 296 | **User gate**, go/no-go. Duration includes a long idle wait on a benchmark | |
+| [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | 🔄 In Progress | — | Progressive store, soft delete, largest milestone |
 | [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | ⬜ Not Started | — | Unit + integration |
 | [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | ⬜ Not Started | — | UI, freezes the pane contracts |
 | [8. Directory Tree](#milestone-8-directory-tree) | Opus | ⬜ Not Started | — | UI, NSOutlineView, live during a scan |
@@ -78,8 +78,8 @@ These are settled. Workers must not reopen them.
 
 - **From scratch.** No fork of `github.com/michaelstromberg/macdirstat` (about 67KB of Rust/egui, abandoned, non-native feel, too thin to salvage). The local clone at `~/git/macdirstat` is that project and is unrelated to this repo.
 - **Native Swift.** SwiftUI shell plus AppKit `NSOutlineView` for the tree (SwiftUI tree views bog down at millions of nodes).
-- **Treemap** drawn with Core Graphics or Metal. Which one is the output of [Milestone 3](#milestone-3-spike-treemap-rendering-at-scale).
-- **Scanner** uses `getattrlistbulk` or `FileManager` with prefetched resource keys, parallelized with a bounded worker pool. Which API is confirmed in [Milestone 2](#milestone-2-spike-apfs-size-accuracy).
+- **Treemap** drawn with Core Graphics (CPU cushion rasterizer into a `CGImage`), locked in [Milestone 4](#milestone-4-spike-review-and-architecture-lock). The Metal spike renderer stays in the repo, unwired, as the fallback.
+- **Scanner** uses `getattrlistbulk` with descriptor-relative opens on a pool of dedicated threads (min(8, performance cores)), locked in [Milestone 4](#milestone-4-spike-review-and-architecture-lock).
 - **No Rust, no cross-platform engine** in v1. The hard part is the native UI.
 - **Branches:** development on `develop`, `main` reserved for releases. No feature branches.
 
@@ -109,7 +109,7 @@ These are settled. Workers must not reopen them.
 
 ## Architecture Overview
 
-This is the starting hypothesis. [Milestone 4](#milestone-4-spike-review-and-architecture-lock) confirms or amends it from spike evidence.
+Locked at [Milestone 4](#milestone-4-spike-review-and-architecture-lock). Details and rationale: `architecture-decisions.md`.
 
 **Package layout** (SwiftPM only, no Xcode project, same pattern as `~/git/mac-resource-monitor`)
 
@@ -131,25 +131,27 @@ mikedirstat/
 
 **Data flow**
 
-1. `Scanner` walks the root with a bounded pool of workers, one directory per unit of work. The default going into Milestone 4 is dedicated scanner threads, with Swift concurrency used only for orchestration. Each completed directory listing is handed over as one batch on a bounded queue (workers block when it is full). Progress comes from atomic counters sampled by the UI on a timer.
+1. `Scanner` walks the root with a bounded pool of workers, one directory per unit of work. Workers are dedicated threads, min(8, performance cores) and at least 2, never all cores, with Swift concurrency used only for orchestration. Each completed directory listing is handed over as one batch on a bounded queue (workers block when it is full). Progress comes from atomic counters sampled by the UI on a timer.
 2. Results land in `FileTree`, a compact array-backed store (integer node IDs, names in a shared UTF-8 arena, no per-node Swift objects). A node's ID is assigned when it is appended and never changes. Each directory's direct children are appended as one contiguous block when its listing completes, so child ranges are contiguous without a renumber pass.
 3. During a scan the main actor owns the store. It drains the queue on the progress timer inside a time budget (about 8 ms per tick, raised while a backlog exists) and adds each block's bytes and counts to every ancestor, so the tree shows live sizes. Live sizes are provisional until finalize.
-4. Finalize runs when the scan completes or ends early. It settles hard link owners (and clone accounting), builds the `sizeOrder` permutation (one 32-bit entry per node, grouped by parent, giving size-descending child order without moving nodes), builds `ExtensionStats`, freezes the color palette, and triggers the first treemap render.
+4. Finalize runs when the scan completes or ends early. It settles hard link owners, builds the `sizeOrder` permutation (one 32-bit entry per node, grouped by parent, giving size-descending child order without moving nodes), builds `ExtensionStats`, freezes the color palette, and triggers the first treemap render.
 5. `AppState` (`@Observable`, main actor) owns the tree, the scan state and the single `SelectionModel` (selected node, highlighted extension, zoom root). All three panes read and write selection and zoom only through `SelectionModel`.
 6. After finalize the store is read-only except through a mutation gate: a mutation cancels any in-flight layout or render and waits for it to stop, mutates on the main actor, bumps a generation number, and starts a new layout. Results from an older generation are discarded. Move to Trash is a soft delete (the subtree root becomes a tombstone and its totals are subtracted from the ancestors), which is what makes Undo exact and cheap.
 7. The outline view creates lightweight item wrappers only for rows that have been expanded. The treemap lays out from the zoom root off the main thread, culls sub-pixel rectangles, rasterizes once, and draws selection and highlight as overlays so they never trigger a re-raster.
 
-**Performance budgets** (targets for a 5 million node tree on Apple Silicon, to be confirmed by the spikes)
+**Performance budgets** (5M nodes, locked at Milestone 4 from measured values with about 5x headroom for a base M-series Mac)
 
 | Area | Budget |
 |------|--------|
-| Scan throughput | At least as fast as `du -sk` on the same tree, warm cache |
-| Memory | 104 bytes per node or less, all structures included (100 plus 4 for `sizeOrder`) |
+| Scan throughput | At least 2x `du -sk` on the same tree, warm cache, default worker count (measured 4.4x) |
+| Memory | 104 bytes per node peak during a scan, 80 after finalize |
 | Main actor merge while scanning | About 8 ms per timer tick, no visible stall |
 | Stop | Returns within 200 ms |
-| Finalize, including the first treemap render | 1 second or less |
-| Treemap full layout + render (about 3000 x 1600 px) | 150 ms or less |
+| Finalize, including the first treemap render | 250 ms or less |
+| Treemap full layout + render (about 3000 x 1600 px) | 50 ms or less |
+| Treemap zoom render, resize settle | 50 ms or less |
 | Treemap selection or highlight change | 16 ms or less (overlay only, for items already laid out) |
+| Exact rectangle lookup for an undrawn item | 16 ms or less |
 | Treemap hit test | 1 ms or less |
 | Tree: expand a folder with 100k children | 200 ms or less |
 
@@ -262,14 +264,14 @@ Turn spike evidence into locked decisions before any production code is written.
 - [x] Read both findings docs and check each claim against the benchmark output (rerun `mds bench` and `./scripts/make-fixtures.sh --expected` rather than trusting the write-ups).
 - [x] Write `/Users/michaeljosephwork/git/mikedirstat/architecture-decisions.md` recording, each with a one-line rationale: scanner API; size definition and clone policy; hard link ownership rule (stated so it works over a subset of links); volume boundary policy and mount point detection; dataless file handling and the I/O policy; the errno split for inaccessible folders; the non-APFS size fallback; concurrency model (dedicated scanner threads unless Milestone 2 disproved it, worker count); `FileTree` layout (stable IDs, block-appended children, `sizeOrder`, tombstones) and measured bytes per node; treemap renderer; culling threshold; final performance budgets. (P1-01, P1-28, P2-01, P2-08)
 - [x] If any budget in [Architecture Overview](#architecture-overview) is missed, propose a specific mitigation (for example progressive rendering, level-of-detail, or a lower node cap) or a revised budget, and say which later milestones change.
-- [ ] Update this plan where the decisions change milestone content, and note the change in the [Progress Log](#progress-log--notes).
-- [ ] **Pause for user sign-off.** The orchestrator hands the user these absolute paths and waits:
+- [x] Update this plan where the decisions change milestone content, and note the change in the [Progress Log](#progress-log--notes).
+- [x] **Pause for user sign-off.** The orchestrator hands the user these absolute paths and waits:
   - `/Users/michaeljosephwork/git/mikedirstat/architecture-decisions.md`
   - `/Users/michaeljosephwork/git/mikedirstat/spike-apfs-sizes-findings.md`
   - `/Users/michaeljosephwork/git/mikedirstat/spike-treemap-rendering-findings.md`
   - `/Users/michaeljosephwork/git/mikedirstat/.orchestrator/mikedirstat/screenshots/spike-treemap-coregraphics.png`
   - `/Users/michaeljosephwork/git/mikedirstat/.orchestrator/mikedirstat/screenshots/spike-treemap-metal.png`
-- [ ] The user answers three questions: is the cushion look right, is the clone policy acceptable, go or no-go. Record the answers in the Progress Log. Do not dispatch Milestone 5 before approval.
+- [x] The user answers three questions: is the cushion look right, is the clone policy acceptable, go or no-go. Record the answers in the Progress Log. Do not dispatch Milestone 5 before approval.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -284,6 +286,7 @@ Production versions of the store and scanner, built on the locked decisions. Pro
 **Store**
 
 - [ ] `FileTree`: compact store with per-node parent, child range, name reference, allocated size, logical size, item count, modification time, extension ID and flags (directory, symlink, hard link, clone, dataless, inaccessible with its cause, package, mount point, incomplete, contains incomplete, tombstone).
+- [ ] Columns live in large virtual reservations (`mmap`, committed on first touch), so appending never reallocates or copies and indexing stays flat. Directory state and the pending counter go in a directory-only side table. (P1-01)
 - [ ] Stable IDs: a node's ID is assigned when it is appended and never changes. Each directory's direct children are appended as one contiguous block when its listing completes. There is no renumber pass, so selection, expansion state and outline wrappers survive from scanning into loaded. (P1-01)
 - [ ] Directory states: `pending` (found, not listed), `listed` (children known, descendants still scanning), `complete`. A folder never appears with only some of its children. A per-directory pending-descendant counter is rolled up with the sizes; the scan is done when the root's counter reaches zero. (P1-03)
 - [ ] Ownership during a scan: the main actor owns the store. Workers push completed directory batches onto a bounded handoff queue and block when it is full. The main actor drains it on the progress timer with a time budget per tick (about 8 ms), taking as many batches as fit and raising the budget while a backlog exists. (P1-01, P2-03)
@@ -293,15 +296,15 @@ Production versions of the store and scanner, built on the locked decisions. Pro
 
 **Scanner**
 
-- [ ] `Scanner` with the locked API and concurrency model: bounded worker pool, one directory per unit of work, per-worker buffers handed over at directory granularity, and descriptor-relative opens with no-follow and directory-only flags so deep paths work and nothing is ever followed. (P1-48)
-- [ ] Scanner threads turn off dataless materialization with the per-thread I/O policy, so a scan never downloads anything. A cloud-only folder becomes a flagged, zero-size, non-expandable node. (P1-46)
+- [ ] `Scanner` with the locked API and concurrency model: bounded worker pool, one directory per unit of work, per-worker buffers handed over at directory granularity, and descriptor-relative opens with no-follow and directory-only flags so deep paths work and nothing is ever followed. Locked API: `getattrlistbulk` with options `FSOPT_ATTR_CMN_EXTENDED` only (never `FSOPT_PACK_INVAL_ATTRS` or `FSOPT_RETURN_REALDEV`), entries parsed by the returned-attributes mask, no private size or clone ID requested. (P1-48)
+- [ ] Scanner threads turn off dataless materialization with the per-thread I/O policy, so a scan never downloads anything. A cloud-only folder becomes a flagged, zero-size, non-expandable node. `EDEADLK` from open, listing or read means cloud-only, not downloaded. (P1-46)
 - [ ] Progress: lock-free counters (items, bytes, directories, errors by cause, changed during scan) plus current path, readable from the main actor at any time.
 - [ ] Cancellation: checked between directories and returns within 200 ms with no open descriptors left behind. A worker stuck in a system call (a consent prompt, a dead network mount) is abandoned: its late result is dropped using a scan generation token, its thread exits when the call returns, and a new scan gets a fresh pool. This is the one exception to "leaves no running tasks". (P1-34, P2-08)
-- [ ] Correctness rules from [Milestone 4](#milestone-4-spike-review-and-architecture-lock): allocated size, hard link dedupe with the deterministic owner rule, symlinks recorded but never followed, clone policy, volume boundary policy, dataless items never materialized.
+- [ ] Correctness rules from [Milestone 4](#milestone-4-spike-review-and-architecture-lock): allocated size, hard link dedupe with the deterministic owner rule, symlinks recorded but never followed, clone policy (a): plain allocated size, clones flagged from the extended flags only, volume boundary policy, dataless items never materialized.
 - [ ] Mount points found inside the scan root become flagged, zero-size, non-expandable nodes and are never entered. The Data volume firmlinks are the allowed exception when the root is `/`. (P1-39)
 - [ ] An explicitly chosen network or non-APFS root is allowed. The scanner checks which attributes each entry actually returned; where allocated size is missing it falls back to logical size rounded up to the volume block size and sets a "sizes approximate" flag on the result. Hard link and clone logic simply do not trigger where the filesystem has neither. (P1-38)
 - [ ] Root handling: a symlink chosen as the root is resolved once and the resolved path is recorded; a file is rejected as a root; a package is scanned like a folder. (P1-51)
-- [ ] Inaccessible folders become flagged nodes, are counted, and are never fatal. The cause is recorded per node and counted separately: `EPERM` (privacy protection) or `EACCES` (POSIX permissions). The scan result carries both counts. (P1-33)
+- [ ] Inaccessible folders become flagged nodes, are counted, and are never fatal. The cause is recorded per node and counted separately: `EPERM` (privacy protection) or `EACCES` (POSIX permissions). The scan result carries both counts. `EINTR` is retried up to 3 times before a folder is classified. (P1-33)
 - [ ] An entry that vanishes between listing and descending is dropped silently and counted in a separate "changed during scan" figure. It is not an inaccessible item and does not become a node. An entry swapped for a symlink or a file mid-scan is treated as vanished and never followed. (P1-48)
 - [ ] Ended early: Stop, an unmount of the root volume (watch for the notification), and a root that became unreachable (re-check after a burst of errors) all take one path that carries a reason. Directories still `pending` or mid-listing are flagged `incomplete` (a half-read listing is discarded) and their ancestors get `containsIncomplete`. Finalize still runs on what exists. (P1-08, P1-41)
 - [ ] Hold a `ProcessInfo` activity (user initiated, idle system sleep disabled) from scan start through finalize so a long scan is not throttled by App Nap or put to sleep. (P1-12)
@@ -309,7 +312,7 @@ Production versions of the store and scanner, built on the locked decisions. Pro
 
 **Finalize and statistics**
 
-- [ ] Finalize pass, for complete and partial scans alike: settle hard link owners (and clone accounting if clone-aware), build `sizeOrder` in parallel, build `ExtensionStats`, assign the palette. No renumbering. Budget: 1 second at 5M nodes. Subtotals may shift slightly at finalize; the root total does not. (P1-02, P2-01, P2-09)
+- [ ] Finalize pass, for complete and partial scans alike: settle hard link owners, build `sizeOrder` in parallel, build `ExtensionStats`, assign the palette. No renumbering. Budget: 250 ms at 5M nodes. Subtotals may shift slightly at finalize; the root total does not. (P1-02, P2-01, P2-09)
 - [ ] The hard link group table outlives the scan. The owner rule is evaluated over the links that were seen and are not tombstoned, and the store can tell when a file's link count exceeds the links seen in the scan. (P1-28, P2-10)
 - [ ] `ExtensionStats`: per-extension bytes and file count. An extension is the text after the last dot, lowercased, if it is 1 to 16 characters, contains at least one letter and has no whitespace; otherwise the file goes in `(no extension)`. A name that starts with a dot and has no other dot has no extension. `archive.tar.gz` counts as `gz`. (P1-53)
 - [ ] Palette slots (the top extensions by bytes) are assigned at finalize and frozen for the life of the loaded tree, even if later mutations change the ranking. (P1-55)
@@ -335,7 +338,7 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 **Recommended model:** Sonnet. **Depends on:** 5. **Parallel with:** 7. **Testing modes:** unit + integration (automated only, no human gate).
 
 - [ ] Integration test against the fixture image: root total equals the ground truth from `./scripts/make-fixtures.sh --expected`. Tests attach their own copy at a temporary mount point with `-nobrowse` and detach it in teardown even on failure; they never use the fixed `/Volumes/MDSFixture` name. Skip with a clear message if `hdiutil` is unavailable. (P1-60)
-- [ ] One test per fixture case: sparse file, clone family, modified clone, each hard link group counted once with a stable owner, symlink to file, symlink to directory, symlink loop does not hang, compressed file, extended attribute, resource fork, empty directory, deep path, unreadable directory flagged as `EACCES` and not fatal (skipped as root), Unicode names round-trip.
+- [ ] One test per fixture case: sparse file, clone family and modified clone counted at plain allocated size (equal to `du`) and flagged as clones, each hard link group counted once with a stable owner, symlink to file, symlink to directory, symlink loop does not hang, compressed file, extended attribute, resource fork, empty directory, deep path, unreadable directory flagged as `EACCES` and not fatal (skipped as root), Unicode names round-trip.
 - [ ] Nested mount: appears as a flagged, zero-size node and is never entered. exFAT image: sizes fall back to rounded logical size and the result carries the approximate flag. (P1-38, P1-39)
 - [ ] Cloud-only folder handling, unit-tested with an injected listing failure (a real dataless folder cannot be built in a fixture): the folder becomes a flagged, zero-size, non-expandable node. (P1-46)
 - [ ] Churn: delete and replace entries in a temporary directory while it is being scanned. Vanished entries are dropped and counted as changed, never as inaccessible, and a directory swapped for a symlink is not followed. (P1-48)
@@ -347,8 +350,8 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 - [ ] Mutation gate test: a mutation issued while a reader is in flight cancels it, and a result from the older generation is discarded. (P2-02)
 - [ ] Determinism test, complete scans only: two scans of the same tree give identical totals and identical hard link owners. (P2-10)
 - [ ] Run the suite under Thread Sanitizer locally (`swift test --sanitize=thread`) and fix every report. This does not run in CI. (P1-58)
-- [ ] Performance assertions live in the test suite behind `MDS_PERF=1` and are run locally here: finalize within 1 second on the 5M synthetic tree, plus the scan and memory budgets. (P2-09, P2-16)
-- [ ] Performance check with `mds scan` on the user's home folder: record throughput, peak memory, bytes per node, and main-thread time spent merging batches, against the budgets, in the worker summary. (P2-03)
+- [ ] Performance assertions live in the test suite behind `MDS_PERF=1` and are run locally here: finalize within 250 ms on the 5M synthetic tree, plus the scan and memory budgets. (P2-09, P2-16)
+- [ ] Performance check with `mds scan` on the user's home folder: record throughput, peak memory, bytes per node, and main-thread time spent merging batches, against the budgets, in the worker summary. (P2-03) If a base M-series Mac (4 to 6 performance cores) is available, repeat the worker-count curve (1, 2, 4, 6, 8) there and confirm the default cap; otherwise note it for Milestone 17.
 - [ ] All tests green with `swift test`. Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
@@ -476,6 +479,9 @@ Start: `cd /Users/michaeljosephwork/git/mikedirstat && ./scripts/make-fixtures.s
 - [ ] Open Settings (Command-Comma) and switch units to binary. Expected: every size switches to KiB, MiB or GiB at once. Switch back.
 - [ ] Press Command-N, then Escape. Expected: the start screen appears over the results and goes away again with the results intact.
 - [ ] With the `MDSFixture` scan loaded, eject the volume in Finder. Expected: the eject succeeds, the tree stays, and a banner says the volume is no longer connected.
+- [ ] Turn Wi-Fi off and scan the home folder. Expected: it completes, Finder shows no downloading, Activity Monitor shows no `bird` or `fileproviderd` network activity. (P1-46)
+- [ ] In iCloud Drive, use Remove Download on a folder, then scan its parent. Expected: the folder shows as cloud-only, zero bytes, not expandable, and is still not downloaded afterwards. (P1-46)
+- [ ] Mount an SMB share as yourself and scan it. Expected: it completes; "sizes approximate" appears only if the share did not return allocated sizes. (P1-38)
 - [ ] Toggle system appearance between light and dark. Expected: both look deliberate.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
@@ -490,11 +496,11 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Layout and rendering**
 
-- [ ] Production squarified layout and cushion renderer in `DirStatCore`, using the renderer and culling threshold locked in Milestone 4. Child order comes from `sizeOrder`, tombstones are skipped, and the layout can start from any folder (the zoom root). (P2-01, P2-04)
+- [ ] Production squarified layout and cushion renderer in `DirStatCore`, using the Core Graphics renderer (parallel bands into a zero-copy `CGImage`), a 1 px² culling threshold in backing pixels, and parallel layout, as locked in Milestone 4. Child order comes from `sizeOrder`, tombstones are skipped, and the layout can start from any folder (the zoom root). (P2-01, P2-04)
 - [ ] Layout and rasterization run off the main thread. A newer request cancels an older one. The view never blocks on a render. Hook into the store's mutation gate: layout checks cancellation often, stops when a mutation is pending, and results from an older generation are discarded. (P2-02)
-- [ ] The treemap is drawn when the scan ends, never during it. The first render is the last step of finalize (inside the 1 second budget), and it works the same for a scan that was stopped early. The shell shows scan progress in this pane until then. (P1-06, P2-09)
+- [ ] The treemap is drawn when the scan ends, never during it. The first render is the last step of finalize (inside the 250 ms finalize budget), and it works the same for a scan that was stopped early. The shell shows scan progress in this pane until then. (P1-06, P2-09)
 - [ ] File type palette: the top extensions by bytes get distinct colors, everything else a neutral gray. The slot assignment is owned by `ExtensionStats` and frozen at finalize, so the extension list shows identical colors and nothing changes color on zoom, trash or undo. (P1-15, P1-55)
-- [ ] `NSView` (or `MTKView`) wrapped for SwiftUI, Retina-aware, redrawn on resize with the stale image scaled during a live resize and a sharp re-render on settle.
+- [ ] Layer-backed `NSView` wrapped for SwiftUI, Retina-aware. During a live resize the layer scales the stale image (`contentsGravity = .resize`, never scaled on the CPU); re-render on settle, debounced about 100 ms.
 - [ ] Re-layout in place after a detach or reattach (used by Milestone 13) without a rescan. The zoom stays where it is. (P1-17)
 - [ ] `mds render` and `mds bench` use the production code path.
 
@@ -503,7 +509,7 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 - [ ] Hit testing: click selects the file under the cursor and writes to `SelectionModel`. Clicking a culled area selects the deepest node that was actually drawn, which may be a folder. (P1-18)
 - [ ] Selection overlay: the selected file is outlined, and a selected folder outlines its whole region. Overlay only, no re-raster.
 - [ ] Selected item with no visible rectangle: compute its exact rectangle on demand by walking the layout from the zoom root, off the main thread with the same generation gate, reusing the last layout's per-directory results where they were not culled. If it is smaller than about 3 px, draw a minimum-size marker ring there. Zero-byte items outline their parent's region. The marker appears when ready; the 16 ms overlay budget applies only to items already laid out. (P1-18, P2-12)
-- [ ] Extension highlight overlay: every rectangle of `SelectionModel.highlightedExtension` inside the zoomed region is outlined or lit. Overlay only. (P1-15)
+- [ ] Extension highlight overlay: every rectangle of `SelectionModel.highlightedExtension` inside the zoomed region is outlined or lit. Overlay only. Folded tiles (remainders and culled folders) that contain the extension get a lighter "contains" tint, computed off the main thread after the drawn tiles light up; matching tiles too small to cover a pixel center still light one pixel. (P1-15)
 - [ ] Hover: tooltip or status line with path and size of the file under the cursor, throttled.
 
 **Zoom and breadcrumb**
@@ -557,7 +563,8 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 - [ ] Selection sync logic: tree to treemap, treemap to tree, extension highlight, passive marker, no feedback loops. (P1-54)
 - [ ] Zoom logic: double-click drills exactly one level, a file directly in the zoom root is a no-op, an outside selection widens to the common ancestor, the highlight never changes the zoom, zoom is refused on files and zero-byte folders. (P1-13, P1-14, P1-19, P2-11)
 - [ ] Generation gate: a layout result from before a mutation is discarded. (P2-02)
-- [ ] Performance tests behind `MDS_PERF=1`, run locally here and never in CI: `mds bench` at 5M nodes asserting the locked budgets, and finalize including the first treemap render within 1 second. (P1-58, P2-09, P2-16)
+- [ ] Performance tests behind `MDS_PERF=1`, run locally here and never in CI: `mds bench` at 5M nodes asserting the locked budgets, and finalize including the first treemap render within 250 ms. (P1-58, P2-09, P2-16)
+- [ ] Highlight: a file folded into a remainder or culled folder tints that tile; no tile is tinted unless it contains the extension.
 - [ ] All green with `swift test`. Commit on `develop`.
 
 **Hands-on checklist** (orchestrator pauses for user sign-off)
@@ -609,7 +616,7 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 - [ ] Trash is disabled, with a tooltip saying why, for: the scan root, inaccessible nodes, mount point nodes, dataless files and cloud-only folders, nodes inside a Trash folder (`~/.Trash`, `/.Trashes`), and anything on a read-only volume (detected up front). (P1-24, P1-29, P1-47)
 - [ ] Trash is allowed for: symlinks (the link only), packages, ordinary folders that merely contain cloud-only items, folders that contain inaccessible children, and folders marked incomplete (the badge is visible; more than the shown size goes). (P1-29, P1-47)
 - [ ] Failures leave the model untouched. A volume with no Trash (common on network shares) shows "This volume has no Trash. Delete the item in Finder." There is no "delete immediately" in v1. Permission failures and locked files show the system error; there is no privilege escalation. (P1-24, P1-29)
-- [ ] Hard-linked files: trashing the owning link reassigns the bytes to a surviving link using the Milestone 4 rule, evaluated over non-tombstoned links only. The UI says "No space freed: other links to this file remain." When a file's link count exceeds the links seen in the scan, trashing its last seen link shows "Other links to this file exist outside the scanned folder; emptying the Trash will not free its space." If clone-aware accounting was chosen, shared blocks move to a surviving family member the same way. (P1-28, P2-10)
+- [ ] Hard-linked files: trashing the owning link reassigns the bytes to a surviving link using the Milestone 4 rule, evaluated over non-tombstoned links only. The UI says "No space freed: other links to this file remain." When a file's link count exceeds the links seen in the scan, trashing its last seen link shows "Other links to this file exist outside the scanned folder; emptying the Trash will not free its space." Files flagged as clones trash with the note "may free less space than shown: this file shares blocks with copies"; their full size still leaves the totals (clone policy a). (P1-28, P2-10)
 - [ ] Status bar chip "In Trash this session: 1.2 GB" with an Open Trash button, because moving to the Trash frees nothing until the Trash is emptied. It adds on trash and redo, subtracts on undo, and resets on New Scan and Rescan. Items that free nothing (hard links, shared clones) add zero. Open Trash opens the Trash for the last trashed item's volume. No Empty Trash command in v1. If the scan root contains the Trash folder, its row is not updated until a Rescan. (P1-23, P2-15)
 - [ ] Trash while zoomed: an item inside the view re-lays out in place and the zoom stays. Trashing the zoom root itself moves selection to a neighbor, so the widen rule takes the zoom to the parent. A zoom root left empty stays put and shows the empty state. (P1-17)
 
@@ -619,7 +626,7 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 - [ ] Each undo entry stores the trash call's resulting URL, the original URL and the node ID, and is registered when the trash completes. Undo moves the item back, never overwrites anything, reattaches the node, and selects the restored item. (P1-21, P2-06)
 - [ ] Undo failures leave the model untouched, drop that undo entry, and say where the item is, with a "Show in Trash" button. Cases: something now exists at the original path; the original parent folder is gone; the volume is not mounted; the item is no longer at its Trash URL. (P1-21)
 - [ ] Put Back case: if the item is missing from the Trash but an item of the same kind is back at the original path, Undo treats it as restored and just reattaches the node. (P2-05)
-- [ ] Undo of a hard link or clone trash re-runs the same ownership rule, so ownership returns to where it was with no saved state. (P1-28)
+- [ ] Undo of a hard link trash re-runs the same ownership rule, so ownership returns to where it was with no saved state. (P1-28)
 - [ ] The undo stack is unlimited, strictly last-in-first-out (so a folder is restored before a file trashed inside it earlier), and belongs to the loaded tree: it is cleared silently on New Scan, Rescan and quit. The items stay in the Trash. (P1-22, P2-06)
 - [ ] Commit on `develop`.
 
@@ -745,7 +752,7 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 - [ ] Full `swift test` run, the Thread Sanitizer run, and the performance suite with `MDS_PERF=1`, all local and all green. (P1-58, P2-16)
 - [ ] `mds bench` and `mds scan` results recorded against every budget in [Architecture Overview](#architecture-overview). Any miss is listed with a number.
-- [ ] Cross-check a full scan of the user's home folder against `du -sk` on the same path, and explain any difference over 1% (clone policy and hard links are the expected causes).
+- [ ] Cross-check a full scan of the user's home folder against `du -sk` on the same path, and explain any difference over 1% (none is expected: the scanner matched `du -sk` within 0.001% at Milestone 4; `du` without `-x` adds other mounts and skips paths beyond `PATH_MAX`).
 - [ ] Build the release candidate with `./scripts/make-dmg.sh` and install it from the DMG into `/Applications`.
 - [ ] Smoke-run the x86_64 slice of the release candidate under Rosetta. (P1-61)
 - [ ] Run `./scripts/stage-release.sh` and `./scripts/pack-for-lymedeploy.sh --dry-run` against the release candidate.
@@ -795,6 +802,9 @@ Out of scope for v1. Milestone 1 copies this list into `BACKLOG.md`.
 - Zoom history and a zoom lock.
 - Synthetic "Unknown" and "Free Space" nodes for volume scans.
 - Time Machine backup volumes (directory hard links).
+- Count pure APFS clone families once (clone option b1, about 2.5% on a typical home folder; needs clone ID, about 40% slower scans).
+- When scanning `/`, also count the Data-volume-only folders no firmlink reaches (`MobileSoftwareUpdate`, `.PreviousSystemInformation`, and so on).
+- Metal treemap renderer (spike code exists) for very large displays or live re-render during resize.
 
 [Return to Top](#mikedirstat-planning-document)
 
@@ -846,7 +856,7 @@ These came out of the edge-case review. They change visible behavior and are bui
 
 | Topic | Status |
 |-------|--------|
-| Clone accounting (#5) | Decided by the Milestone 2 spike and approved at the Milestone 4 gate. Preference is clone-aware (shared blocks charged once) if the spike shows it is reliable; fallback is plain allocated size, matching `du`. |
+| Clone accounting (#5) | Decided at Milestone 4 and approved by the user on 2026-11-18: plain allocated size per file, matching `du`, clones flagged. Clone-aware totals are wrong with Time Machine local snapshots and cost 40% to 75% of scan speed. Pure-family dedupe is in the backlog. |
 | Performance budgets (#18) | The numbers in [Architecture Overview](#architecture-overview) are planning targets, replaced by measured values at Milestone 4. |
 | Public download path | Assumed to be `https://www.iadev.net/mikedirstat/` with a minimal download page, following the other products. Confirm or change before Milestone 16; it is one value. |
 | Free or licensed | The plan assumes MikeDirStat is free with no license activation in v1, like MikeDown Desktop. If it should be sold through the licensing server, that is new scope. |
@@ -914,6 +924,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 00:05** - [Milestone 4](#milestone-4-spike-review-and-architecture-lock) signed off by the user: the cushion look is fine, clone policy (a) (plain allocated size, matching `du`, clones flagged) is accepted, and it is a go for [Milestone 5](#milestone-5-core-model-and-parallel-scanner). Applied the 27 edits from the Milestone 4 worker across Decisions, [Architecture Overview](#architecture-overview) (locked budgets: finalize 250 ms, treemap 50 ms, memory 104 B/node peak), Milestones 5, 6, 9, 10, 12, 13 and 17, the [Post-MVP Backlog](#post-mvp-backlog) and [Open Questions](#open-questions--assumptions). **User direction: bypass every human testing gate from here to the end.** In Milestones 9, 12, 14 and 17 the workers run the hands-on checklists themselves, driving the app by automation where they can, and record anything they cannot verify without a person; nobody waits for sign-off. Pushing and any live publish or `lymedeploy` run still need the user's explicit go. Dispatched Milestone 5 (Opus).
 
 **2026-11-17 23:50** - [Milestone 4](#milestone-4-spike-review-and-architecture-lock) worker done (Opus, commit `9bb601d`): `architecture-decisions.md` written after uncontended re-runs that confirmed both spikes (treemap within 5%; home scan 24.7 s against 108 s for `du -sk`). One claim came out worse: requesting clone attributes costs 40% to 75% of scan speed, not about 40%. No budget missed; locked budgets set at about 5x the measured numbers (finalize 250 ms, treemap layout plus render 50 ms). The worker proposed 27 exact plan edits (kept in `.orchestrator/mikedirstat/processed/worker-summary-M4-architecture-lock.md`); they are applied only after the user signs off, because they depend on the clone policy answer. The three manual checks move to [Milestone 9](#milestone-9-testing-shell-and-tree). Waiting on the user's three answers: cushion look, clone policy (a), go or no-go.
 

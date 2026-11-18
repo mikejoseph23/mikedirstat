@@ -17,3 +17,6 @@ Out of scope for v1.
 - Zoom history and a zoom lock.
 - Synthetic "Unknown" and "Free Space" nodes for volume scans.
 - Time Machine backup volumes (directory hard links).
+- Count pure APFS clone families once (clone option b1, about 2.5% on a typical home folder; needs clone ID, about 40% slower scans).
+- When scanning `/`, also count the Data-volume-only folders no firmlink reaches (`MobileSoftwareUpdate`, `.PreviousSystemInformation`, and so on).
+- Metal treemap renderer (spike code exists) for very large displays or live re-render during resize.
