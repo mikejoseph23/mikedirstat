@@ -105,6 +105,8 @@ There is no hosted CI: building, testing, signing, notarizing and publishing all
 - Dev builds (`make-app.sh`, `run.sh`) carry `MDSUpdatesDisabled` and never check for updates. Local update test: two `make-dmg.sh --skip-notarize` builds, serve the appcast from `127.0.0.1`, launch with `--args -MDSUpdateFeedURL http://127.0.0.1:<port>/appcast.xml`. Only loopback hosts are honored.
 - Public path assumed: `https://www.iadev.net/mikedirstat/`. One value in `scripts/release-common.sh` (`PUBLIC_BASE_URL`, `APEX_BASE_URL`) plus the URLs in `deploy/deploy.yaml`.
 - `website/index.html` is the single source for the page (placeholders stamped by `stage-release.sh`). `deploy/web.config` stays comment-free with no `mimeMap` (`.dmg` is mapped at the site level; a duplicate returns 500 for the whole folder).
+- **Published:** 0.1.0 (build 1) on 2026-11-18. The next release must be 0.1.1 (build 2) or later.
+- `screenshot.png` is cached by Cloudflare for 4 hours (page and appcast are `DYNAMIC`); replacing the screenshot needs a purge or a new file name.
 - The Cloudflare purge step in `deploy.yaml` is disabled. After the first publish run `curl -sI https://www.iadev.net/mikedirstat/ | grep -i -E 'cf-cache-status|cache-control'`: `DYNAMIC` means no purge needed; `HIT` or a stale page means enable it (steps are in the `deploy.yaml` comments).
 
 **One-time server setup before the first publish** (admin steps for the user; the server has no inbound SSH):
