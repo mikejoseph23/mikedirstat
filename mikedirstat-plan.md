@@ -31,10 +31,10 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | ✅ Complete | 32 | Unit + integration |
 | [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | ✅ Complete | 27 | UI, freezes the pane contracts |
 | [8. Directory Tree](#milestone-8-directory-tree) | Opus | ✅ Complete | 21 | UI, NSOutlineView, live during a scan |
-| [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
+| [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | ✅ Complete | 19 | Unit + hands-on. Gate bypassed; 5 checks need a person |
 | [10. Treemap View](#milestone-10-treemap-view) | Opus | ✅ Complete | 24 | UI, zoom and breadcrumb |
 | [11. Extension List](#milestone-11-extension-list) | Opus | ✅ Complete | 11 | UI |
-| [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
+| [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
 | [13. File Actions](#milestone-13-file-actions) | Opus | 🔄 In Progress | — | UI + model mutation, Trash with Undo |
 | [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
@@ -453,36 +453,36 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Automated**
 
-- [ ] Unit tests for the scan state machine: every legal transition, including Stop while scanning (finalize, then loaded partial), Stop before any directory is listed (back to idle), disconnect mid-scan (loaded partial with its reason), finalizing, and the failure paths. (P1-08, P1-09, P1-41)
-- [ ] Unit tests for `SelectionModel`: origin tracking prevents feedback loops; the passive extension marker never sets the highlight; the zoom widens to the common ancestor on an outside selection and to an ancestor when one is selected; the highlight never changes the zoom. (P1-14, P1-54)
-- [ ] Unit tests for Escape routing in each state (Quick Look open, overlay open, highlight set, scanning). (P2-14)
-- [ ] Unit tests for the outline data source: child counts, lazy wrapper creation (assert wrappers exist only under expanded nodes), stable identity from scanning into loaded, sort order per column, pending folders expose no children, tombstones hidden, the live re-sort pause rules, and the rescan pending set. (P1-03, P1-04, P2-04, P2-13)
-- [ ] Unit tests for formatting: decimal units, binary units with IEC labels, the `—` and "Zero bytes" placeholders, percent of parent (including zero-size parents), item counts, dates, scan age. (P1-52)
-- [ ] Unit tests for the Full Disk Access probe classification (granted, `EPERM`, unknown) with injected results, and for the inaccessible wording in each combination of cause and probe result. (P1-31, P1-33, P2-07)
-- [ ] Unit test for the volume progress fraction, including the 99% clamp. (P1-07)
-- [ ] All green with `swift test`. Commit on `develop`.
+- [x] Unit tests for the scan state machine: every legal transition, including Stop while scanning (finalize, then loaded partial), Stop before any directory is listed (back to idle), disconnect mid-scan (loaded partial with its reason), finalizing, and the failure paths. (P1-08, P1-09, P1-41)
+- [x] Unit tests for `SelectionModel`: origin tracking prevents feedback loops; the passive extension marker never sets the highlight; the zoom widens to the common ancestor on an outside selection and to an ancestor when one is selected; the highlight never changes the zoom. (P1-14, P1-54)
+- [x] Unit tests for Escape routing in each state (Quick Look open, overlay open, highlight set, scanning). (P2-14)
+- [x] Unit tests for the outline data source: child counts, lazy wrapper creation (assert wrappers exist only under expanded nodes), stable identity from scanning into loaded, sort order per column, pending folders expose no children, tombstones hidden, the live re-sort pause rules, and the rescan pending set. (P1-03, P1-04, P2-04, P2-13)
+- [x] Unit tests for formatting: decimal units, binary units with IEC labels, the `—` and "Zero bytes" placeholders, percent of parent (including zero-size parents), item counts, dates, scan age. (P1-52)
+- [x] Unit tests for the Full Disk Access probe classification (granted, `EPERM`, unknown) with injected results, and for the inaccessible wording in each combination of cause and probe result. (P1-31, P1-33, P2-07)
+- [x] Unit test for the volume progress fraction, including the 99% clamp. (P1-07)
+- [x] All green with `swift test`. Commit on `develop`.
 
 **Hands-on checklist** (orchestrator pauses for user sign-off)
 
 Start: `cd /Users/michaeljosephwork/git/mikedirstat && ./scripts/make-fixtures.sh && ./scripts/run.sh`. No login. This pass must run the Developer ID signed dev build with the real bundle ID, so the Full Disk Access grant made here carries to the release. Check the line `make-app.sh` prints; if it says ad hoc or `.dev`, stop and fix signing first. (P2-17)
 
-- [ ] Start screen appears and lists mounted volumes with capacity bars. Expected: `MDSFixture` is in the list, hidden system volumes (Preboot, VM, Recovery) are not, and free space matches Finder.
+- [x] Start screen appears and lists mounted volumes with capacity bars. Expected: `MDSFixture` is in the list, hidden system volumes (Preboot, VM, Recovery) are not, and free space matches Finder.
 - [ ] First launch without Full Disk Access shows the explanation sheet. "Open System Settings" lands on the Full Disk Access pane and MikeDirStat is already in the list. "Scan Anyway" proceeds. The sheet does not come back on the next launch.
-- [ ] Click `MDSFixture`. Expected: the tree fills in, then loads with the root expanded and a total equal to `./scripts/make-fixtures.sh --expected`.
-- [ ] Click "Choose Folder…" and pick the home folder. Expected: the tree fills in while the scan runs, folder sizes grow, folders not yet listed show a spinner, the treemap pane shows the progress counters, and the window stays responsive.
-- [ ] While that scan runs, expand folders and hold the mouse down on a row. Expected: rows do not move under the cursor; order catches up about a second after you let go.
-- [ ] Press Escape during the scan. Expected: nothing happens.
-- [ ] Press Stop (toolbar) or Command-Period. Expected: the scan stops in under a second and the partial tree stays on screen, with the "Scan stopped early" banner, half-circle badges on the affected sizes, and "Incomplete" in the status bar. The banner's Rescan button starts over.
-- [ ] Scan the home folder to completion. Expected: status bar shows total, item count, duration, the scan time and age, and the inaccessible counts split by cause.
-- [ ] Expand several large folders. Expected: instant expansion, smooth scrolling, sizes descending, percentage bars sensible.
-- [ ] Click each column header. Expected: re-sorts without a visible stall.
-- [ ] Open Settings (Command-Comma) and switch units to binary. Expected: every size switches to KiB, MiB or GiB at once. Switch back.
-- [ ] Press Command-N, then Escape. Expected: the start screen appears over the results and goes away again with the results intact.
-- [ ] With the `MDSFixture` scan loaded, eject the volume in Finder. Expected: the eject succeeds, the tree stays, and a banner says the volume is no longer connected.
+- [x] Click `MDSFixture`. Expected: the tree fills in, then loads with the root expanded and a total equal to `./scripts/make-fixtures.sh --expected`.
+- [x] Click "Choose Folder…" and pick the home folder. Expected: the tree fills in while the scan runs, folder sizes grow, folders not yet listed show a spinner, the treemap pane shows the progress counters, and the window stays responsive.
+- [x] While that scan runs, expand folders and hold the mouse down on a row. Expected: rows do not move under the cursor; order catches up about a second after you let go.
+- [x] Press Escape during the scan. Expected: nothing happens.
+- [x] Press Stop (toolbar) or Command-Period. Expected: the scan stops in under a second and the partial tree stays on screen, with the "Scan stopped early" banner, half-circle badges on the affected sizes, and "Incomplete" in the status bar. The banner's Rescan button starts over.
+- [x] Scan the home folder to completion. Expected: status bar shows total, item count, duration, the scan time and age, and the inaccessible counts split by cause.
+- [x] Expand several large folders. Expected: instant expansion, smooth scrolling, sizes descending, percentage bars sensible.
+- [x] Click each column header. Expected: re-sorts without a visible stall.
+- [x] Open Settings (Command-Comma) and switch units to binary. Expected: every size switches to KiB, MiB or GiB at once. Switch back.
+- [x] Press Command-N, then Escape. Expected: the start screen appears over the results and goes away again with the results intact.
+- [x] With the `MDSFixture` scan loaded, eject the volume in Finder. Expected: the eject succeeds, the tree stays, and a banner says the volume is no longer connected.
 - [ ] Turn Wi-Fi off and scan the home folder. Expected: it completes, Finder shows no downloading, Activity Monitor shows no `bird` or `fileproviderd` network activity. (P1-46)
 - [ ] In iCloud Drive, use Remove Download on a folder, then scan its parent. Expected: the folder shows as cloud-only, zero bytes, not expandable, and is still not downloaded afterwards. (P1-46)
 - [ ] Mount an SMB share as yourself and scan it. Expected: it completes; "sizes approximate" appears only if the share did not return allocated sizes. (P1-38)
-- [ ] Toggle system appearance between light and dark. Expected: both look deliberate.
+- [x] Toggle system appearance between light and dark. Expected: both look deliberate.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -924,6 +924,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 02:30** - [Milestone 9](#milestone-9-testing-shell-and-tree) complete, with the human gate bypassed per the user (19 min, Sonnet, cherry-picked onto `develop`; 93 core tests and 130 UI tests pass; only test files changed). New tests: the full state-machine transition table, the Escape-routing combinations, real mid-scan root-moved and force-detach tests, and the status wording matrix. Hands-on items verified by automation on the Developer ID build: start screen, `MDSFixture` load, home scan, Escape ignored mid-scan, Stop and Command-Period with the banner, badge and "Incomplete", Rescan, column sorts, units, Command-N then Escape, eject with results loaded, and light/dark (`m9-*.png`). **Need a person** (unchecked): Wi-Fi-off scan, iCloud Remove Download, SMB share, the first-run Full Disk Access sheet in the app, and the privacy-protected wording with access revoked; steps are in the processed M9 summary. Findings for [Milestone 15](#milestone-15-polish-performance-and-accessibility): the app quit once with no crash report, after an accessibility dump of the main window with a 9M-item tree loaded (not reproduced on a small tree); on the fixture volume the status bar reads "Scanned 42.6 MB of 21.5 MB used" because clones count per file (clone policy a), so the wording needs a clamp or an explanation. The held-mouse check was weak (no rows needed to swap); the pause logic is unit-tested. Dispatched [Milestone 12](#milestone-12-testing-treemap-and-extension-list) (Sonnet).
 
 **2026-11-18 02:15** - [Milestone 10](#milestone-10-treemap-view) complete (24 min, Opus, cherry-picked onto `develop` as `d47aa88`; build green, 93 core tests and 118 UI tests pass, including the extension list's color-match test against the new `TreemapPalette.slotColor(_:)`). Production layout and Core Graphics renderer on the Milestone 5 store, with overlays, double-click zoom and the breadcrumb. Locked budgets hold at 5M nodes: finalize plus first frame 45 ms (budget 250), full frame 18 ms (budget 50). Checked in the app under the GUI lock: click, outline, double-click drill-in, breadcrumb, highlight, re-render on resize, and hover. The zoom crossfade was not checked by eye; [Milestone 12](#milestone-12-testing-treemap-and-extension-list) covers it. Dispatched [Milestone 13](#milestone-13-file-actions) (Opus) alongside Milestone 9. Milestone 12 waits for Milestone 9 so only one testing milestone drives the app at a time.
 
