@@ -179,79 +179,7 @@ final class ScriptedOperations: FileOperating, @unchecked Sendable {
 /// item trashed here was created by the test (names carry a unique token) and is removed from
 /// the Trash in `tearDown`.
 @MainActor
-final class ActionsIntegrationTests: XCTestCase {
-    private var root = ""
-    private var token = ""
-    private var suite = ""
-
-    override func setUp() async throws {
-        token = "mdsact\(UUID().uuidString.prefix(8).lowercased())"
-        let base = String(cString: realpath(NSTemporaryDirectory(), nil)!)
-        root = base + "/\(token)-root"
-        let fm = FileManager.default
-        // root ─ big-<t> ─ inner-<t> ─ deep-<t>.png (50 KB)
-        //      │         └ a-<t>.txt (9 KB)
-        //      ├ mid-<t> ─ b-<t>.jpg (20 KB)
-        //      └ x-<t>.txt (100 B)
-        try fm.createDirectory(atPath: p("big/inner"), withIntermediateDirectories: true)
-        try fm.createDirectory(atPath: p("mid"), withIntermediateDirectories: true)
-        fm.createFile(atPath: p("big/inner/deep.png"), contents: Data(count: 50_000))
-        fm.createFile(atPath: p("big/a.txt"), contents: Data(count: 9_000))
-        fm.createFile(atPath: p("mid/b.jpg"), contents: Data(count: 20_000))
-        fm.createFile(atPath: p("x.txt"), contents: Data(count: 100))
-        suite = "mds-actions-tests-\(UUID().uuidString)"
-    }
-
-    override func tearDown() async throws {
-        try? FileManager.default.removeItem(atPath: root)
-        UserDefaults().removePersistentDomain(forName: suite)
-        // Only items this test created: their names carry the token.
-        let trash = NSHomeDirectory() + "/.Trash"
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: trash)) ?? [] where name.contains(token) {
-            try? FileManager.default.removeItem(atPath: trash + "/" + name)
-        }
-    }
-
-    /// `rel` with every component tagged with the token ("big/a.txt" -> "big-<t>/a-<t>.txt").
-    private func p(_ rel: String) -> String {
-        root + "/" + tagged(rel)
-    }
-
-    private func tagged(_ rel: String) -> String {
-        rel.split(separator: "/").map { comp -> String in
-            let s = String(comp)
-            let ext = (s as NSString).pathExtension
-            let stem = (s as NSString).deletingPathExtension
-            return ext.isEmpty ? "\(stem)-\(token)" : "\(stem)-\(token).\(ext)"
-        }.joined(separator: "/")
-    }
-
-    private func makeApp(hook: (@Sendable (String) -> Int32)? = nil) -> AppState {
-        var o = ScanOptions()
-        o.nodeCapacity = 1 << 14
-        o.openHook = hook
-        return AppState(defaults: UserDefaults(suiteName: suite)!,
-                        probe: FullDiskAccessProbe(paths: ["/probe"]) { _ in 0 },
-                        scanOptions: o, usesTimer: false)
-    }
-
-    private func scanToLoaded(_ app: AppState, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(app.startScan(path: root), file: file, line: line)
-        let deadline = Date().addingTimeInterval(10)
-        while app.state.isScanning && Date() < deadline {
-            app.tick()
-            usleep(1_000)
-        }
-        app.finalizeNow()
-        XCTAssertTrue(app.state.isLoaded, "\(app.state)", file: file, line: line)
-    }
-
-    private func node(_ app: AppState, _ rel: String) -> NodeID {
-        app.tree!.node(atPath: p(rel))!
-    }
-
-    private func exists(_ rel: String) -> Bool { ActionRules.exists(p(rel)) }
-
+final class ActionsIntegrationTests: ActionsTestBase {
     // MARK: Availability by state (P1-05, P2-09)
 
     func testRevealQuickLookAndCopyPathWorkWhileScanningTrashUndoAndZoomDoNot() {
@@ -679,15 +607,6 @@ final class ActionsIntegrationTests: XCTestCase {
         XCTAssertFalse(a.showsChip)
         XCTAssertFalse(a.isEnabled(.undo))
         XCTAssertFalse(exists("x.txt"), "the item stays in the Trash")
-    }
-
-    private func scanToLoadedAfterStart(_ app: AppState) {
-        let deadline = Date().addingTimeInterval(10)
-        while app.state.isScanning && Date() < deadline {
-            app.tick()
-            usleep(1_000)
-        }
-        app.finalizeNow()
     }
 
     // MARK: Trash API (P1-25)
