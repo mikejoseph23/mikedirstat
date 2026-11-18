@@ -1,9 +1,10 @@
+import AppKit
 import DirStatCore
 import SwiftUI
 
-/// The directory tree pane (top left). Placeholder until Milestone 8 replaces this file with
-/// the `NSOutlineView` tree: it lists the root's direct children by size so the shell can be
-/// exercised end to end. Live while scanning (refreshes on `refreshTick`).
+/// The directory tree pane (top left): an `NSOutlineView` over the whole scan, live while
+/// scanning. Rows read like Finder's list view: icon and name, size, % of parent, items,
+/// modified.
 public struct TreePane: View {
     @Environment(AppState.self) private var app
 
@@ -11,48 +12,38 @@ public struct TreePane: View {
 
     public var body: some View {
         if let tree = app.tree {
-            let _ = app.refreshTick
-            let fmt = app.formatter
-            let kids = Array(tree.refreshSortedChildren(of: 0).prefix(500))
-            List(selection: Binding(get: { app.selection.selected },
-                                    set: { app.selection.select($0, origin: .tree) })) {
-                Section {
-                    ForEach(kids, id: \.self) { id in
-                        // Plain values, so a row re-renders when its size changes.
-                        PlaceholderRow(name: tree.name(id), isDirectory: tree.isDirectory(id),
-                                       size: fmt.string(for: id, in: tree))
-                            .tag(id)
-                    }
-                } header: {
-                    HStack {
-                        Text(tree.name(0))
-                        Spacer()
-                        Text(fmt.string(tree.size[0])).monospacedDigit()
-                    }
-                }
-            }
-            .listStyle(.inset)
+            // Plain values: SwiftUI calls updateNSView whenever one of them changes.
+            TreeOutlineRepresentable(app: app, inputs: TreeInputs(
+                treeID: ObjectIdentifier(tree),
+                tick: app.refreshTick,
+                state: app.state,
+                selectionSerial: app.selection.lastChange.serial,
+                zoomRoot: app.selection.zoomRoot,
+                formatter: app.formatter,
+                access: app.fullDiskAccess))
         } else {
             Color.clear
         }
     }
 }
 
-private struct PlaceholderRow: View {
-    let name: String
-    let isDirectory: Bool
-    let size: String
+struct TreeOutlineRepresentable: NSViewRepresentable {
+    let app: AppState
+    let inputs: TreeInputs
 
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: isDirectory ? "folder.fill" : "doc")
-                .foregroundStyle(isDirectory ? Color.accentColor : .secondary)
-                .frame(width: 16)
-            Text(name).lineLimit(1).truncationMode(.middle)
-            Spacer(minLength: 12)
-            Text(size)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-        }
+    func makeCoordinator() -> TreeOutlineController {
+        TreeOutlineController(app: app)
+    }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        context.coordinator.makeView()
+    }
+
+    func updateNSView(_ view: NSScrollView, context: Context) {
+        context.coordinator.update(inputs)
+    }
+
+    static func dismantleNSView(_ view: NSScrollView, coordinator: TreeOutlineController) {
+        coordinator.tearDown()
     }
 }
