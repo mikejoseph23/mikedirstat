@@ -24,6 +24,16 @@
     <string>15.0</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>MikeDirStat reads the names and sizes of the files on your Desktop to show what takes up space. It never opens or changes them.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>MikeDirStat reads the names and sizes of the files in Documents to show what takes up space. It never opens or changes them.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>MikeDirStat reads the names and sizes of the files in Downloads to show what takes up space. It never opens or changes them.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them.</string>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>

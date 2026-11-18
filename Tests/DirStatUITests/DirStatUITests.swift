@@ -3,7 +3,7 @@ import XCTest
 
 final class DirStatUITests: XCTestCase {
     @MainActor
-    func testRootViewConstructs() {
-        _ = RootView()
+    func testMainWindowViewConstructs() {
+        _ = MainWindowView()
     }
 }
