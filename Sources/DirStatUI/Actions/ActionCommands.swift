@@ -7,7 +7,7 @@ import SwiftUI
 /// - Edit: Undo and Redo of Move to Trash (Command-Z, Shift-Command-Z), from any pane;
 ///   Copy Path (Option-Command-C).
 /// - View: Zoom In (Command-Plus, also Command-=), Zoom Out (Command-Minus), Reset Zoom
-///   (Command-0).
+///   (Command-0), Select Enclosing Folder (Command-Up Arrow, as in Finder).
 ///
 /// Each item is enabled from `FileActions.availability(_:)`, the same source as the context
 /// menus and the toolbar; a disabled item's tooltip says why.
@@ -41,13 +41,17 @@ public struct ActionCommands: Commands {
                 .keyboardShortcut("c", modifiers: [.command, .option])
         }
         CommandGroup(after: .toolbar) {
-            Divider()
             ActionMenuButton(actions: actions, action: .zoomIn, title: "Zoom In")
                 .keyboardShortcut("+", modifiers: .command)
             ActionMenuButton(actions: actions, action: .zoomOut, title: "Zoom Out")
                 .keyboardShortcut("-", modifiers: .command)
             ActionMenuButton(actions: actions, action: .resetZoom, title: "Reset Zoom")
                 .keyboardShortcut("0", modifiers: .command)
+            Divider()
+            // Finder's Enclosing Folder (Command-Up Arrow), for the selection.
+            Button("Select Enclosing Folder") { app.selectEnclosingFolder() }
+                .keyboardShortcut(.upArrow, modifiers: .command)
+                .disabled(!app.canSelectEnclosingFolder)
         }
     }
 }

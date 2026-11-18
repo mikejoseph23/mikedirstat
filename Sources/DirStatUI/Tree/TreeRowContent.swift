@@ -45,7 +45,8 @@ struct TreeRowContent: Equatable {
     /// Greyed: a hard link that is not its group's owner (counted elsewhere).
     var sizeDimmed: Bool
     var sizeBadge: SizeBadge
-    var sizeTooltip: String
+    /// Nil when there is nothing to say (the logical-size tooltip is off and no note applies).
+    var sizeTooltip: String?
     /// The folder is still being scanned (pending, or listed with pending descendants, P1-03).
     var showsSpinner: Bool
 
@@ -55,6 +56,12 @@ struct TreeRowContent: Equatable {
 
     var itemsText: String
     var modifiedText: String
+
+    /// What VoiceOver reads for the Name cell: the name, its kind and every note the row shows
+    /// as an icon, glyph or grey text ("Photos, folder, needs Full Disk Access").
+    var accessibilityName: String
+    /// What VoiceOver reads for the Size cell, badges included ("1.20 GB, lower bound, not fully scanned").
+    var accessibilitySize: String
 }
 
 /// Inputs that apply to every row.
@@ -64,13 +71,16 @@ struct TreeRowContext {
     var isScanning: Bool
     var zoomRoot: NodeID
     var fullDiskAccess: FullDiskAccessStatus
+    /// The Size tooltip lists the on-disk and logical sizes (Settings).
+    var showsLogicalSize: Bool
 
     init(formatter: SizeFormatter = SizeFormatter(), isScanning: Bool = false, zoomRoot: NodeID = 0,
-         fullDiskAccess: FullDiskAccessStatus = .granted) {
+         fullDiskAccess: FullDiskAccessStatus = .granted, showsLogicalSize: Bool = true) {
         self.formatter = formatter
         self.isScanning = isScanning
         self.zoomRoot = zoomRoot
         self.fullDiskAccess = fullDiskAccess
+        self.showsLogicalSize = showsLogicalSize
     }
 }
 
@@ -133,7 +143,7 @@ enum TreeRowFormat {
         var dimmed = false
         let alloc = tree.allocatedSize(id)
         let logical = tree.logicalSize[i]
-        var tooltip: String
+        var tooltip: String?
         switch SizeFormatter.placeholder(for: flags) {
         case .unavailable:
             sizeText = SizeFormatter.unavailable
@@ -150,19 +160,21 @@ enum TreeRowFormat {
                 tooltip = "Not listed yet"
             } else {
                 sizeText = fmt.string(alloc)
-                tooltip = sizeTooltip(allocated: alloc, logical: logical, fmt: fmt)
+                var lines: [String] = []
                 if flags.contains(.incomplete) || flags.contains(.containsIncomplete) {
                     badge = .lowerBound
-                    tooltip = lowerBoundTooltip + "\n" + tooltip
+                    lines.append(lowerBoundTooltip)
                 }
+                if context.showsLogicalSize { lines.append(sizeTooltip(allocated: alloc, logical: logical, fmt: fmt)) }
                 if flags.contains(.hardLink) && !flags.contains(.hardLinkOwner) {
                     dimmed = true
                     if let info = tree.hardLinkInfo(id) {
-                        tooltip += "\nHard link, counted at \(tree.path(of: info.owner))"
+                        lines.append("Hard link, counted at \(tree.path(of: info.owner))")
                     }
                 }
-                if flags.contains(.clone) { tooltip += "\nAPFS clone: may free less space than shown" }
-                if flags.contains(.sizeApproximate) { tooltip += "\nEstimated from the logical size" }
+                if flags.contains(.clone) { lines.append("APFS clone: may free less space than shown") }
+                if flags.contains(.sizeApproximate) { lines.append("Estimated from the logical size") }
+                tooltip = lines.isEmpty ? nil : lines.joined(separator: "\n")
             }
         }
         let spinner = context.isScanning && isDir && !flags.contains(.incomplete)
@@ -183,10 +195,44 @@ enum TreeRowFormat {
         }
         let modifiedText = tree.mtime[i] > 0 ? dateString(tree.mtime[i]) : ""
 
+        // VoiceOver.
+        var spoken = [tree.name(id)]
+        if let kind = accessibilityKind(icon) { spoken.append(kind) }
+        if let note, icon != .volume { spoken.append(note.prefix(1).lowercased() + note.dropFirst()) }
+        if glyphs.contains(.hardLink) { spoken.append("hard link") }
+        if glyphs.contains(.zoomRoot) { spoken.append("treemap zoomed here") }
+        if spinner { spoken.append("still scanning") }
+        let spokenSize: String
+        if pending && SizeFormatter.placeholder(for: flags) == nil {
+            spokenSize = spinner ? "Not listed yet" : "No size"
+        } else {
+            var parts = [sizeText == SizeFormatter.unavailable ? "No size" : sizeText]
+            switch badge {
+            case .lowerBound: parts.append("lower bound, not fully scanned")
+            case .cloud: parts.append("in iCloud, not downloaded")
+            case .none: break
+            }
+            if dimmed { parts.append("hard link counted elsewhere") }
+            spokenSize = parts.joined(separator: ", ")
+        }
+
         return TreeRowContent(name: tree.name(id), icon: icon, note: note, glyphs: glyphs, nameTooltip: nameTooltip,
                               sizeText: sizeText, sizeDimmed: dimmed, sizeBadge: badge, sizeTooltip: tooltip,
                               showsSpinner: spinner, fraction: fraction, percentText: percentText,
-                              itemsText: itemsText, modifiedText: modifiedText)
+                              itemsText: itemsText, modifiedText: modifiedText,
+                              accessibilityName: spoken.joined(separator: ", "), accessibilitySize: spokenSize)
+    }
+
+    /// The kind VoiceOver reads after the name. Plain files say nothing extra.
+    static func accessibilityKind(_ icon: TreeRowContent.IconKind) -> String? {
+        switch icon {
+        case .folder: return "folder"
+        case .package: return "package"
+        case .file: return nil
+        case .symlink: return "symbolic link, not followed"
+        case .special: return "special file"
+        case .volume: return "other volume, not scanned"
+        }
     }
 
     /// Share of the parent, clamped to 0...1. A zero-size parent gives 0 (never NaN).

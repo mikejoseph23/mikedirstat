@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Menu bar commands: New Scan (Command-N), Choose Folder (Command-O), Rescan (Shift-Command-R;
@@ -25,6 +26,12 @@ public struct ShellCommands: Commands {
             Button("Stop Scan") { app.stop() }
                 .keyboardShortcut(".", modifiers: .command)
                 .disabled(!app.canStop)
+        }
+        // Help: there is no help book, so the default "MikeDirStat Help" item (which only
+        // says help is unavailable) is replaced with what a user looks for there.
+        CommandGroup(replacing: .help) {
+            Button("MikeDirStat Website") { NSWorkspace.shared.open(AboutPanel.websiteURL) }
+            Button("Full Disk Access Settings…") { FullDiskAccessProbe.openSystemSettings() }
         }
     }
 }

@@ -52,6 +52,23 @@ struct ExtensionSort: Equatable, Sendable {
 
     /// Bytes, largest first.
     static let `default` = ExtensionSort(column: .bytes, ascending: false)
+
+    static let defaultsKey = "MDSExtensionSort"
+
+    /// "bytes.desc", "name.asc", ... (persisted across launches).
+    var encoded: String { column.rawValue + (ascending ? ".asc" : ".desc") }
+
+    init(column: ExtensionColumn, ascending: Bool) {
+        self.column = column
+        self.ascending = ascending
+    }
+
+    init?(encoded raw: String) {
+        let parts = raw.split(separator: ".")
+        guard parts.count == 2, let col = ExtensionColumn(rawValue: String(parts[0])), col != .color,
+              parts[1] == "asc" || parts[1] == "desc" else { return nil }
+        self.init(column: col, ascending: parts[1] == "asc")
+    }
 }
 
 /// The list's content: rows plus whole-scan totals (never re-scoped to the treemap zoom, P1-15).

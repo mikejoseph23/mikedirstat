@@ -65,7 +65,11 @@ private struct ExtensionTable: NSViewRepresentable {
     let selection: SelectionModel
 
     func makeCoordinator() -> ExtensionTableController {
-        ExtensionTableController(selection: selection)
+        ExtensionTableController(selection: selection, defaults: .standard)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? {
+        FillingSize.size(for: proposal)
     }
 
     func makeNSView(context: Context) -> NSScrollView {

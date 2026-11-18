@@ -30,7 +30,7 @@ let package = Package(
                 "DirStatRelease",
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
-            exclude: ["Info.plist", "MikeDirStat.entitlements"],
+            exclude: ["Info.plist", "MikeDirStat.entitlements", "AppIcon.icns"],
             linkerSettings: [
                 .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"]),
             ]

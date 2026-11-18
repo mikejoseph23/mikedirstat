@@ -124,6 +124,20 @@ final class TreeOutlineView: NSOutlineView {
         }
     }
 
+    /// Bounded accessibility children for huge expanded folders (`AccessibleRows`).
+    override func accessibilityChildren() -> [Any]? {
+        AccessibleRows.children(of: self, all: super.accessibilityChildren())
+    }
+
+    // Marked deprecated only so that calling the deprecated super raises no warning.
+    @available(macOS, deprecated: 10.10)
+    override func accessibilityAttributeValue(_ attribute: NSAccessibility.Attribute) -> Any? {
+        let value = super.accessibilityAttributeValue(attribute)
+        guard attribute == .children else { return value }
+        let box = UncheckedAccessibilityValue(value: value)
+        return MainActor.assumeIsolated { UncheckedAccessibilityValue(value: AccessibleRows.children(of: self, all: box.value as? [Any])) }.value
+    }
+
     override func keyDown(with event: NSEvent) {
         let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if mods.contains(.option), selectedRow >= 0, let item = item(atRow: selectedRow) {

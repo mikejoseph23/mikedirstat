@@ -47,8 +47,12 @@ struct StartScreen: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            AppGlyph()
-                .frame(width: 50, height: 50)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 60, height: 60)
+                .padding(-5)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(isOverlay ? "New Scan" : "MikeDirStat")
                     .font(.system(size: 22, weight: .semibold))
@@ -75,42 +79,6 @@ struct StartScreen: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
-    }
-}
-
-/// A small treemap motif used as the start screen's mark.
-struct AppGlyph: View {
-    var body: some View {
-        let tiles = [Color(red: 0.25, green: 0.47, blue: 0.98), Color(red: 0.98, green: 0.42, blue: 0.33),
-                     Color(red: 0.24, green: 0.78, blue: 0.55), Color(red: 0.99, green: 0.76, blue: 0.24),
-                     Color(red: 0.62, green: 0.45, blue: 0.96)]
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(Color(white: 0.13))
-            .overlay {
-                HStack(spacing: 2) {
-                    tile(tiles[0]).frame(maxWidth: .infinity)
-                    VStack(spacing: 2) {
-                        tile(tiles[1]).frame(maxHeight: .infinity)
-                        HStack(spacing: 2) {
-                            tile(tiles[2])
-                            VStack(spacing: 2) {
-                                tile(tiles[3])
-                                tile(tiles[4])
-                            }
-                        }
-                        .frame(height: 17)
-                    }
-                    .frame(width: 19)
-                }
-                .padding(5)
-            }
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white.opacity(0.12)))
-            .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
-    }
-
-    private func tile(_ c: Color) -> some View {
-        RoundedRectangle(cornerRadius: 2.5, style: .continuous)
-            .fill(LinearGradient(colors: [c.opacity(0.95), c.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 }
 
@@ -328,6 +296,7 @@ private struct RecentRow: View {
 /// A non-modal message for a scan with nothing to show.
 private struct FailureCard: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let failure: ScanFailure
 
     var body: some View {
@@ -353,7 +322,7 @@ private struct FailureCard: View {
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.orange.opacity(0.10)))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.orange.opacity(0.25)))
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .transition(Motion.slide(.top, reduceMotion))
     }
 
     private var icon: String {

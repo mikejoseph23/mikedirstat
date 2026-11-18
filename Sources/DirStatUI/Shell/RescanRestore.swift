@@ -56,10 +56,47 @@ public struct RescanRestore: Sendable, Equatable {
 /// current (expand, collapse, sort); the shell turns it into a `RescanRestore`.
 @MainActor
 public final class TreePaneMemory {
+    public static let sortKey = "MDSTreeSort"
+
     /// Expanded folders (node IDs of the current tree).
     public var expanded: Set<NodeID> = []
-    /// The tree's current sort.
-    public var sort: ChildSort = .sizeDescending
+    /// The tree's current sort. Persists across launches when `defaults` is set.
+    public var sort: ChildSort = .sizeDescending {
+        didSet { if sort != oldValue { defaults?.set(TreePaneMemory.encode(sort), forKey: TreePaneMemory.sortKey) } }
+    }
 
-    public init() {}
+    private let defaults: UserDefaults?
+
+    public init(defaults: UserDefaults? = nil) {
+        self.defaults = defaults
+        if let raw = defaults?.string(forKey: TreePaneMemory.sortKey), let s = TreePaneMemory.decode(raw) {
+            sort = s
+        }
+    }
+
+    /// "size.desc", "name.asc", ...
+    static func encode(_ s: ChildSort) -> String {
+        let key: String
+        switch s.key {
+        case .size: key = "size"
+        case .name: key = "name"
+        case .itemCount: key = "items"
+        case .modified: key = "modified"
+        }
+        return key + (s.ascending ? ".asc" : ".desc")
+    }
+
+    static func decode(_ raw: String) -> ChildSort? {
+        let parts = raw.split(separator: ".")
+        guard parts.count == 2, parts[1] == "asc" || parts[1] == "desc" else { return nil }
+        let key: ChildSortKey
+        switch parts[0] {
+        case "size": key = .size
+        case "name": key = .name
+        case "items": key = .itemCount
+        case "modified": key = .modified
+        default: return nil
+        }
+        return ChildSort(key, ascending: parts[1] == "asc")
+    }
 }

@@ -20,3 +20,5 @@ Out of scope for v1.
 - Count pure APFS clone families once (clone option b1, about 2.5% on a typical home folder; needs clone ID, about 40% slower scans).
 - When scanning `/`, also count the Data-volume-only folders no firmlink reaches (`MobileSoftwareUpdate`, `.PreviousSystemInformation`, and so on).
 - Metal treemap renderer (spike code exists) for very large displays or live re-render during resize.
+- Rescan memory spike: right after a Rescan of a large tree the footprint briefly rises by about 450 MB (12M items: 903 MB to 1.35 GB for under a quarter second) before the old tree is released. A fresh scan peaks at its final size. Find what allocates while the old tree is still alive (Milestone 15 finding).
+- A treemap tile grid option for flat lighting (WinDirStat's grid lines), so same-colored neighbors stay apart at any setting.

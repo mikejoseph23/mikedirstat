@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 /// window quits (P1-11).
 public struct MainWindowView: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dropTargeted = false
 
     public init() {}
@@ -28,7 +29,7 @@ public struct MainWindowView: View {
                 }
                 if app.showsPanes && app.isNewScanOverlayShown {
                     NewScanOverlay()
-                        .transition(.opacity.combined(with: .scale(scale: 0.985)))
+                        .transition(Motion.pop(reduceMotion))
                         .zIndex(1)
                 }
                 if dropTargeted {
@@ -49,9 +50,9 @@ public struct MainWindowView: View {
             }
         }
         .frame(minWidth: 760, minHeight: 520)
-        .animation(.easeInOut(duration: 0.18), value: app.showsPanes)
-        .animation(.easeInOut(duration: 0.16), value: app.isNewScanOverlayShown)
-        .animation(.easeOut(duration: 0.2), value: app.toast)
+        .animation(Motion.fade(0.22, reduceMotion), value: app.showsPanes)
+        .animation(Motion.fade(0.16, reduceMotion), value: app.isNewScanOverlayShown)
+        .animation(Motion.fade(0.2, reduceMotion), value: app.toast)
         .navigationTitle(app.rootDisplayName)
         .navigationSubtitle(subtitle)
         .toolbar { toolbar }
@@ -79,7 +80,7 @@ public struct MainWindowView: View {
             Button {
                 app.showNewScan()
             } label: {
-                Label("New Scan", systemImage: "plus.magnifyingglass")
+                Label("New Scan", systemImage: "plus")
             }
             .help("New Scan (⌘N)")
             Button {
@@ -97,7 +98,10 @@ public struct MainWindowView: View {
             .help("Stop the scan and keep what was found (⌘.)")
             .disabled(!app.canStop)
         }
-        FileActionToolbarItems(app: app)
+        // The file actions mean nothing on the start screen.
+        if app.showsPanes {
+            FileActionToolbarItems(app: app)
+        }
     }
 
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
@@ -143,45 +147,88 @@ private struct TreePaneHost: View {
 /// Extension pane: a quiet placeholder until the tree is loaded (P1-06).
 private struct ExtensionsPaneHost: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
+        ZStack {
             if app.state.isLoaded {
                 ExtensionsPane()
+                    .transition(.opacity)
             } else {
-                VStack(spacing: 8) {
-                    Image(systemName: "list.bullet.rectangle")
-                        .font(.system(size: 24, weight: .light))
-                        .foregroundStyle(.tertiary)
-                    Text("File types")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                    Text("Available when the scan finishes")
-                        .font(.callout)
-                        .foregroundStyle(.tertiary)
-                }
-                .padding()
+                PanePlaceholder(symbol: "list.bullet.rectangle", title: "File types",
+                                detail: "Every file type, its color in the treemap and its share appear here when the scan finishes.")
+                    .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .controlBackgroundColor))
+        .animation(Motion.fade(0.2, reduceMotion), value: app.state.isLoaded)
     }
 }
 
 /// Treemap pane: scan progress while scanning and finalizing, the treemap once loaded (P1-06).
+/// The progress view fades out as the first frame fades in.
 private struct TreemapPaneHost: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
+        ZStack {
             if app.state.isLoaded {
                 TreemapPane()
+                    .transition(.opacity)
             } else {
                 ScanProgressView()
+                    .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
+        .animation(Motion.fade(0.2, reduceMotion), value: app.state.isLoaded)
+    }
+}
+
+/// A quiet stand-in for a pane that has nothing to show yet.
+struct PanePlaceholder: View {
+    let symbol: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 26, weight: .light))
+                .foregroundStyle(.tertiary)
+                .padding(.bottom, 2)
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+            Text(detail)
+                .font(.callout)
+                .foregroundStyle(.tertiary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 240)
+        }
+        .padding()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Transitions, quick and purposeful; under Reduce Motion only dissolves remain (no scale or
+/// slide), and they are shorter.
+enum Motion {
+    static func fade(_ duration: Double, _ reduceMotion: Bool) -> Animation {
+        .easeInOut(duration: reduceMotion ? min(duration, 0.12) : duration)
+    }
+
+    /// An overlay appearing: a dissolve with a slight scale.
+    static func pop(_ reduceMotion: Bool) -> AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.985))
+    }
+
+    /// A banner or note sliding in from an edge.
+    static func slide(_ edge: Edge, _ reduceMotion: Bool) -> AnyTransition {
+        reduceMotion ? .opacity : .move(edge: edge).combined(with: .opacity)
     }
 }
 
@@ -196,7 +243,7 @@ private struct NewScanOverlay: View {
                 .onTapGesture { app.dismissNewScan() }
             StartScreen(isOverlay: true)
                 .frame(maxWidth: 640, maxHeight: 620)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
                 .shadow(color: .black.opacity(0.25), radius: 30, y: 10)
                 .padding(28)
@@ -251,11 +298,14 @@ private struct WindowBridge: NSViewRepresentable {
                 MainActor.assumeIsolated { NSApp.terminate(nil) }
             }
             keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                // Cheap check off the key path first: only bare Escape is routed.
-                guard event.keyCode == EscapeKeyFilter.escapeKeyCode else { return event }
+                // Cheap check off the key path first: only bare Escape and Tab are routed.
+                guard event.keyCode == EscapeKeyFilter.escapeKeyCode || event.keyCode == PaneFocus.tabKeyCode else { return event }
                 let ev = UncheckedEvent(event: event)
                 let handled = MainActor.assumeIsolated { () -> Bool in
                     guard let self, let app = self.app, let window = self.window else { return false }
+                    if ev.event.keyCode == PaneFocus.tabKeyCode {
+                        return app.showsPanes && !app.isNewScanOverlayShown && PaneFocus.handle(ev.event, window: window)
+                    }
                     return EscapeKeyFilter.shouldRoute(ev.event, mainWindow: window) && app.handleEscape()
                 }
                 return handled ? nil : event

@@ -11,6 +11,7 @@ struct TreeInputs: Equatable {
     var zoomRoot: NodeID
     var formatter: SizeFormatter
     var access: FullDiskAccessStatus
+    var showsLogicalSize = true
 }
 
 /// The outline's data source and delegate: lazy items from `TreeOutlineModel`, live refresh
@@ -178,12 +179,13 @@ final class TreeOutlineController: NSObject, NSOutlineViewDataSource, NSOutlineV
         let old = inputs
         inputs = new
         let ctx = TreeRowContext(formatter: new.formatter, isScanning: new.state.isScanning, zoomRoot: new.zoomRoot,
-                                 fullDiskAccess: new.access)
+                                 fullDiskAccess: new.access, showsLogicalSize: new.showsLogicalSize)
         if treeSource() !== model.tree {
             resetTree()
         }
         guard model.tree != nil, outline != nil else { return }
         let contextChanged = old == nil || old?.formatter != new.formatter || old?.access != new.access
+            || old?.showsLogicalSize != new.showsLogicalSize
             || old?.zoomRoot != new.zoomRoot || old?.state.isScanning != new.state.isScanning
         context = ctx
         if contextChanged { contextVersion += 1 }
@@ -210,6 +212,15 @@ final class TreeOutlineController: NSObject, NSOutlineViewDataSource, NSOutlineV
         appliedTombstones = tree?.tombstoneCount ?? 0
         syncSortDescriptors()
         silently { outline?.reloadData() }
+        // A new tree takes the keyboard focus unless something else has it (arrow keys work
+        // at once; Tab moves on to the extension list and the treemap).
+        if tree != nil {
+            DispatchQueue.main.async { [weak self] in
+                guard let outline = self?.outline, let window = outline.window else { return }
+                let r = window.firstResponder
+                if r == nil || r === window || r === window.contentView { window.makeFirstResponder(outline) }
+            }
+        }
     }
 
     // MARK: Refresh (each shell tick)
@@ -218,7 +229,7 @@ final class TreeOutlineController: NSObject, NSOutlineViewDataSource, NSOutlineV
     /// apply membership changes, run the live re-sort when due and not paused, the final
     /// re-sort at loaded, and reconfigure changed visible rows.
     func refresh(force: Bool = false) {
-        guard let tree = model.tree, let outline, let state = inputs?.state else { return }
+        guard let tree = model.tree, outline != nil, let state = inputs?.state else { return }
         if !rootExpanded, let root = model.rootItem, model.isExpandable(0) {
             expand(root)
             rootExpanded = true
@@ -633,7 +644,7 @@ final class TreeOutlineController: NSObject, NSOutlineViewDataSource, NSOutlineV
             (view as? TreeNameCell)?.configure(c, image: icons.image(for: c.icon, id: item.id, tree: tree))
         case .size: (view as? TreeSizeCell)?.configure(c)
         case .percent: (view as? TreePercentCell)?.configure(c)
-        case .items: (view as? TreeTextCell)?.configure(c.itemsText)
+        case .items: (view as? TreeTextCell)?.configure(c.itemsText, spoken: c.itemsText.isEmpty ? "" : "\(c.itemsText) items")
         case .modified: (view as? TreeTextCell)?.configure(c.modifiedText)
         case nil: break
         }

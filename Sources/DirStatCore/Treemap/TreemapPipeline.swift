@@ -12,15 +12,19 @@ public struct TreemapRequest: Sendable, Equatable {
     /// RGB 0...255 for pixels no tile covers (follows the appearance).
     public var background: SIMD3<Float>
     public var parallel: Bool
+    /// Treemap lighting intensity (the Settings slider): scales the cushions' ridge height.
+    /// 1 is WinDirStat's look, 0 is flat tiles. See `CushionParams.withLighting(_:)`.
+    public var lighting: Double
 
     public init(root: NodeID, width: Int, height: Int, minArea: Double = 1.0,
-                background: SIMD3<Float> = TreemapPalette.background, parallel: Bool = true) {
+                background: SIMD3<Float> = TreemapPalette.background, parallel: Bool = true, lighting: Double = 1) {
         self.root = root
         self.width = width
         self.height = height
         self.minArea = minArea
         self.background = background
         self.parallel = parallel
+        self.lighting = lighting
     }
 }
 
@@ -111,6 +115,7 @@ public enum TreemapPipeline {
     public static func render(tree: FileTree, order: SizeOrder, palette: TreemapPalette, request: TreemapRequest,
                               cushion: CushionParams = CushionParams(), token: ReadToken?, cancel: TreemapCancel?) -> TreemapRenderOutcome {
         func stopped() -> Bool { token?.isCancelled == true || cancel?.isCancelled == true }
+        let cushion = cushion.withLighting(request.lighting)
         var timing = TreemapFrame.Timing()
         let t0 = DispatchTime.now().uptimeNanoseconds
         let layout = SquarifiedLayout.layout(

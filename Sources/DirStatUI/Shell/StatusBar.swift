@@ -31,12 +31,16 @@ struct StatusBar: View {
         HStack(spacing: 5) {
             Image(systemName: app.isVolumeRoot ? "internaldrive" : "folder")
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
             Text(app.root.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "")
                 .truncationMode(.middle)
                 .foregroundStyle(.primary.opacity(0.8))
         }
         .help(rootHelp)
         .layoutPriority(-1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Scanned folder")
+        .accessibilityValue(app.root.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "")
     }
 
     private var rootHelp: String {
@@ -53,6 +57,7 @@ struct StatusBar: View {
             Text("\(fmt.string(app.progress.bytes)) · \(fmt.items(app.progress.items))")
                 .monospacedDigit()
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var loadedSummary: some View {
@@ -86,6 +91,7 @@ struct StatusBar: View {
             }
         }
         .help(summaryHelp(r, fmt))
+        .accessibilityElement(children: .combine)
     }
 
     private func summaryHelp(_ r: ScanResult, _ fmt: SizeFormatter) -> String {
@@ -112,6 +118,7 @@ struct StatusBar: View {
                 HStack(spacing: 4) {
                     Image(systemName: "lock.open")
                         .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                     Text(StatusWording.accessReminder)
                     Button("Grant Access") { FullDiskAccessProbe.openSystemSettings() }
                         .buttonStyle(.link)
@@ -123,6 +130,7 @@ struct StatusBar: View {
                 HStack(spacing: 4) {
                     Image(systemName: icon(note.cause))
                         .foregroundStyle(note.offersGrantAccess ? .orange : .secondary)
+                        .accessibilityHidden(true)
                     Text(note.text).monospacedDigit()
                     if note.offersGrantAccess {
                         Button("Grant Access") { FullDiskAccessProbe.openSystemSettings() }
@@ -142,7 +150,7 @@ struct StatusBar: View {
                 Label(StatusWording.volumeCoverage(scanned: tree.size[0], used: used, formatter: fmt), systemImage: "chart.pie")
                     .labelStyle(TightLabel())
                     .monospacedDigit()
-                    .help(StatusWording.volumeCoverageHelp)
+                    .help(StatusWording.volumeCoverageHelp(scanned: tree.size[0], used: used))
             }
         }
     }
@@ -159,14 +167,14 @@ struct StatusBar: View {
 
 private struct Sep: View {
     var body: some View {
-        Text("·").foregroundStyle(.quaternary)
+        Text("·").foregroundStyle(.quaternary).accessibilityHidden(true)
     }
 }
 
 private struct TightLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 4) {
-            configuration.icon.foregroundStyle(.tertiary)
+            configuration.icon.foregroundStyle(.tertiary).accessibilityHidden(true)
             configuration.title
         }
     }

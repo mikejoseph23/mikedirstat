@@ -469,18 +469,48 @@ final class TreeRowFormatTests: XCTestCase {
         let unlisted = TreeRowFormat.content(for: ids["unlisted"]!, in: t, context: ctx)
         XCTAssertEqual(unlisted.sizeBadge, .lowerBound)
         XCTAssertEqual(unlisted.note, "Not scanned")
-        XCTAssertTrue(unlisted.sizeTooltip.hasPrefix("Not fully scanned, lower bound"))
+        XCTAssertTrue(unlisted.sizeTooltip!.hasPrefix("Not fully scanned, lower bound"))
 
         let link = TreeRowFormat.content(for: ids["link"]!, in: t, context: ctx)
         XCTAssertEqual(link.icon, .symlink)
 
         let file = TreeRowFormat.content(for: ids["file"]!, in: t, context: ctx)
         XCTAssertEqual(file.sizeText, "2.00 MB")
-        XCTAssertTrue(file.sizeTooltip.contains("2.00 MB on disk"))
-        XCTAssertTrue(file.sizeTooltip.contains("2.00 MB logical size (1,999,000 bytes)"))
+        XCTAssertTrue(file.sizeTooltip!.contains("2.00 MB on disk"))
+        XCTAssertTrue(file.sizeTooltip!.contains("2.00 MB logical size (1,999,000 bytes)"))
         XCTAssertEqual(file.icon, .file(1))
         XCTAssertFalse(file.modifiedText.isEmpty)
         XCTAssertEqual(file.itemsText, "")
+    }
+
+    /// VoiceOver reads the row's states, not just the visible text (M15 accessibility).
+    func testVoiceOverTextCarriesIncompleteCloudAndOtherVolumeStates() {
+        let (t, ids) = special()
+        let ctx = TreeRowContext(formatter: fmt, fullDiskAccess: .notGranted)
+        func c(_ k: String) -> TreeRowContent { TreeRowFormat.content(for: ids[k]!, in: t, context: ctx) }
+        XCTAssertEqual(c("vol").accessibilityName, "Backup, other volume, not scanned")
+        XCTAssertEqual(c("vol").accessibilitySize, "No size")
+        XCTAssertEqual(c("cloud").accessibilitySize, "Zero bytes, in iCloud, not downloaded")
+        XCTAssertEqual(c("cloudDir").accessibilityName, "Archive, folder, in iCloud, not downloaded")
+        XCTAssertEqual(c("partial").accessibilitySize, "500 bytes, lower bound, not fully scanned")
+        XCTAssertEqual(c("unlisted").accessibilityName, "never, folder, not scanned")
+        XCTAssertEqual(c("locked").accessibilityName, "Mail, folder, could not be read")
+        XCTAssertEqual(c("link").accessibilityName, "alias, symbolic link, not followed")
+        XCTAssertEqual(c("file").accessibilityName, "a.mov", "a plain file is just its name")
+        XCTAssertEqual(c("file").accessibilitySize, "2.00 MB")
+    }
+
+    func testLogicalSizeTooltipSettingKeepsTheNotes() {
+        let (t, ids) = special()
+        let off = TreeRowContext(formatter: fmt, showsLogicalSize: false)
+        XCTAssertNil(TreeRowFormat.content(for: ids["file"]!, in: t, context: off).sizeTooltip,
+                     "a plain file has nothing left to say")
+        XCTAssertEqual(TreeRowFormat.content(for: ids["partial"]!, in: t, context: off).sizeTooltip,
+                       TreeRowFormat.lowerBoundTooltip, "the lower-bound note stays, the sizes go")
+        XCTAssertEqual(TreeRowFormat.content(for: ids["cloud"]!, in: t, context: off).sizeTooltip,
+                       "1.20 GB in iCloud, zero bytes on this Mac", "the cloud note is not the logical-size tooltip")
+        let on = TreeRowFormat.content(for: ids["partial"]!, in: t, context: TreeRowContext(formatter: fmt))
+        XCTAssertEqual(on.sizeTooltip?.components(separatedBy: "\n").count, 3)
     }
 
     func testLowerBoundBadgeOnAncestors() {
@@ -488,7 +518,7 @@ final class TreeRowFormatTests: XCTestCase {
         let c = TreeRowFormat.content(for: ids["partial"]!, in: t, context: TreeRowContext(formatter: fmt))
         XCTAssertEqual(c.sizeBadge, .lowerBound, "a folder containing an unlisted folder is a lower bound too")
         XCTAssertEqual(c.sizeText, "500 bytes")
-        XCTAssertTrue(c.sizeTooltip.hasPrefix(TreeRowFormat.lowerBoundTooltip))
+        XCTAssertTrue(c.sizeTooltip!.hasPrefix(TreeRowFormat.lowerBoundTooltip))
         XCTAssertNil(c.note)
     }
 

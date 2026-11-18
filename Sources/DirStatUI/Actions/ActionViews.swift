@@ -63,6 +63,7 @@ public struct TrashChip: View {
             HStack(spacing: 4) {
                 Image(systemName: "trash")
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
                 Text(ActionWording.chip(app.formatter.string(a.chipBytes)))
                     .monospacedDigit()
                 Button("Open Trash") { a.openTrash() }
@@ -80,6 +81,7 @@ public struct TrashChip: View {
 /// that was gone, a failure with "Show in Trash".
 public struct ActionNoticeOverlay: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init() {}
 
@@ -114,7 +116,7 @@ public struct ActionNoticeOverlay: View {
             .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
             .padding(.bottom, 18)
             .padding(.horizontal, 16)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(Motion.slide(.bottom, reduceMotion))
             .id(n.id)
         }
     }

@@ -20,6 +20,10 @@ struct PersistentSplitView<First: View, Second: View>: NSViewRepresentable {
         Coordinator(minFirst: minFirst, minSecond: minSecond)
     }
 
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: FractionSplitView, context: Context) -> CGSize? {
+        FillingSize.size(for: proposal)
+    }
+
     func makeNSView(context: Context) -> FractionSplitView {
         let split = FractionSplitView()
         split.isVertical = sideBySide

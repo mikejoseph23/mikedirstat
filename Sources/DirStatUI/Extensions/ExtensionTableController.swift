@@ -34,11 +34,20 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
     static let rowHeight: CGFloat = 20
     static let fontSize: CGFloat = 12
 
-    init(selection: SelectionModel) {
+    /// Where the sort persists across launches (nil in tests).
+    private let defaults: UserDefaults?
+
+    static let autosaveName = "MDSExtensionTable"
+
+    init(selection: SelectionModel, defaults: UserDefaults? = nil) {
         self.selection = selection
-        tableView = NSTableView()
+        self.defaults = defaults
+        tableView = ExtensionTableView()
         scrollView = ExtensionScrollView()
         super.init()
+        if let raw = defaults?.string(forKey: ExtensionSort.defaultsKey), let s = ExtensionSort(encoded: raw) {
+            sort = s
+        }
         configure()
     }
 
@@ -60,7 +69,12 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
         t.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         t.headerView = NSTableHeaderView()
         for col in ExtensionColumn.allCases { t.addTableColumn(Self.makeColumn(col)) }
-        t.sortDescriptors = [Self.descriptor(ExtensionSort.default)]
+        if defaults != nil {
+            // Column widths persist across launches (the sort persists through `defaults`).
+            t.autosaveName = Self.autosaveName
+            t.autosaveTableColumns = true
+        }
+        t.sortDescriptors = [Self.descriptor(sort)]
         t.dataSource = self
         t.delegate = self
         t.target = self
@@ -207,6 +221,7 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
     func setSort(_ s: ExtensionSort) {
         guard s != sort else { return }
         sort = s
+        defaults?.set(s.encoded, forKey: ExtensionSort.defaultsKey)
         applySort()
         tableView.reloadData()
         syncSelection(selection.highlightedExtension)
@@ -241,6 +256,7 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
                 return v
             }()
             v.swatch.color = item.color
+            v.setAccessibilityElement(false)
             return v
         }
         let id = NSUserInterfaceItemIdentifier("ExtText." + col.rawValue)
@@ -251,6 +267,7 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
         }()
         let text = self.text(col, item)
         cell.label.stringValue = text
+        TreeStyle.setSpoken(cell.label, Self.spoken(col, text: text, item))
         switch col {
         case .name:
             cell.label.textColor = item.ext == ExtensionTable.none ? .secondaryLabelColor : .labelColor
@@ -283,6 +300,15 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
         }
     }
 
+    /// What VoiceOver reads for a cell: counts and shares get their unit.
+    static func spoken(_ col: ExtensionColumn, text: String, _ item: ExtensionRow) -> String {
+        switch col {
+        case .percent: return "\(text) of the total"
+        case .files: return item.files == 1 ? "1 file" : "\(text) files"
+        default: return text
+        }
+    }
+
     static func byteCountTip(_ bytes: UInt64, _ f: SizeFormatter) -> String {
         bytes == 1 ? "1 byte" : f.count(Int(clamping: bytes)) + " bytes"
     }
@@ -305,7 +331,8 @@ final class ExtensionRowView: NSTableRowView {
     override func drawBackground(in dirtyRect: NSRect) {
         super.drawBackground(in: dirtyRect)
         guard isPassive, !isSelected else { return }
-        NSColor.controlAccentColor.withAlphaComponent(0.10).setFill()
+        let high = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+        NSColor.controlAccentColor.withAlphaComponent(high ? 0.24 : 0.10).setFill()
         bounds.fill()
     }
 
@@ -335,17 +362,18 @@ final class ExtensionSwatchCell: NSTableCellView {
 
     init() {
         super.init(frame: .zero)
-        swatch.translatesAutoresizingMaskIntoConstraints = false
         addSubview(swatch)
-        NSLayoutConstraint.activate([
-            swatch.centerXAnchor.constraint(equalTo: centerXAnchor, constant: 1),
-            swatch.centerYAnchor.constraint(equalTo: centerYAnchor),
-            swatch.widthAnchor.constraint(equalToConstant: ExtensionSwatchView.side + 2),
-            swatch.heightAnchor.constraint(equalToConstant: ExtensionSwatchView.side + 2),
-        ])
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
+
+    // Frame layout, no constraints: the first layout of a large table stays cheap.
+    override func layout() {
+        super.layout()
+        let side = ExtensionSwatchView.side + 2
+        swatch.frame = NSRect(x: floor((bounds.width - side) / 2) + 1, y: floor((bounds.height - side) / 2),
+                              width: side, height: side)
+    }
 }
 
 final class ExtensionTextCell: NSTableCellView {
@@ -353,7 +381,6 @@ final class ExtensionTextCell: NSTableCellView {
 
     init(numeric: Bool) {
         super.init(frame: .zero)
-        label.translatesAutoresizingMaskIntoConstraints = false
         label.lineBreakMode = .byTruncatingTail
         label.maximumNumberOfLines = 1
         label.cell?.truncatesLastVisibleLine = true
@@ -361,15 +388,17 @@ final class ExtensionTextCell: NSTableCellView {
         label.font = numeric
             ? .monospacedDigitSystemFont(ofSize: ExtensionTableController.fontSize, weight: .regular)
             : .systemFont(ofSize: ExtensionTableController.fontSize)
-        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         addSubview(label)
         textField = label
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 1),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -1),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor),
-        ])
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
+
+    // Frame layout, no constraints (see ExtensionSwatchCell).
+    override func layout() {
+        super.layout()
+        let font = label.font ?? .systemFont(ofSize: ExtensionTableController.fontSize)
+        let h = ceil(font.ascender - font.descender + font.leading) + 1
+        label.frame = NSRect(x: 1, y: floor((bounds.height - h) / 2), width: max(0, bounds.width - 2), height: h)
+    }
 }

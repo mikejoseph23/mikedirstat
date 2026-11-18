@@ -24,6 +24,21 @@ public struct CushionParams: Sendable {
 
     /// Multiplier applied to the shaded intensity.
     public var contrast: Float { brightness / 0.6 }
+
+    /// The allowed range of the lighting intensity (Settings: flat to strong). The flat end
+    /// keeps a faint relief so neighboring tiles of one color stay apart.
+    public static let lightingRange: ClosedRange<Double> = 0.2 ... 2
+
+    /// These parameters with the ridge height scaled by `lighting` (clamped to
+    /// `lightingRange`): the low end is nearly flat, 1 leaves them unchanged, 2 doubles the relief.
+    /// A tile's flat center keeps its brightness at every setting, so the extension list's
+    /// swatches match the treemap whatever the setting.
+    public func withLighting(_ lighting: Double) -> CushionParams {
+        guard lighting != 1 else { return self }
+        var p = self
+        p.height *= min(max(lighting, CushionParams.lightingRange.lowerBound), CushionParams.lightingRange.upperBound)
+        return p
+    }
 }
 
 /// Extension colors: a WinDirStat-style palette over the frozen palette slots.

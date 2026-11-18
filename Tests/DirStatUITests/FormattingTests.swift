@@ -165,6 +165,19 @@ final class StatusWordingTests: XCTestCase {
         let f = SizeFormatter(units: .decimal, locale: Locale(identifier: "en_US_POSIX"))
         XCTAssertEqual(StatusWording.volumeCoverage(scanned: 412_000_000_000, used: 480_000_000_000, formatter: f),
                        "Scanned 412 GB of 480 GB used")
+        XCTAssertEqual(StatusWording.volumeCoverageHelp(scanned: 1, used: 2), StatusWording.volumeCoverageHelp)
+    }
+
+    /// Clones count once per file, so a clone-heavy volume can scan larger than it uses: the
+    /// line must not read "Scanned X of Y used" with X greater than Y.
+    func testVolumeCoverageWhenClonesPushTheScanAboveUsed() {
+        let f = SizeFormatter(units: .decimal, locale: Locale(identifier: "en_US"))
+        XCTAssertEqual(StatusWording.volumeCoverage(scanned: 42_600_000, used: 21_500_000, formatter: f),
+                       "Scanned 42.6 MB, more than the 21.5 MB used")
+        XCTAssertEqual(StatusWording.volumeCoverageHelp(scanned: 42_600_000, used: 21_500_000),
+                       StatusWording.volumeOvercountHelp)
+        XCTAssertTrue(StatusWording.volumeOvercountHelp.contains("clones"))
+        XCTAssertEqual(StatusWording.volumeCoverage(scanned: 5, used: 5, formatter: f), "Scanned 5 bytes of 5 bytes used")
     }
 }
 

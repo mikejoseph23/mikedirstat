@@ -29,6 +29,8 @@ struct TreemapInputs: Equatable {
     var selected: NodeID?
     var highlight: UInt16?
     var refreshTick: UInt64 = 0
+    /// Lighting intensity from Settings (`CushionParams.lightingRange`).
+    var lighting: Double = 1
 }
 
 /// SwiftUI wrapper for the layer-backed treemap view.
@@ -36,6 +38,10 @@ struct TreemapCanvas: NSViewRepresentable {
     let app: AppState
     let model: TreemapPaneModel
     let inputs: TreemapInputs
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: TreemapNSView, context: Context) -> CGSize? {
+        FillingSize.size(for: proposal)
+    }
 
     func makeNSView(context: Context) -> TreemapNSView {
         let v = TreemapNSView(frame: .zero)
@@ -76,6 +82,11 @@ final class TreemapNSView: NSView {
     private let outlineInner = CAShapeLayer()
 
     private var outline: TreemapOutline?
+    /// The frame whose image is on screen (the zoom transition starts from it).
+    private var shownFrame: TreemapFrame?
+    /// The old image during a zoom transition (above or below `content`).
+    private let snapshot = CALayer()
+    private var transitionSerial = 0
     private var settleTask: Task<Void, Never>?
     private var pendingReason: TreemapRenderReason?
     private var trackingArea: NSTrackingArea?
@@ -84,8 +95,14 @@ final class TreemapNSView: NSView {
 
     /// Re-render delay after the last size change.
     static let settleDelay: Duration = .milliseconds(100)
-    /// Crossfade on zoom (none under Reduce Motion, P1-19).
+    /// Crossfade on zoom when the scale transition does not apply, and on the first frame
+    /// (none under Reduce Motion, P1-19).
     static let crossfade: CFTimeInterval = 0.15
+    /// The scale transition on zoom: the new view grows out of the folder's rectangle (zoom in)
+    /// or the old view shrinks back into it (zoom out). None under Reduce Motion (P1-19).
+    static let zoomDuration: CFTimeInterval = 0.26
+    /// Tests and the hands-on check can turn transitions off.
+    var reduceMotion: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     /// Hover updates at most this often.
     static let hoverInterval: TimeInterval = 1.0 / 30
     /// Outlines smaller than this (points) get a marker ring (P1-18).
@@ -100,7 +117,88 @@ final class TreemapNSView: NSView {
         renderer.onFrame = { [weak self] frame, reason in self?.show(frame, reason: reason) }
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Treemap")
+        setAccessibilityLabel(TreemapAccessibility.label)
+        setAccessibilityHelp(TreemapAccessibility.help)
+        focusRingType = .exterior
+        contrastObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateOutlineStyle() }
+        }
+        updateOutlineStyle()
+    }
+
+    private var contrastObserver: NSObjectProtocol?
+
+    /// Increase Contrast: a heavier selection outline.
+    private func updateOutlineStyle() {
+        let high = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+        withoutActions {
+            outlineOuter.lineWidth = high ? 5 : 3.5
+            outlineOuter.strokeColor = NSColor.black.withAlphaComponent(high ? 1 : 0.7).cgColor
+            outlineInner.lineWidth = high ? 2.5 : 1.5
+        }
+    }
+
+    // MARK: Focus and keyboard
+
+    override func drawFocusRingMask() {
+        // Inside the pane: an exterior ring would be clipped by the split view.
+        NSBezierPath(rect: bounds.insetBy(dx: 3, dy: 3)).fill()
+    }
+
+    override var focusRingMaskBounds: NSRect { bounds.insetBy(dx: 3, dy: 3) }
+
+    override func becomeFirstResponder() -> Bool {
+        noteFocusChanged()
+        return super.becomeFirstResponder()
+    }
+
+    override func resignFirstResponder() -> Bool {
+        noteFocusChanged()
+        return super.resignFirstResponder()
+    }
+
+    private func noteFocusChanged() {
+        DispatchQueue.main.async { [weak self] in self?.noteFocusRingMaskChanged() }
+    }
+
+    /// Arrow keys move the selection over the drawn items; Return zooms in (Zoom In).
+    override func keyDown(with event: NSEvent) {
+        guard let app, app.state.isLoaded, let tree = app.tree else { return super.keyDown(with: event) }
+        let mods = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        let move: TreemapKeyboard.Move?
+        switch event.keyCode {
+        case 126: move = .parent
+        case 125: move = .firstChild
+        case 123: move = .previousSibling
+        case 124: move = .nextSibling
+        case 36, 76:
+            if mods.isEmpty, app.zoomTreemapIn(origin: .treemap) { return }
+            NSSound.beep()
+            return
+        default: move = nil
+        }
+        guard let move, mods.isEmpty else { return super.keyDown(with: event) }
+        if let target = TreemapKeyboard.target(move, selected: app.selection.selected,
+                                               zoomRoot: app.selection.zoomRoot, in: tree) {
+            app.selection.select(target, origin: .treemap)
+        } else {
+            NSSound.beep()
+        }
+    }
+
+    // MARK: Accessibility
+
+    private func updateAccessibility() {
+        guard let app, let tree = app.tree, inputs.isLoaded else {
+            setAccessibilityValue(nil)
+            return
+        }
+        let v = TreemapAccessibility.value(selected: inputs.selected, zoomRoot: inputs.zoomRoot, in: tree,
+                                           rootName: app.rootDisplayName, formatter: app.formatter)
+        guard v != accessibilityValue() as? String else { return }
+        setAccessibilityValue(v)
+        NSAccessibility.post(element: self, notification: .valueChanged)
     }
 
     @available(*, unavailable)
@@ -113,10 +211,11 @@ final class TreemapNSView: NSView {
     private func setUpLayers() {
         guard let root = layer else { return }
         root.masksToBounds = true
-        for l in [content, imageLayer, containsLayer, litLayer] {
+        for l in [content, imageLayer, containsLayer, litLayer, snapshot] {
             l.contentsGravity = .resize
             l.actions = TreemapNSView.noActions
         }
+        snapshot.isHidden = true
         imageLayer.isOpaque = true
         content.addSublayer(imageLayer)
         content.addSublayer(containsLayer)
@@ -131,6 +230,7 @@ final class TreemapNSView: NSView {
             content.addSublayer(shape)
         }
         root.addSublayer(content)
+        root.addSublayer(snapshot)
         updateBackground()
     }
 
@@ -140,6 +240,8 @@ final class TreemapNSView: NSView {
     ]
 
     func tearDown() {
+        if let o = contrastObserver { NSWorkspace.shared.notificationCenter.removeObserver(o) }
+        contrastObserver = nil
         renderer.reset()
         settleTask?.cancel()
         hoverTask?.cancel()
@@ -157,6 +259,7 @@ final class TreemapNSView: NSView {
         if old.tree != new.tree || !old.isLoaded {
             clear()
             requestRender(.initial, immediately: true)
+            updateAccessibility()
             return
         }
         if old.zoomRoot != new.zoomRoot {
@@ -165,13 +268,22 @@ final class TreemapNSView: NSView {
                   f.generation != tree.mutationGate.generation {
             requestRender(.mutation, immediately: true)
         }
+        if old.lighting != new.lighting {
+            // A Settings slider: re-render once it stops moving.
+            requestRender(.resize, immediately: false)
+        }
         if old.selected != new.selected { updateOutline() }
         if old.highlight != new.highlight { updateHighlight() }
+        if old.selected != new.selected || old.zoomRoot != new.zoomRoot || old.refreshTick != new.refreshTick {
+            updateAccessibility()
+        }
     }
 
     private func clear() {
         renderer.reset()
         outline = nil
+        shownFrame = nil
+        endTransition()
         withoutActions {
             imageLayer.contents = nil
             litLayer.contents = nil
@@ -197,7 +309,8 @@ final class TreemapNSView: NSView {
         if model?.isTooSmall != tooSmall { model?.isTooSmall = tooSmall }
         guard !tooSmall else { return nil }
         let bg = isDark ? TreemapPalette.background : TreemapPalette.lightBackground
-        return TreemapRequest(root: inputs.zoomRoot, width: w, height: h, minArea: 1.0, background: bg)
+        return TreemapRequest(root: inputs.zoomRoot, width: w, height: h, minArea: 1.0, background: bg,
+                              lighting: inputs.lighting)
     }
 
     /// Renders now, or after the size settles. Zoom and mutation frames go out at once.
@@ -230,14 +343,24 @@ final class TreemapNSView: NSView {
     }
 
     private func show(_ frame: TreemapFrame, reason: TreemapRenderReason) {
-        let fade = reason == .zoom && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let previous = shownFrame
+        shownFrame = frame
+        let transition = reduceMotion() ? .none : transitionKind(from: previous, to: frame, reason: reason)
+        endTransition()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        if fade {
+        switch transition {
+        case .none:
+            break
+        case .crossfade:
             let t = CATransition()
             t.type = .fade
             t.duration = TreemapNSView.crossfade
             content.add(t, forKey: "zoom")
+        case .grow(let box, let old):
+            startZoomTransition(oldImage: old.image, box: box, in: old, growing: true)
+        case .shrink(let box, let old):
+            startZoomTransition(oldImage: old.image, box: box, in: frame, growing: false)
         }
         imageLayer.contents = frame.image
         // Overlays belong to the old frame; the new ones follow off the main thread.
@@ -250,6 +373,101 @@ final class TreemapNSView: NSView {
         model?.hasFrame = true
         updateOutline()
         updateHighlight()
+    }
+
+    // MARK: Zoom transition (P1-19)
+
+    private enum Transition {
+        case none
+        case crossfade
+        /// Zoom in: the new image grows out of `box` (the new root's rectangle in the old frame).
+        case grow(TreemapBox, old: TreemapFrame)
+        /// Zoom out: the old image shrinks into `box` (the old root's rectangle in the new frame).
+        case shrink(TreemapBox, old: TreemapFrame)
+    }
+
+    private func transitionKind(from old: TreemapFrame?, to new: TreemapFrame, reason: TreemapRenderReason) -> Transition {
+        switch reason {
+        case .initial: return .crossfade
+        case .resize, .mutation: return .none
+        case .zoom: break
+        }
+        guard let old, let tree = app?.tree, old.generation == new.generation,
+              old.request.width == new.request.width, old.request.height == new.request.height else { return .crossfade }
+        switch TreemapZoomTransition.direction(from: old.request.root, to: new.request.root, in: tree) {
+        case .zoomIn:
+            // Exact rectangle lookup on the main actor: within its 16 ms budget (1.2 ms at 10M nodes).
+            guard let o = TreemapSelectionGeometry.outline(of: new.request.root, in: old, tree: tree, markerBelow: 0),
+                  o.node == new.request.root else { return .crossfade }
+            return .grow(o.box, old: old)
+        case .zoomOut:
+            guard let o = TreemapSelectionGeometry.outline(of: old.request.root, in: new, tree: tree, markerBelow: 0),
+                  o.node == old.request.root else { return .crossfade }
+            return .shrink(o.box, old: old)
+        case .unrelated:
+            return .crossfade
+        }
+    }
+
+    /// Runs on the GPU (Core Animation): nothing is re-rendered, so it costs the render
+    /// budget nothing. Called inside the transaction that swaps the image.
+    private func startZoomTransition(oldImage: CGImage, box: TreemapBox, in frame: TreemapFrame, growing: Bool) {
+        let rect = layerRect(box, in: frame)
+        let collapsed = TreemapZoomTransition.transform(from: content.frame, to: rect)
+        snapshot.frame = content.frame
+        snapshot.contents = oldImage
+        snapshot.isHidden = false
+        // Below the growing new image, above the old one shrinking away. zPosition, so the
+        // sublayer order (content first) never changes.
+        snapshot.zPosition = growing ? -1 : 1
+        let timing = CAMediaTimingFunction(controlPoints: 0.25, 0.1, 0.1, 1)
+        let moving = growing ? content : snapshot
+        let scale = CABasicAnimation(keyPath: "transform")
+        scale.fromValue = growing ? collapsed : CATransform3DIdentity
+        scale.toValue = growing ? CATransform3DIdentity : collapsed
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = growing ? 0.35 : 1
+        fade.toValue = growing ? 1 : 0
+        let group = CAAnimationGroup()
+        group.animations = [scale, fade]
+        group.duration = TreemapNSView.zoomDuration
+        group.timingFunction = timing
+        group.isRemovedOnCompletion = true
+        if !growing {
+            // The shrinking snapshot ends invisible; keep it so until it is removed.
+            snapshot.opacity = 0
+            snapshot.transform = collapsed
+        }
+        let serial = transitionSerial
+        CATransaction.setCompletionBlock { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.transitionSerial == serial else { return }
+                self.endTransition()
+            }
+        }
+        moving.add(group, forKey: "zoomScale")
+    }
+
+    /// Removes the snapshot and any running zoom animation.
+    private func endTransition() {
+        transitionSerial += 1
+        content.removeAnimation(forKey: "zoomScale")
+        content.removeAnimation(forKey: "zoom")
+        snapshot.removeAllAnimations()
+        withoutActions {
+            snapshot.isHidden = true
+            snapshot.contents = nil
+            snapshot.opacity = 1
+            snapshot.transform = CATransform3DIdentity
+        }
+    }
+
+    /// A layout box (pixels, origin top left) as a rectangle in layer points (origin bottom
+    /// left), scaled to the current bounds.
+    private func layerRect(_ box: TreemapBox, in frame: TreemapFrame) -> CGRect {
+        let sx = bounds.width / CGFloat(frame.layout.width), sy = bounds.height / CGFloat(frame.layout.height)
+        return CGRect(x: CGFloat(box.x) * sx, y: bounds.height - CGFloat(box.y + box.h) * sy,
+                      width: CGFloat(box.w) * sx, height: CGFloat(box.h) * sy)
     }
 
     // MARK: Overlays
@@ -270,11 +488,8 @@ final class TreemapNSView: NSView {
             withoutActions { outlineOuter.path = nil; outlineInner.path = nil }
             return
         }
-        // Layout pixels (origin top left) to layer points (origin bottom left). Scaling by the
-        // current bounds keeps the outline on the stretched stale image during a resize.
-        let sx = bounds.width / CGFloat(frame.layout.width), sy = bounds.height / CGFloat(frame.layout.height)
-        let r = CGRect(x: CGFloat(o.box.x) * sx, y: bounds.height - CGFloat(o.box.y + o.box.h) * sy,
-                       width: CGFloat(o.box.w) * sx, height: CGFloat(o.box.h) * sy)
+        // Scaling by the current bounds keeps the outline on the stretched stale image during a resize.
+        let r = layerRect(o.box, in: frame)
         let path: CGPath
         if o.isMarker {
             let d = TreemapNSView.markerRadius * 2

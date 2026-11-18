@@ -20,7 +20,8 @@ public struct TreePane: View {
                 selectionSerial: app.selection.lastChange.serial,
                 zoomRoot: app.selection.zoomRoot,
                 formatter: app.formatter,
-                access: app.fullDiskAccess))
+                access: app.fullDiskAccess,
+                showsLogicalSize: app.preferences.showsLogicalSizeTooltip))
         } else {
             Color.clear
         }
@@ -33,6 +34,10 @@ struct TreeOutlineRepresentable: NSViewRepresentable {
 
     func makeCoordinator() -> TreeOutlineController {
         TreeOutlineController(app: app)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? {
+        FillingSize.size(for: proposal)
     }
 
     func makeNSView(context: Context) -> NSScrollView {

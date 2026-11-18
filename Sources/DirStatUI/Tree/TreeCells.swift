@@ -32,6 +32,19 @@ enum TreeStyle {
         return f
     }
 
+    /// What VoiceOver reads for a label. A text field's accessibility is served by its cell,
+    /// so the value goes on both.
+    static func setSpoken(_ field: NSTextField, _ text: String) {
+        field.setAccessibilityValue(text)
+        field.cell?.setAccessibilityValue(text)
+    }
+
+    /// Hides a decorative view (and its cell) from accessibility.
+    static func hideFromAccessibility(_ view: NSControl) {
+        view.setAccessibilityElement(false)
+        view.cell?.setAccessibilityElement(false)
+    }
+
     /// Width of `text` in `font`, rounded up.
     static func textWidth(_ text: String, _ font: NSFont) -> CGFloat {
         ceil((text as NSString).size(withAttributes: [.font: font]).width) + 4
@@ -115,6 +128,10 @@ final class TreeNameCell: NSTableCellView {
         for v in [icon, nameField, noteField] as [NSView] { addSubview(v) }
         imageView = icon
         textField = nameField
+        // VoiceOver reads one string per cell (`accessibilityName`): the icon, the glyphs and
+        // the note are folded into it.
+        TreeStyle.hideFromAccessibility(icon)
+        TreeStyle.hideFromAccessibility(noteField)
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -122,6 +139,7 @@ final class TreeNameCell: NSTableCellView {
     func configure(_ c: TreeRowContent, image: NSImage) {
         icon.image = image
         nameField.stringValue = c.name
+        TreeStyle.setSpoken(nameField, c.accessibilityName)
         noteField.stringValue = c.note ?? ""
         noteField.isHidden = c.note == nil
         toolTip = c.nameTooltip
@@ -137,6 +155,7 @@ final class TreeNameCell: NSTableCellView {
                     v.image = TreeStyle.symbol("magnifyingglass", label: "Treemap zoomed here")
                     v.toolTip = "The treemap is zoomed to this folder"
                 }
+                TreeStyle.hideFromAccessibility(v)
                 addSubview(v)
                 return v
             }
@@ -205,12 +224,15 @@ final class TreeSizeCell: NSTableCellView {
         spinner.isIndeterminate = true
         for v in [field, badge, spinner] as [NSView] { addSubview(v) }
         textField = field
+        TreeStyle.hideFromAccessibility(badge)
+        spinner.setAccessibilityElement(false)
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
     func configure(_ c: TreeRowContent) {
         field.stringValue = c.sizeText
+        TreeStyle.setSpoken(field, c.accessibilitySize)
         toolTip = c.sizeTooltip
         dimmed = c.sizeDimmed
         if c.sizeBadge != badgeKind {
@@ -272,7 +294,10 @@ final class PercentBar: NSView {
         let r = bounds.insetBy(dx: 0.5, dy: 0.5)
         let radius = r.height / 2
         let track = NSBezierPath(roundedRect: r, xRadius: radius, yRadius: radius)
-        (emphasized ? NSColor.white.withAlphaComponent(0.22) : NSColor.quaternaryLabelColor).setFill()
+        // Increase Contrast: a visible track and a solid fill.
+        let high = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+        (emphasized ? NSColor.white.withAlphaComponent(high ? 0.35 : 0.22)
+            : (high ? NSColor.tertiaryLabelColor : NSColor.quaternaryLabelColor)).setFill()
         track.fill()
         guard fraction > 0 else { return }
         var fill = r
@@ -280,7 +305,10 @@ final class PercentBar: NSView {
         let path = NSBezierPath(roundedRect: fill, xRadius: radius, yRadius: radius)
         NSGraphicsContext.saveGraphicsState()
         track.addClip()
-        (emphasized ? NSColor.white.withAlphaComponent(0.85) : NSColor.controlAccentColor.withAlphaComponent(0.55)).setFill()
+        // Dark mode needs a stronger fill to read against the dark track.
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        (emphasized ? NSColor.white.withAlphaComponent(high ? 1 : 0.85)
+            : NSColor.controlAccentColor.withAlphaComponent(high ? 1 : (dark ? 0.85 : 0.55))).setFill()
         path.fill()
         NSGraphicsContext.restoreGraphicsState()
     }
@@ -299,12 +327,14 @@ final class TreePercentCell: NSTableCellView {
         addSubview(bar)
         addSubview(field)
         textField = field
+        bar.setAccessibilityElement(false)
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
     func configure(_ c: TreeRowContent) {
         field.stringValue = c.percentText
+        TreeStyle.setSpoken(field, c.percentText.isEmpty ? "" : "\(c.percentText) of the enclosing folder")
         bar.fraction = c.fraction ?? 0
         bar.isHidden = c.fraction == nil
         toolTip = c.fraction == nil ? nil : "\(c.percentText) of the enclosing folder"
@@ -343,8 +373,9 @@ final class TreeTextCell: NSTableCellView {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    func configure(_ text: String) {
+    func configure(_ text: String, spoken: String? = nil) {
         field.stringValue = text
+        TreeStyle.setSpoken(field, spoken ?? text)
     }
 
     override func layout() {

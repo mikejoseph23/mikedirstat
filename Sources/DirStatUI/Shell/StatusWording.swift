@@ -119,9 +119,19 @@ public enum StatusWording {
         return String(format: "%d h %02d min", m / 60, m % 60)
     }
 
-    /// "Scanned 412 GB of 480 GB used" for volume-root scans (P1-40).
+    /// "Scanned 412 GB of 480 GB used" for volume-root scans (P1-40). When the scan counts
+    /// more than the volume uses (APFS clones count once per file, clone policy a), "of … used"
+    /// would read as an error, so it says "Scanned 42.6 MB, more than the 21.5 MB used".
     public static func volumeCoverage(scanned: UInt64, used: UInt64, formatter: SizeFormatter) -> String {
-        "Scanned \(formatter.string(scanned)) of \(formatter.string(used)) used"
+        if scanned > used {
+            return "Scanned \(formatter.string(scanned)), more than the \(formatter.string(used)) used"
+        }
+        return "Scanned \(formatter.string(scanned)) of \(formatter.string(used)) used"
+    }
+
+    /// The tooltip for `volumeCoverage`.
+    public static func volumeCoverageHelp(scanned: UInt64, used: UInt64) -> String {
+        scanned > used ? volumeOvercountHelp : volumeCoverageHelp
     }
 
     /// Why a volume-root scan finds less than "used" (P1-40).
@@ -130,6 +140,13 @@ public enum StatusWording {
         • local Time Machine snapshots and purgeable space,
         • the other volumes in this container, including swap (System/Volumes/VM),
         • folders MikeDirStat could not read.
+        """
+
+    /// Why a volume-root scan can find more than "used".
+    public static let volumeOvercountHelp = """
+        APFS clones (copies that share their blocks with the original) are counted in full for \
+        every copy, the way du counts them, so the scanned total can be larger than the space \
+        the volume actually uses. Trashing a clone may free less space than its size.
         """
 
     public static let approximateSizes = "Sizes approximate on this volume"

@@ -64,8 +64,8 @@ public final class AppState {
     public let preferences: Preferences
     public let recents: RecentRoots
     public let volumes = VolumeMonitor()
-    /// Tree pane state the shell carries across a rescan.
-    public let treeMemory = TreePaneMemory()
+    /// Tree pane state the shell carries across a rescan (the sort also persists across launches).
+    public let treeMemory: TreePaneMemory
     /// Installed by Milestone 13 so Escape can close Quick Look first (P2-14).
     @ObservationIgnored public weak var quickLook: QuickLookControlling?
 
@@ -92,6 +92,7 @@ public final class AppState {
                 scanOptions: ScanOptions = ScanOptions(), usesTimer: Bool = true) {
         preferences = Preferences(defaults: defaults)
         recents = RecentRoots(defaults: defaults)
+        treeMemory = TreePaneMemory(defaults: defaults)
         self.probe = probe
         self.scanOptions = scanOptions
         self.usesTimer = usesTimer
@@ -109,6 +110,27 @@ public final class AppState {
         }
         volumes.start()
         fullDiskAccess = probe.run()
+        // Run from the DMG or translocated: ask once to be moved first (P1-37). The alert waits
+        // for the window to be on screen; the first-run sheet follows it.
+        if !preferences.launchLocationAlertShown && launchLocationNeedsMove() {
+            Task { @MainActor in
+                await Task.yield()
+                switch self.presentLaunchLocationAlert() {
+                case .quit:
+                    NSApp.terminate(nil)
+                    return
+                case .continueAnyway:
+                    self.preferences.launchLocationAlertShown = true
+                    self.finishLaunch()
+                }
+            }
+        } else {
+            finishLaunch()
+        }
+    }
+
+    /// The rest of launch: the first-run sheet and the dev auto-scan.
+    private func finishLaunch() {
         if !fullDiskAccess.isGranted && !preferences.fullDiskAccessSheetShown {
             isFullDiskAccessSheetShown = true
         }
@@ -116,6 +138,10 @@ public final class AppState {
             scan(path: auto)
         }
     }
+
+    /// The launch location check and its alert (injectable for tests).
+    @ObservationIgnored public var launchLocationNeedsMove: () -> Bool = LaunchLocation.currentBundleNeedsMove
+    @ObservationIgnored public var presentLaunchLocationAlert: @MainActor () -> LaunchLocation.Choice = LaunchLocation.runAlert
 
     // MARK: Derived state
 

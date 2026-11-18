@@ -13,7 +13,9 @@ struct MikeDirStatApp: App {
         }
         .defaultSize(width: 1180, height: 780)
         .commands {
+            AboutCommands()
             UpdateCommands(updater: updater)
+            ToolbarCommands()
             ShellCommands(app: app)
             ActionCommands(app: app)
         }

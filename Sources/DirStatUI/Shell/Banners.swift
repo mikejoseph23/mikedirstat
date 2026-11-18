@@ -4,6 +4,7 @@ import SwiftUI
 /// going away after load (P1-43).
 struct BannerStack: View {
     @Environment(AppState.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,12 +19,14 @@ struct BannerStack: View {
                        action: ("Rescan", { app.rescan() }))
             }
         }
-        .animation(.easeOut(duration: 0.2), value: app.state)
-        .animation(.easeOut(duration: 0.2), value: app.isRootVolumeConnected)
+        .animation(Motion.fade(0.2, reduceMotion), value: app.state)
+        .animation(Motion.fade(0.2, reduceMotion), value: app.isRootVolumeConnected)
     }
 }
 
 private struct Banner: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
     let icon: String
     let tint: Color
     let text: String
@@ -35,6 +38,7 @@ private struct Banner: View {
                 .font(.system(size: 14, weight: .medium))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(tint)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.callout)
                 .lineLimit(2)
@@ -46,9 +50,11 @@ private struct Banner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
-        .background(tint.opacity(0.09))
+        .background(tint.opacity(contrast == .increased ? 0.2 : 0.09))
         .overlay(alignment: .bottom) { Divider() }
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Notice")
+        .transition(Motion.slide(.top, reduceMotion))
     }
 }
 
@@ -96,6 +102,7 @@ struct FullDiskAccessSheet: View {
 
 /// A short-lived message near the bottom of the window.
 struct ToastView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: String
 
     var body: some View {
@@ -106,6 +113,6 @@ struct ToastView: View {
             .background(.regularMaterial, in: Capsule())
             .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
             .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(Motion.slide(.bottom, reduceMotion))
     }
 }

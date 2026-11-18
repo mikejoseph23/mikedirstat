@@ -1,3 +1,4 @@
+import DirStatCore
 import Foundation
 import Observation
 
@@ -8,11 +9,37 @@ import Observation
 public final class Preferences {
     public static let unitsKey = "sizeUnits"
     public static let fdaSheetShownKey = "fullDiskAccessSheetShown"
+    public static let logicalTooltipKey = "showsLogicalSizeTooltip"
+    public static let lightingKey = "treemapLighting"
+    public static let launchLocationAlertShownKey = "launchLocationAlertShown"
+
+    /// The default treemap lighting intensity (WinDirStat's cushions).
+    public static let defaultLighting = 1.0
 
     @ObservationIgnored let defaults: UserDefaults
 
     public var units: SizeUnits {
         didSet { defaults.set(units.rawValue, forKey: Preferences.unitsKey) }
+    }
+
+    /// The Size column's tooltip lists the on-disk and logical sizes (Settings, P1-52). When
+    /// off, the tooltip keeps only its notes (lower bound, hard link, clone).
+    public var showsLogicalSizeTooltip: Bool {
+        didSet { defaults.set(showsLogicalSizeTooltip, forKey: Preferences.logicalTooltipKey) }
+    }
+
+    /// Treemap lighting intensity, `CushionParams.lightingRange` (0 flat, 1 default, 2 strong).
+    public var treemapLighting: Double {
+        didSet {
+            let clamped = Preferences.clampLighting(treemapLighting)
+            if clamped != treemapLighting { treemapLighting = clamped; return }
+            defaults.set(treemapLighting, forKey: Preferences.lightingKey)
+        }
+    }
+
+    /// "Move MikeDirStat to Applications" was answered with Continue Anyway (P1-37).
+    public var launchLocationAlertShown: Bool {
+        didSet { defaults.set(launchLocationAlertShown, forKey: Preferences.launchLocationAlertShownKey) }
     }
 
     /// The first-run Full Disk Access sheet has been shown (it is shown once, P1-32).
@@ -24,6 +51,15 @@ public final class Preferences {
         self.defaults = defaults
         units = SizeUnits(rawValue: defaults.string(forKey: Preferences.unitsKey) ?? "") ?? .decimal
         fullDiskAccessSheetShown = defaults.bool(forKey: Preferences.fdaSheetShownKey)
+        showsLogicalSizeTooltip = defaults.object(forKey: Preferences.logicalTooltipKey) as? Bool ?? true
+        treemapLighting = Preferences.clampLighting(defaults.object(forKey: Preferences.lightingKey) as? Double
+            ?? Preferences.defaultLighting)
+        launchLocationAlertShown = defaults.bool(forKey: Preferences.launchLocationAlertShownKey)
+    }
+
+    static func clampLighting(_ v: Double) -> Double {
+        guard v.isFinite else { return defaultLighting }
+        return min(max(v, CushionParams.lightingRange.lowerBound), CushionParams.lightingRange.upperBound)
     }
 }
 

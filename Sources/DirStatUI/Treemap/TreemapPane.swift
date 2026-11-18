@@ -19,7 +19,8 @@ public struct TreemapPane: View {
         let inputs = TreemapInputs(
             tree: tree.map(ObjectIdentifier.init), isLoaded: app.state.isLoaded,
             zoomRoot: app.selection.zoomRoot, selected: app.selection.selected,
-            highlight: app.selection.highlightedExtension, refreshTick: app.refreshTick)
+            highlight: app.selection.highlightedExtension, refreshTick: app.refreshTick,
+            lighting: app.preferences.treemapLighting)
         VStack(spacing: 0) {
             TreemapBreadcrumbBar(model: model)
             Divider()
@@ -96,6 +97,7 @@ private struct TreemapEmptyStateView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
         .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -154,9 +156,11 @@ struct TreemapBreadcrumbBar: View {
                     Image(systemName: "chevron.compact.right")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
                 BreadcrumbSegment(title: index == 0 ? app.rootDisplayName : tree.name(id),
-                                  isCurrent: index == chain.count - 1, isRoot: index == 0) {
+                                  isCurrent: index == chain.count - 1, isRoot: index == 0,
+                                  rootSymbol: app.isVolumeRoot ? "internaldrive" : "folder") {
                     app.zoomTreemapOut(toAncestor: id, origin: .treemap)
                 }
             }
@@ -168,6 +172,8 @@ struct TreemapBreadcrumbBar: View {
                 .defaultScrollAnchor(.trailing)
         }
         .layoutPriority(1)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Treemap path")
     }
 }
 
@@ -175,6 +181,7 @@ private struct BreadcrumbSegment: View {
     let title: String
     let isCurrent: Bool
     let isRoot: Bool
+    let rootSymbol: String
     let action: () -> Void
     @State private var hovering = false
 
@@ -182,8 +189,9 @@ private struct BreadcrumbSegment: View {
         Button(action: action) {
             HStack(spacing: 3) {
                 if isRoot {
-                    Image(systemName: "internaldrive")
+                    Image(systemName: rootSymbol)
                         .font(.caption)
+                        .accessibilityHidden(true)
                 }
                 Text(title)
                     .lineLimit(1)
@@ -198,6 +206,9 @@ private struct BreadcrumbSegment: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(isCurrent ? title : "Zoom out to \(title)")
+        .accessibilityLabel(title)
+        .accessibilityValue(isCurrent ? "Current folder" : "")
+        .accessibilityHint(isCurrent ? "" : "Zooms the treemap out to this folder")
     }
 }
 
