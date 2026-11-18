@@ -1,0 +1,47 @@
+name: CI
+
+# Build and test only: no certificates, no secrets, no signing, no notarization,
+# no release artifact (releases are built, signed and notarized locally by
+# scripts/make-dmg.sh). Deliberately short: macOS runner minutes cost about ten
+# times a Linux minute on private repos.
+# Not run here, on purpose: MDS_PERF (timing assertions are noise on shared
+# runners; run locally) and Thread Sanitizer (local, at M17).
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # macOS 15 is the minimum supported OS, so the tests run on it.
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+
+      - name: Build
+        run: swift build
+
+      # The fixture tests need disk images (hdiutil, no sudo). If the images
+      # cannot be built here the tests skip with a message instead of failing.
+      - name: Build scanner fixtures
+        continue-on-error: true
+        run: ./scripts/make-fixtures.sh
+
+      - name: Test
+        run: swift test
+
+      - name: Detach fixtures
+        if: always()
+        run: ./scripts/make-fixtures.sh --clean || true

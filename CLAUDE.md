@@ -60,3 +60,35 @@ Do not chase 100% coverage. Test consequential code (scanner correctness, size a
 ## Permissions
 
 Day-to-day account is non-admin. `sudo` commands must be run as the admin account (`macadmin`); say so when giving them.
+
+## Release
+
+Signing and notarization run locally; CI only builds and tests. Publishing, pushing, creating the remote and `lymedeploy apply` need the user's say-so.
+
+```bash
+./scripts/make-dmg.sh                        # universal build, sign, notarize, staple -> dist/MikeDirStat-<v>-macos-universal.dmg
+./scripts/stage-release.sh                   # dist/upload/: DMG, stamped index.html, web.config; checks link, size, SHA-256
+./scripts/pack-for-lymedeploy.sh --dry-run   # build and verify the .nupkg, print the lymedeploy commands, run none
+./scripts/pack-for-lymedeploy.sh             # publish: push-package, create-release, deploy --wait, verify-published.sh
+./scripts/verify-published.sh <v>            # what the internet sees: page, DMG status, size, SHA-256 (www, then apex)
+```
+
+- Version and build number live only in `Sources/MikeDirStat/Info.plist`; `make-dmg.sh --version X.Y.Z --build N` stamps it. The DMG name is versioned and never reused (the host caches installers 30 days), so an existing DMG for the version is refused. Bump the version for every published build.
+- Identity: `SIGN_ID`, else the first Developer ID Application identity. A release never falls back to ad hoc. Notary profile: `NOTARIZE_PROFILE`, else the first working of `mikedown-notary`, `lymescribe-notary`. `--skip-notarize` writes a `-NOT-SHIPPABLE.dmg` that `stage-release.sh` refuses.
+- `make-dmg.sh` checks lipo (arm64 + x86_64), `codesign --verify --deep --strict`, hardened runtime, `spctl`, `stapler validate`, and runs the x86_64 slice of `mds scan` under Rosetta. Intel builds are lightly tested.
+- Full Disk Access is keyed on bundle ID plus the designated requirement. The script verifies the requirement has no cdhash (a same-identity update keeps the grant) and equals the dev build's. The grant itself is a hands-on check (M17): grant it to the installed release, rebuild with the same identity, confirm it stays granted, and confirm `build/MikeDirStat.app` shares it.
+- The DMG is plain (app plus Applications link, no Finder background art).
+- Public path assumed: `https://www.iadev.net/mikedirstat/`. One value in `scripts/release-common.sh` (`PUBLIC_BASE_URL`, `APEX_BASE_URL`) plus the URLs in `deploy/deploy.yaml`.
+- `website/index.html` is the single source for the page (placeholders stamped by `stage-release.sh`). `deploy/web.config` stays comment-free with no `mimeMap` (`.dmg` is mapped at the site level; a duplicate returns 500 for the whole folder).
+- The Cloudflare purge step in `deploy.yaml` is disabled. After the first publish run `curl -sI https://www.iadev.net/mikedirstat/ | grep -i -E 'cf-cache-status|cache-control'`: `DYNAMIC` means no purge needed; `HIT` or a stale page means enable it (steps are in the `deploy.yaml` comments).
+
+**One-time server setup before the first publish** (admin steps for the user; the server has no inbound SSH):
+
+1. On iadev-prod, create `C:\WebApps\Downloads\mikedirstat`.
+2. Create the `/mikedirstat` virtual directory under site Interapp pointing at it (`New-WebVirtualDirectory -Site Interapp -Name mikedirstat -PhysicalPath C:\WebApps\Downloads\mikedirstat`).
+3. Grant the LymeDeploy agent's account write access to that folder (same as `C:\WebApps\Downloads\mikedown`).
+4. `lymedeploy apply -f deploy/deploy.yaml --dry-run`, read the diff, then run it without `--dry-run`.
+
+**CI** (`.github/workflows/ci.yml`): `swift build` and `swift test` on `macos-15` for pushes and PRs to `develop` and `main`; superseded runs are cancelled. It builds the scanner fixture images first (`hdiutil`, no sudo; if that step fails the fixture tests skip with a message). It never sets `MDS_PERF` and does not run Thread Sanitizer; both run locally and at M17. No secrets or signing. macOS runner minutes are the expensive kind: the GitHub docs list standard macOS at \$0.062 per minute (about ten times Linux) as of 2026-11-18, so keep the workflow short. A `macos-15` (arm64) image is still offered, so there is no OS gap; the CI toolchain is whatever Xcode that image ships.
+
+**Remote:** ask the user before creating a remote or pushing. When told to, the remote is a private GitHub repo named `mikedirstat`. Until then, commit locally on `develop` only.

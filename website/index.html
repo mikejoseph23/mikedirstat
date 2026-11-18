@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MikeDirStat for macOS</title>
+<meta name="description" content="MikeDirStat shows what is taking up space on your Mac: a folder tree, a treemap and a file type list, side by side.">
+<style>
+  :root { --bg: #ffffff; --fg: #1d1d1f; --muted: #6e6e73; --accent: #0a66d9; --accent-fg: #ffffff; --panel: #f3f3f5; --line: #d7d7dc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161618; --fg: #f2f2f4; --muted: #9a9aa2; --accent: #4c9bff; --accent-fg: #07101c; --panel: #232327; --line: #38383e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 20px 72px; }
+  h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 32px; }
+  .shot { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 0.95rem; overflow: hidden; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .download { margin: 32px 0 8px; }
+  .button { display: inline-block; padding: 14px 28px; background: var(--accent); color: var(--accent-fg); border-radius: 10px; font-weight: 600; text-decoration: none; }
+  .button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }
+  .meta code { font-size: 0.8rem; word-break: break-all; }
+  ul { padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MikeDirStat</h1>
+  <p class="lede">See what is taking up space on your Mac. A folder tree, a treemap and a file type list, side by side.</p>
+
+  <div class="shot" role="img" aria-label="MikeDirStat window">{{SCREENSHOT}}</div>
+
+  <div class="download">
+    <a class="button" id="download" href="{{DMG_FILE}}" data-bytes="{{DMG_BYTES}}">Download MikeDirStat {{VERSION}}</a>
+    <p class="meta">Version {{VERSION}} &middot; {{DMG_SIZE_HUMAN}} &middot; macOS {{MIN_MACOS}} or later &middot; Apple silicon and Intel</p>
+    <p class="meta">SHA-256 <code id="sha256">{{DMG_SHA256}}</code></p>
+  </div>
+
+  <ul>
+    <li>Open the disk image and drag MikeDirStat to Applications.</li>
+    <li>For a complete scan, grant it Full Disk Access in System Settings, Privacy and Security.</li>
+    <li>Intel builds are lightly tested.</li>
+  </ul>
+</main>
+</body>
+</html>

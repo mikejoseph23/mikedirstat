@@ -1,0 +1,137 @@
+# deploy.yaml: LymeDeploy project `mikedirstat-downloads`. NO SECRET VALUES. Committed.
+# Schema: ~/git/lymedeploy/docs/reference/deploy-yaml-schema.md (schema: 1)
+# Modeled on mikedown-downloads and mac-resource-monitor-downloads, per
+# ~/git/lymedeploy/docs/playbooks/downloads-file-drop-playbook.md.
+#
+# Create or update the project (read the diff first, then run without --dry-run):
+#   lymedeploy apply -f deploy/deploy.yaml --dry-run
+#   lymedeploy apply -f deploy/deploy.yaml
+#   lymedeploy doctor --project mikedirstat-downloads
+# Publishing is Mac-triggered by scripts/pack-for-lymedeploy.sh, not CI.
+# Never pass --prune: Production is shared, and pruning would un-map the other
+# machines that serve it for other projects.
+#
+# Public path: https://www.iadev.net/mikedirstat/ (assumed, following the other
+# products). It appears here in the smoke test and purge URLs, and once in
+# scripts/release-common.sh (PUBLIC_BASE_URL). Change all together.
+#
+# ONE-TIME, BEFORE THE FIRST APPLY (on iadev-prod, as an admin; the server has no
+# inbound SSH, so this is not something a script can do):
+#   1. mkdir C:\WebApps\Downloads\mikedirstat
+#   2. Create the /mikedirstat virtual directory under site Interapp pointing at
+#      it (the site root is the Interapp website's own deploy target, so don't
+#      put content there):
+#        Import-Module WebAdministration
+#        New-WebVirtualDirectory -Site Interapp -Name mikedirstat -PhysicalPath C:\WebApps\Downloads\mikedirstat
+#        Get-WebVirtualDirectory -Site Interapp | %{ $_.Path + " => " + $_.PhysicalPath }
+#   3. Grant the LymeDeploy agent's account write access to that folder, the
+#      same way as C:\WebApps\Downloads\mikedown.
+#   If you put the folder anywhere else, change PublishRoot below (one value).
+#
+# web.config (deploy/web.config): comment-free on purpose (iadev-2025 has 500ed a
+# whole folder over a web.config with comments plus mimeMap entries), and no
+# mimeMap at all: .dmg is already mapped at the site level, and a second map for
+# an already-mapped extension is a duplicate-entry 500 for the whole folder.
+
+schema: 1
+
+project:
+  slug: mikedirstat-downloads
+  name: MikeDirStat Downloads
+  description: 'Publishes the MikeDirStat macOS DMG and its download page to iadev.net/mikedirstat/ on IADEV-2025. Packed on the Mac by scripts/pack-for-lymedeploy.sh; a notarized DMG cannot be built on a Windows agent.'
+  group: Software Updates
+  enabled: true
+  active: true
+  allowDirectDeploy: false   # Production-only progression: Production is rung 0, no bypass needed
+  # retain is the agent's keep-newest-N of extracted package folders in its work
+  # area. It never touches the published folder.
+  retain: 3
+
+environments:
+  - name: Production
+    sortOrder: 1
+
+# Additive (no --prune): this only ADDS IADEV-2025's Production mapping for this
+# project. Steps target role `webserver`, which only IADEV-2025 carries in Production.
+machines:
+  - name: IADEV-2025
+    environments:
+      - Production
+
+steps:
+  - name: Publish MikeDirStat downloads
+    type: publish-files
+    sortOrder: 1
+    enabled: true
+    targetRole: webserver
+    config:
+      packageId: MikeDirStat.Downloads
+      targetPath: '#{PublishRoot}'
+      # Adds and replaces; publish-files never prunes, so every older version's
+      # DMG stays published (rollback = put the previous index.html back).
+      skipIfHashMatches: true
+      resetAcls: true            # a %TEMP%-inherited ACL makes IIS serve 401
+      # index.html links to the DMG, so it is a manifest: it goes live last and
+      # no visitor can click Download before the DMG exists.
+      publishLast:
+        - index.html
+      protectedFiles:
+        - web.config             # a differing live copy fails the deploy before any write
+
+  - name: Verify the download page is served
+    type: smoke-test
+    sortOrder: 2
+    enabled: true
+    targetRole: webserver
+    config:
+      url: https://www.iadev.net/mikedirstat/
+      expectedStatus: 200
+      cacheBust: true
+      followRedirects: true
+      retries: 3
+      retryDelaySeconds: 5
+      requestTimeoutSeconds: 30
+
+  # Not needed unless Cloudflare caches /mikedirstat/. To tell: after a publish,
+  #   curl -sI "https://www.iadev.net/mikedirstat/" | grep -i -E 'cf-cache-status|cache-control'
+  # DYNAMIC (or no cf-cache-status) with no-cache means nothing to purge, as
+  # with /mikedown/. HIT, or a page that still shows the old version after the
+  # deploy, means a cache rule applies: enable this step. The DMG has a new
+  # URL every release and never needs a purge.
+  # To turn it on: add the Sensitive variable CloudflareToken in the LymeDeploy UI
+  # (tick Sensitive BEFORE pasting; the name must be exactly CloudflareToken), set
+  # `enabled: true`, apply, then cut a NEW release (variables are snapshotted at
+  # release creation: pack-for-lymedeploy.sh --release-version <v>-r2 --from-release).
+  # Purges the page in both apex and www forms (they cache separately).
+  - name: Purge Cloudflare cache for the download page
+    type: http-request
+    sortOrder: 3
+    enabled: false
+    targetRole: webserver
+    config:
+      method: POST
+      url: https://api.cloudflare.com/client/v4/zones/#{CloudflareZoneId}/purge_cache
+      headers:
+        - 'Authorization: Bearer #{CloudflareToken}'
+      contentType: application/json
+      body: '{"files": ["https://www.iadev.net/mikedirstat/", "https://www.iadev.net/mikedirstat/index.html", "https://iadev.net/mikedirstat/", "https://iadev.net/mikedirstat/index.html"]}'
+      expectedStatus: 200
+      successBodyContains: '"success":true'
+      retries: 1
+      retryDelaySeconds: 5
+      timeoutSeconds: 60
+
+variables:
+  - name: PublishRoot
+    environment: Production
+    value: C:\WebApps\Downloads\mikedirstat
+  # Same iadev.net zone as the other downloads projects (not a secret; they store
+  # it as a plain variable too).
+  - name: CloudflareZoneId
+    value: 6c660caacd3e4715244d022b07fe5aac
+  # Zone-scoped (iadev.net) token with Cache > Purge only; the same token the
+  # other downloads projects use works for any path in the zone. LymeDeploy
+  # cannot give a stored secret back, so the value comes from the password manager.
+  - name: CloudflareToken
+    secret: true
+    value_home: 'password-manager:LastPass — Cloudflare iadev.net cache purge token'
