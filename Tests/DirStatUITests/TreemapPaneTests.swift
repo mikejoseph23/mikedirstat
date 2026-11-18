@@ -128,6 +128,26 @@ final class TreemapPaneTests: XCTestCase {
 
     // MARK: Empty states (P1-17)
 
+    /// A zoom restored by a rescan that was stopped early can land in a folder nothing was
+    /// scanned in: say so instead of calling it empty (found in the Milestone 12 hands-on pass).
+    func testZoomRootWithNothingScannedInAPartialResultIsSaidToBeUnscanned() {
+        let t = makeSelectionTree()
+        t.finalize()
+        // A1 holds deep.png; pretend it was not scanned by zeroing the folder.
+        let empty = FileTree(rootName: "r", extensions: ["(no extension)"], reserveNodes: 8)
+        empty.beginChildren(of: 0)
+        empty.appendChild(name: Array("early".utf8), isDirectory: true, size: 0, ext: 0, mtime: 0)
+        empty.appendChild(name: Array("f".utf8), isDirectory: false, size: 100, ext: 0, mtime: 0)
+        empty.endChildren()
+        empty.rollUp()
+        empty.finalize()
+        XCTAssertEqual(TreemapEmptyState.state(zoomRoot: 1, in: empty), .emptyFolder("early"))
+        XCTAssertEqual(TreemapEmptyState.state(zoomRoot: 1, in: empty, partial: true), .unscanned("early"))
+        XCTAssertEqual(TreemapEmptyState.unscanned("early").title, "early was not scanned")
+        XCTAssertNil(TreemapEmptyState.state(zoomRoot: 0, in: empty, partial: true), "the scan root still draws what was scanned")
+        XCTAssertNil(TreemapEmptyState.state(zoomRoot: 4, in: t, partial: true))
+    }
+
     func testEmptyStates() async throws {
         let t = makeSelectionTree()
         t.finalize()

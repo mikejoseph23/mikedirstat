@@ -25,7 +25,8 @@ public struct TreemapPane: View {
             Divider()
             ZStack {
                 TreemapCanvas(app: app, model: model, inputs: inputs)
-                if let tree, let empty = TreemapEmptyState.state(zoomRoot: inputs.zoomRoot, in: tree, tick: inputs.refreshTick) {
+                if let tree, let empty = TreemapEmptyState.state(zoomRoot: inputs.zoomRoot, in: tree, tick: inputs.refreshTick,
+                                                          partial: app.state.completeness?.isPartial == true) {
                     TreemapEmptyStateView(state: empty)
                 }
             }
@@ -42,13 +43,18 @@ enum TreemapEmptyState: Equatable {
     case emptyFolder(String)
     /// The zoom root itself is gone (trashed with no selection to widen from).
     case gone
+    /// A partial result with nothing scanned under the zoom root (a zoom restored by a rescan
+    /// that was stopped early).
+    case unscanned(String)
 
     /// Nil when there is something to draw. `tick` only ties the result to refreshes.
-    static func state(zoomRoot: NodeID, in tree: FileTree, tick: UInt64 = 0) -> TreemapEmptyState? {
+    /// `partial` is true for a scan that ended early.
+    static func state(zoomRoot: NodeID, in tree: FileTree, tick: UInt64 = 0, partial: Bool = false) -> TreemapEmptyState? {
         guard Int(zoomRoot) < tree.count else { return .gone }
         if !tree.isVisible(zoomRoot) { return .gone }
         guard tree.size[Int(zoomRoot)] == 0 else { return nil }
-        return zoomRoot == 0 ? .zeroByteRoot : .emptyFolder(tree.name(zoomRoot))
+        if zoomRoot == 0 { return .zeroByteRoot }
+        return partial ? .unscanned(tree.name(zoomRoot)) : .emptyFolder(tree.name(zoomRoot))
     }
 
     var title: String {
@@ -56,6 +62,7 @@ enum TreemapEmptyState: Equatable {
         case .zeroByteRoot: return "Nothing to draw"
         case .emptyFolder(let name): return "\(name) is empty"
         case .gone: return "This folder is no longer here"
+        case .unscanned(let name): return "\(name) was not scanned"
         }
     }
 
@@ -64,6 +71,7 @@ enum TreemapEmptyState: Equatable {
         case .zeroByteRoot: return "Everything in this folder takes zero bytes on disk."
         case .emptyFolder: return "Nothing in this folder takes space. Use the path bar to zoom out."
         case .gone: return "Use the path bar to zoom out."
+        case .unscanned: return "The scan stopped before this folder was read. Use the path bar to zoom out."
         }
     }
 }
