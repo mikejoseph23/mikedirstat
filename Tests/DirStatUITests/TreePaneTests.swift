@@ -572,3 +572,57 @@ final class TreePerformanceTests: XCTestCase {
         XCTAssertLessThan(sortMs, budget)
     }
 }
+
+// Milestone 9 additions.
+
+@MainActor
+extension TreeRowFormatTests {
+    private func plainTree() -> (FileTree, [String: NodeID]) {
+        let t = FileTree(rootName: "/p", extensions: ["", "txt"], reserveNodes: 32)
+        var ids: [String: NodeID] = [:]
+        t.beginChildren(of: 0)
+        ids["dir"] = t.appendChild(name: Array("dir".utf8), isDirectory: true, size: 0, ext: 0, mtime: 1_000_000_000)
+        ids["empty"] = t.appendChild(name: Array("empty".utf8), isDirectory: true, size: 0, ext: 0, mtime: 0)
+        ids["pending"] = t.appendChild(name: Array("pending".utf8), isDirectory: true, size: 0, ext: 0, mtime: 0)
+        ids["file"] = t.appendChild(name: Array("f.txt".utf8), isDirectory: false, size: 10, ext: 1, mtime: 0)
+        t.endChildren()
+        t.beginChildren(of: ids["dir"]!)
+        for i in 0 ..< 3 { _ = t.appendChild(name: Array("c\(i).txt".utf8), isDirectory: false, size: 100, ext: 1, mtime: 5) }
+        t.endChildren()
+        t.beginChildren(of: ids["empty"]!)
+        t.endChildren()
+        t.rollUp()
+        return (t, ids)
+    }
+
+    func testItemCountsAndDates() {
+        let f = SizeFormatter(units: .decimal, locale: Locale(identifier: "en_US"))
+        let (t, ids) = plainTree()
+        let ctx = TreeRowContext(formatter: f, isScanning: true)
+        XCTAssertEqual(TreeRowFormat.content(for: ids["dir"]!, in: t, context: ctx).itemsText, "3", "folders show their item count")
+        XCTAssertEqual(TreeRowFormat.content(for: ids["empty"]!, in: t, context: ctx).itemsText, "0")
+        XCTAssertEqual(TreeRowFormat.content(for: ids["pending"]!, in: t, context: ctx).itemsText, "", "not listed: no count yet")
+        XCTAssertEqual(TreeRowFormat.content(for: ids["file"]!, in: t, context: ctx).itemsText, "", "files have no item count")
+        // A missing modification time is blank, never 1970.
+        XCTAssertEqual(TreeRowFormat.content(for: ids["file"]!, in: t, context: ctx).modifiedText, "")
+        // 2001-09-09 UTC: medium date style always carries the year (relative words only apply near today).
+        let old = TreeRowFormat.content(for: ids["dir"]!, in: t, context: ctx).modifiedText
+        XCTAssertTrue(old.contains("2001"), old)
+        // A recent date still formats (relative words like "Today" depend on the locale).
+        let recent = TreeRowFormat.dateString(UInt32(Date().timeIntervalSince1970))
+        XCTAssertFalse(recent.isEmpty)
+    }
+
+    func testPercentOfParentForEmptyAndTinyFolders() {
+        let (t, ids) = plainTree()
+        let c = TreeRowFormat.content(for: ids["empty"]!, in: t, context: TreeRowContext())
+        XCTAssertEqual(c.percentText, "0%", "an empty folder under a non-empty parent is 0%")
+        // Everything under a zero-size parent is 0%, not NaN.
+        let z = FileTree(rootName: "/z", extensions: [""], reserveNodes: 8)
+        z.beginChildren(of: 0)
+        let only = z.appendChild(name: Array("e".utf8), isDirectory: false, size: 0, ext: 0, mtime: 0)
+        z.endChildren()
+        z.rollUp()
+        XCTAssertEqual(TreeRowFormat.content(for: only, in: z, context: TreeRowContext()).percentText, "0%")
+    }
+}

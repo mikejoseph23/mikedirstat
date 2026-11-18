@@ -267,3 +267,73 @@ final class ScanMonitoringTests: XCTestCase {
         XCTAssertEqual(list.first?.usedFraction, 0.6)
     }
 }
+
+// Milestone 9 additions: gaps found when mapping the testing items to the existing tests.
+
+extension EscapeRoutingTests {
+    /// Every combination of the three inputs (P2-14): the first open thing wins, Escape never
+    /// does anything else, and a state with nothing open leaves the key alone.
+    func testEveryCombination() {
+        for ql in [false, true] {
+            for overlay in [false, true] {
+                for highlight in [false, true] {
+                    let expected: EscapeAction = ql ? .closeQuickLook : overlay ? .dismissNewScanOverlay
+                        : highlight ? .clearHighlight : .none
+                    XCTAssertEqual(EscapeRouter.route(quickLookOpen: ql, overlayOpen: overlay, highlightSet: highlight), expected,
+                                   "ql=\(ql) overlay=\(overlay) highlight=\(highlight)")
+                }
+            }
+        }
+    }
+}
+
+extension StatusWordingTests {
+    /// The status bar and the tree agree for every cause and every probe result (P1-31, P1-33, P2-07).
+    func testWordingMatrixForCauseAndProbeResult() {
+        let accesses: [FullDiskAccessStatus] = [.granted, .notGranted, .unknown]
+        for access in accesses {
+            // Privacy: the grant link follows the probe, never the folder count.
+            let privacy = StatusWording.inaccessibleNotes(privacy: 2, permissions: 0, other: 0, access: access)
+            XCTAssertEqual(privacy.count, 1)
+            XCTAssertEqual(privacy[0].offersGrantAccess, !access.isGranted, "\(access)")
+            let treeNote = TreeRowFormat.inaccessibleNote(.privacy, access: access)
+            switch access {
+            case .granted:
+                XCTAssertEqual(privacy[0].text, "2 folders protected by macOS")
+                XCTAssertEqual(treeNote, "Protected by macOS")
+            case .notGranted:
+                XCTAssertEqual(privacy[0].text, "2 folders need Full Disk Access")
+                XCTAssertEqual(treeNote, "Needs Full Disk Access")
+            case .unknown:
+                XCTAssertEqual(privacy[0].text, "2 folders may need Full Disk Access")
+                XCTAssertEqual(treeNote, "May need Full Disk Access")
+            }
+            // Other owners and unreadable folders ignore the probe entirely.
+            XCTAssertEqual(TreeRowFormat.inaccessibleNote(.permissions, access: access), "No permission")
+            XCTAssertEqual(TreeRowFormat.inaccessibleNote(.other(EIO), access: access), "Could not be read")
+            let rest = StatusWording.inaccessibleNotes(privacy: 0, permissions: 1, other: 1, access: access)
+            XCTAssertEqual(rest.map(\.offersGrantAccess), [false, false])
+            // The privacy tooltip only promises Full Disk Access help when access is missing.
+            let tip = TreeRowFormat.inaccessibleTooltip(.privacy, access: access)
+            XCTAssertEqual(tip.contains("Full Disk Access"), !access.isGranted, "\(access): \(tip)")
+        }
+        XCTAssertTrue(TreeRowFormat.inaccessibleTooltip(.permissions, access: .granted).contains("another user"))
+        XCTAssertTrue(TreeRowFormat.inaccessibleTooltip(.other(EIO), access: .granted).contains("could not be read"))
+    }
+
+    func testAllThreeCausesTogetherKeepTheirOrderAndLinks() {
+        for access in [FullDiskAccessStatus.granted, .notGranted, .unknown] {
+            let notes = StatusWording.inaccessibleNotes(privacy: 1, permissions: 1, other: 1, access: access)
+            XCTAssertEqual(notes.count, 3)
+            XCTAssertEqual(notes.filter(\.offersGrantAccess).count, access.isGranted ? 0 : 1)
+        }
+    }
+}
+
+extension FullDiskAccessProbeTests {
+    func testStatusFlags() {
+        XCTAssertTrue(FullDiskAccessStatus.granted.isGranted)
+        XCTAssertFalse(FullDiskAccessStatus.notGranted.isGranted)
+        XCTAssertFalse(FullDiskAccessStatus.unknown.isGranted, "unknown is not treated as granted")
+    }
+}

@@ -366,3 +366,181 @@ final class FakeQuickLook: QuickLookControlling {
 final class AccessFlag: @unchecked Sendable {
     var granted = false
 }
+
+// Milestone 9 additions.
+
+extension ScanStateMachineTests {
+    /// Every state against every event: exactly the legal transitions move, everything else is ignored.
+    func testFullTransitionTable() {
+        let states: [ScanState] = [.idle, .scanning, .finalizing, .loaded(.complete), .loaded(.partial(.stopped)),
+                                   .failed(.rootMissing("/x"))]
+        let fail = ScanFailure.rootMissing("/y")
+        for s in states {
+            // started: legal everywhere.
+            XCTAssertEqual(M.next(s, .started), .scanning, "\(s)")
+            // startFailed: never mid-scan; results stay when loaded; otherwise the failure shows.
+            switch s {
+            case .scanning, .finalizing: XCTAssertNil(M.next(s, .startFailed(fail)), "\(s)")
+            case .loaded: XCTAssertEqual(M.next(s, .startFailed(fail)), s)
+            default: XCTAssertEqual(M.next(s, .startFailed(fail)), .failed(fail))
+            }
+            // stopRequested and ended: only while scanning.
+            for listed in [true, false] {
+                let n = M.next(s, .stopRequested(listedAny: listed))
+                if s == .scanning { XCTAssertEqual(n, listed ? .finalizing : .idle) } else { XCTAssertNil(n, "\(s)") }
+            }
+            XCTAssertEqual(M.next(s, .ended), s == .scanning ? .finalizing : nil, "\(s)")
+            // finalized: only from finalizing, for each end reason.
+            let reasons: [(ScanEndReason, ScanState)] = [
+                (.completed, .loaded(.complete)), (.stopped, .loaded(.partial(.stopped))),
+                (.volumeDisconnected, .loaded(.partial(.volumeDisconnected))),
+                (.rootVanished, .loaded(.partial(.rootVanished))),
+            ]
+            for (reason, expected) in reasons {
+                let n = M.next(s, .finalized(endReason: reason, nothingToShow: nil))
+                if s == .finalizing { XCTAssertEqual(n, expected) } else { XCTAssertNil(n, "\(s) \(reason)") }
+            }
+        }
+    }
+
+    func testEveryPartialReasonHasItsOwnBanner() {
+        let texts = [PartialReason.stopped, .volumeDisconnected, .rootVanished].map(\.bannerText)
+        XCTAssertEqual(Set(texts).count, 3)
+        XCTAssertTrue(texts.allSatisfy { $0.hasSuffix("Marked sizes are lower bounds.") })
+        XCTAssertNil(PartialReason(.completed))
+    }
+}
+
+@MainActor
+extension AppStateScanTests {
+    func testRootMovedMidScanLoadsPartialWithItsReason() throws {
+        let gate = DispatchSemaphore(value: 0)
+        let app = makeApp(hook: { rel in
+            if rel == "A" { _ = gate.wait(timeout: .now() + 5) }
+            return 0
+        })
+        app.startScan(path: root)
+        let deadline = Date().addingTimeInterval(5)
+        while app.tree?.directoryState(0) == .pending && Date() < deadline {
+            app.tick()
+            usleep(1_000)
+        }
+        // Move the root away while folder A is still blocked: the watcher ends the scan.
+        try FileManager.default.moveItem(atPath: root, toPath: root + "-moved")
+        defer { try? FileManager.default.moveItem(atPath: root + "-moved", toPath: root) }
+        let ended = Date().addingTimeInterval(5)
+        while app.state.isScanning && Date() < ended {
+            app.tick()
+            usleep(2_000)
+        }
+        gate.signal()
+        XCTAssertTrue(app.state.isFinalizing, "the scanner ended the scan by itself: \(app.state)")
+        app.finalizeNow()
+        XCTAssertEqual(app.state, .loaded(.partial(.rootVanished)))
+        XCTAssertNotNil(app.tree, "the partial tree stays on screen")
+        XCTAssertGreaterThan(app.result?.incompleteFolders ?? 0, 0)
+    }
+
+    func testVolumeDisconnectedMidScanLoadsPartialWithItsReason() throws {
+        // A throwaway disk image, force-detached while a folder is blocked.
+        let base = String(cString: realpath(NSTemporaryDirectory(), nil)!)
+        let image = base + "/mds-disc-\(UUID().uuidString.prefix(8)).dmg"
+        let volName = "MDSDisc\(UUID().uuidString.prefix(6))"
+        func run(_ args: [String]) -> (Int32, String) {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+            p.arguments = args
+            let out = Pipe()
+            p.standardOutput = out
+            p.standardError = out
+            do { try p.run() } catch { return (-1, "\(error)") }
+            let data = out.fileHandleForReading.readDataToEndOfFile()
+            p.waitUntilExit()
+            return (p.terminationStatus, String(decoding: data, as: UTF8.self))
+        }
+        let created = run(["create", "-size", "8m", "-fs", "APFS", "-volname", volName, image])
+        try XCTSkipIf(created.0 != 0, "hdiutil could not create an image: \(created.1)")
+        let mount = "/Volumes/\(volName)"
+        let attached = run(["attach", image, "-nobrowse", "-mountpoint", mount])
+        guard attached.0 == 0 else {
+            try? FileManager.default.removeItem(atPath: image)
+            throw XCTSkip("hdiutil could not attach: \(attached.1)")
+        }
+        defer {
+            _ = run(["detach", mount, "-force"])
+            try? FileManager.default.removeItem(atPath: image)
+        }
+        try FileManager.default.createDirectory(atPath: mount + "/A", withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: mount + "/A/a.bin", contents: Data(count: 20_000))
+        FileManager.default.createFile(atPath: mount + "/top.bin", contents: Data(count: 5_000))
+
+        let gate = DispatchSemaphore(value: 0)
+        let app = makeApp(hook: { rel in
+            if rel == "A" { _ = gate.wait(timeout: .now() + 8) }
+            return 0
+        })
+        app.startScan(path: mount)
+        let deadline = Date().addingTimeInterval(5)
+        while app.tree?.directoryState(0) == .pending && Date() < deadline {
+            app.tick()
+            usleep(1_000)
+        }
+        // Detach on another thread and keep the main run loop turning, as in the real app
+        // (launched apps hold workspace observers that need the main thread to answer).
+        let detached = DispatchSemaphore(value: 0)
+        let detachStatus = LockedList()
+        Thread.detachNewThread {
+            detachStatus.append("\(run(["detach", mount, "-force"]).0)")
+            detached.signal()
+        }
+        let ended = Date().addingTimeInterval(10)
+        while app.state.isScanning && Date() < ended {
+            app.tick()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.002))
+        }
+        gate.signal()
+        XCTAssertEqual(detached.wait(timeout: .now() + 20), .success)
+        XCTAssertEqual(detachStatus.items, ["0"])
+        // The run loop was turning, so the scheduled finalize may already have run.
+        XCTAssertTrue(app.state.isFinalizing || app.state.isLoaded, "the scanner noticed the disconnect: \(app.state)")
+        if app.state.isFinalizing { app.finalizeNow() }
+        XCTAssertEqual(app.state, .loaded(.partial(.volumeDisconnected)))
+        XCTAssertNotNil(app.tree)
+    }
+
+    func testEscapeInsideAScanOnlyTouchesWhatIsOpen() {
+        let app = makeApp(hook: { _ in usleep(30_000); return 0 })
+        app.startScan(path: root)
+        XCTAssertEqual(app.state, .scanning)
+        // Nothing open: the key passes through.
+        XCTAssertFalse(app.handleEscape())
+        // The overlay can be open during a scan: Escape closes it, the scan carries on.
+        app.showNewScan()
+        XCTAssertTrue(app.handleEscape())
+        XCTAssertFalse(app.isNewScanOverlayShown)
+        XCTAssertEqual(app.state, .scanning)
+        // Quick Look beats everything and also leaves the scan alone.
+        let ql = FakeQuickLook()
+        app.quickLook = ql
+        ql.open = true
+        XCTAssertTrue(app.handleEscape())
+        XCTAssertFalse(ql.open)
+        XCTAssertEqual(app.state, .scanning)
+        XCTAssertFalse(app.handleEscape())
+        app.stop()
+    }
+
+    func testStopWhileFinalizingAndAfterLoadChangesNothing() {
+        let app = makeApp()
+        app.startScan(path: root)
+        let deadline = Date().addingTimeInterval(10)
+        while app.state.isScanning && Date() < deadline { app.tick(); usleep(1_000) }
+        XCTAssertEqual(app.state, .finalizing)
+        app.stop()
+        XCTAssertEqual(app.state, .finalizing, "Stop is only for scanning")
+        app.finalizeNow()
+        XCTAssertEqual(app.state, .loaded(.complete))
+        app.stop()
+        XCTAssertEqual(app.state, .loaded(.complete))
+    }
+}
