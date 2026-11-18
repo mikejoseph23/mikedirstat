@@ -12,7 +12,8 @@
 # machines that serve it for other projects.
 #
 # Public path: https://www.iadev.net/mikedirstat/ (assumed, following the other
-# products). It appears here in the smoke test and purge URLs, and once in
+# products). It appears here in the smoke test and purge URLs, in SUFeedURL in
+# Sources/MikeDirStat/Info.plist (checked by a unit test), and once in
 # scripts/release-common.sh (PUBLIC_BASE_URL). Change all together.
 #
 # ONE-TIME, BEFORE THE FIRST APPLY (on iadev-prod, as an admin; the server has no
@@ -38,7 +39,7 @@ schema: 1
 project:
   slug: mikedirstat-downloads
   name: MikeDirStat Downloads
-  description: 'Publishes the MikeDirStat macOS DMG and its download page to iadev.net/mikedirstat/ on IADEV-2025. Packed on the Mac by scripts/pack-for-lymedeploy.sh; a notarized DMG cannot be built on a Windows agent.'
+  description: 'Publishes the MikeDirStat macOS DMG, its Sparkle appcast and its download page to iadev.net/mikedirstat/ on IADEV-2025. Packed on the Mac by scripts/pack-for-lymedeploy.sh; a notarized DMG cannot be built on a Windows agent.'
   group: Software Updates
   enabled: true
   active: true
@@ -71,9 +72,11 @@ steps:
       # DMG stays published (rollback = put the previous index.html back).
       skipIfHashMatches: true
       resetAcls: true            # a %TEMP%-inherited ACL makes IIS serve 401
-      # index.html links to the DMG, so it is a manifest: it goes live last and
-      # no visitor can click Download before the DMG exists.
+      # appcast.xml (the Sparkle feed) and index.html both point at the DMG, so
+      # they are manifests: they go live last, in this order, and no installed
+      # copy or visitor can reach for the DMG before it exists.
       publishLast:
+        - appcast.xml
         - index.html
       protectedFiles:
         - web.config             # a differing live copy fails the deploy before any write
@@ -92,6 +95,20 @@ steps:
       retryDelaySeconds: 5
       requestTimeoutSeconds: 30
 
+  - name: Verify the update feed is served
+    type: smoke-test
+    sortOrder: 3
+    enabled: true
+    targetRole: webserver
+    config:
+      url: https://www.iadev.net/mikedirstat/appcast.xml
+      expectedStatus: 200
+      cacheBust: true
+      followRedirects: true
+      retries: 3
+      retryDelaySeconds: 5
+      requestTimeoutSeconds: 30
+
   # Not needed unless Cloudflare caches /mikedirstat/. To tell: after a publish,
   #   curl -sI "https://www.iadev.net/mikedirstat/" | grep -i -E 'cf-cache-status|cache-control'
   # DYNAMIC (or no cf-cache-status) with no-cache means nothing to purge, as
@@ -102,10 +119,11 @@ steps:
   # (tick Sensitive BEFORE pasting; the name must be exactly CloudflareToken), set
   # `enabled: true`, apply, then cut a NEW release (variables are snapshotted at
   # release creation: pack-for-lymedeploy.sh --release-version <v>-r2 --from-release).
-  # Purges the page in both apex and www forms (they cache separately).
-  - name: Purge Cloudflare cache for the download page
+  # Purges the page and the appcast in both apex and www forms (they cache
+  # separately). A stale appcast means installed copies are not offered the update.
+  - name: Purge Cloudflare cache for the download page and appcast
     type: http-request
-    sortOrder: 3
+    sortOrder: 4
     enabled: false
     targetRole: webserver
     config:
@@ -114,7 +132,7 @@ steps:
       headers:
         - 'Authorization: Bearer #{CloudflareToken}'
       contentType: application/json
-      body: '{"files": ["https://www.iadev.net/mikedirstat/", "https://www.iadev.net/mikedirstat/index.html", "https://iadev.net/mikedirstat/", "https://iadev.net/mikedirstat/index.html"]}'
+      body: '{"files": ["https://www.iadev.net/mikedirstat/", "https://www.iadev.net/mikedirstat/index.html", "https://iadev.net/mikedirstat/", "https://iadev.net/mikedirstat/index.html", "https://www.iadev.net/mikedirstat/appcast.xml", "https://iadev.net/mikedirstat/appcast.xml"]}'
       expectedStatus: 200
       successBodyContains: '"success":true'
       retries: 1

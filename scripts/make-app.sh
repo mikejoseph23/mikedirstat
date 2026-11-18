@@ -50,18 +50,52 @@ echo "Building ($CONFIG)..."
 swift build -c "$CONFIG" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} --product MikeDirStat
 BIN_DIR="$(swift build -c "$CONFIG" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} --show-bin-path)"
 
+SPARKLE_SRC="$BIN_DIR/Sparkle.framework"
+[[ -d "$SPARKLE_SRC" ]] || { echo "ERROR: $SPARKLE_SRC not found (swift package resolve?)." >&2; exit 1; }
+
 rm -rf "$APP"
 mkdir -p "$(dirname "$APP")"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN_DIR/MikeDirStat" "$APP/Contents/MacOS/MikeDirStat"
 cp "$SRC/Info.plist" "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$APP/Contents/Info.plist"
+# A dev build never checks for updates, so it never offers to replace itself
+# with a release (UpdatePolicy in DirStatRelease reads this key).
+if [[ "$RELEASE_BUILD" != "1" ]]; then
+    /usr/libexec/PlistBuddy -c "Add :MDSUpdatesDisabled bool true" "$APP/Contents/Info.plist"
+fi
 
-codesign --force --options runtime "$TIMESTAMP_FLAG" \
-    --entitlements "$SRC/MikeDirStat.entitlements" \
-    --sign "$SIGN_WITH" "$APP"
-codesign --verify --strict "$APP"
+# ---- Sparkle.framework ------------------------------------------------------
+# ditto keeps the framework's symlinks. The app is not sandboxed, so Sparkle's
+# XPC services (Installer.xpc, Downloader.xpc) are not needed: Sparkle's
+# sandboxing guide says they exist only for sandboxed apps, and without them it
+# runs Autoupdate and Updater.app directly. They are removed, not signed.
+FW="$APP/Contents/Frameworks/Sparkle.framework"
+ditto "$SPARKLE_SRC" "$FW"
+rm -rf "$FW/XPCServices" "$FW/Versions/B/XPCServices"
+
+# The executable finds the framework through @executable_path/../Frameworks
+# (Package.swift linker settings). Drop the build-machine rpaths SwiftPM adds
+# (absolute paths into .build and the toolchain): a shipped app must never
+# load code from a path outside its bundle.
+while IFS= read -r rp; do
+    install_name_tool -delete_rpath "$rp" "$APP/Contents/MacOS/MikeDirStat"
+done < <(otool -l "$APP/Contents/MacOS/MikeDirStat" | awk '/cmd LC_RPATH/ {getline; getline; print $2}' \
+    | { grep '^/' || true; } | { grep -v '^/usr/lib/swift$' || true; } | sort -u)
+RPATHS="$(otool -l "$APP/Contents/MacOS/MikeDirStat")"
+grep -q '@executable_path/../Frameworks' <<<"$RPATHS" \
+    || { echo "ERROR: the executable has no @executable_path/../Frameworks rpath." >&2; exit 1; }
+
+# Sign from the inside out (Sparkle's order for apps not built with Xcode),
+# hardened runtime, never --deep: Autoupdate, Updater.app, the framework, the app.
+sign() { codesign --force --options runtime "$TIMESTAMP_FLAG" --sign "$SIGN_WITH" "$@"; }
+sign "$FW/Versions/B/Autoupdate"
+sign "$FW/Versions/B/Updater.app"
+sign "$FW"
+sign --entitlements "$SRC/MikeDirStat.entitlements" "$APP"
+codesign --verify --deep --strict "$APP"
 
 echo "Built:     $APP"
 echo "Identity:  $IDENTITY_LABEL"
 echo "Bundle ID: $BUNDLE_ID"
+echo "Updates:   $([[ "$RELEASE_BUILD" == "1" ]] && echo "on (release build)" || echo "off (dev build, MDSUpdatesDisabled)")"

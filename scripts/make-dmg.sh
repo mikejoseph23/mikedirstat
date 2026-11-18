@@ -116,6 +116,44 @@ ARCHS="$(lipo -archs "$APP_BIN")"
 [[ " $ARCHS " == *" arm64 "* && " $ARCHS " == *" x86_64 "* ]] || die "app binary is not universal (lipo says: $ARCHS)."
 lipo -archs "$MDS_BIN" | grep -q x86_64 || die "mds is missing its x86_64 slice."
 say "lipo        $ARCHS"
+# Sparkle: embedded, universal, found through the bundle's own rpath, and every
+# piece signed (inside out by make-app.sh) with this identity, hardened runtime
+# and a timestamp. The XPC services are left out (the app is not sandboxed).
+FW="$APP/Contents/Frameworks/Sparkle.framework"
+[[ -d "$FW" ]] || die "Sparkle.framework is not embedded in Contents/Frameworks."
+[[ ! -e "$FW/Versions/B/XPCServices" && ! -e "$FW/XPCServices" ]] || die "Sparkle's XPC services are embedded; a non-sandboxed app ships without them."
+for B in "$FW/Versions/B/Sparkle" "$FW/Versions/B/Autoupdate" "$FW/Versions/B/Updater.app/Contents/MacOS/Updater"; do
+    A="$(lipo -archs "$B")"
+    [[ " $A " == *" arm64 "* && " $A " == *" x86_64 "* ]] || die "${B#"$APP/"} is not universal (lipo says: $A)."
+done
+say "lipo        Sparkle, Autoupdate, Updater: arm64 x86_64"
+RPATHS="$(otool -l "$APP_BIN" | awk '/cmd LC_RPATH/ {getline; getline; print $2}')"
+grep -qx '@executable_path/../Frameworks' <<<"$RPATHS" || die "the app has no @executable_path/../Frameworks rpath."
+if grep '^/' <<<"$RPATHS" | grep -vqx '/usr/lib/swift'; then die "the app has a build-machine rpath: $(grep '^/' <<<"$RPATHS" | tr '\n' ' ')"; fi
+TEAM="$(codesign -dvv "$APP" 2>&1 | sed -n 's/^TeamIdentifier=//p')"
+for C in "$FW/Versions/B/Autoupdate" "$FW/Versions/B/Updater.app" "$FW"; do
+    I="$(codesign -dvv "$C" 2>&1)"
+    grep -q 'flags=.*runtime' <<<"$I" || die "${C#"$APP/"} is not signed with the hardened runtime."
+    grep -q '^Timestamp=' <<<"$I" || die "${C#"$APP/"} has no secure timestamp."
+    [[ "$(sed -n 's/^TeamIdentifier=//p' <<<"$I")" == "$TEAM" ]] || die "${C#"$APP/"} is not signed by team $TEAM."
+done
+say "Sparkle     embedded, rpath ok, Autoupdate / Updater.app / framework signed by $TEAM (runtime, timestamp)"
+
+# The update feed and key baked into the app.
+PL="$APP/Contents/Info.plist"
+[[ "$(plist_get SUFeedURL "$PL")" == "${PUBLIC_BASE_URL%/}/$APPCAST_FILE" ]] || die "SUFeedURL is not ${PUBLIC_BASE_URL%/}/$APPCAST_FILE (PUBLIC_BASE_URL)."
+if plist_get MDSUpdatesDisabled "$PL" >/dev/null 2>&1; then die "release app is marked MDSUpdatesDisabled."; fi
+if plist_get NSAppTransportSecurity "$PL" >/dev/null 2>&1; then die "release app carries an NSAppTransportSecurity exception."; fi
+APP_KEY="$(plist_get SUPublicEDKey "$PL")"
+KC_KEY="$("$(sparkle_tool generate_keys)" --account "$SPARKLE_ACCOUNT" -p 2>/dev/null || true)"
+if [[ -z "$KC_KEY" ]]; then
+    say "NOTE        no Sparkle key for account $SPARKLE_ACCOUNT in this keychain; stage-release.sh will need it"
+elif [[ "$KC_KEY" != "$APP_KEY" ]]; then
+    die "SUPublicEDKey ($APP_KEY) is not the public half of the keychain key for account $SPARKLE_ACCOUNT ($KC_KEY)."
+else
+    say "feed        $(plist_get SUFeedURL "$PL"), SUPublicEDKey matches keychain account $SPARKLE_ACCOUNT"
+fi
+
 codesign --verify --deep --strict "$APP"
 say "codesign    verify --deep --strict ok"
 CS_INFO="$(codesign -dvv "$APP" 2>&1)"

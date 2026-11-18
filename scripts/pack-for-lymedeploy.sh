@@ -9,7 +9,8 @@
 # Adapted from mikedown's deploy/pack-for-lymedeploy.sh. The project
 # (deploy/deploy.yaml) runs publish-files into C:\WebApps\Downloads\mikedirstat
 # on IADEV-2025: adds and replaces, never prunes (older DMGs stay for rollback),
-# index.html strictly last, web.config protected, ACLs reset, then a smoke test.
+# appcast.xml then index.html strictly last (both point at the DMG), web.config
+# protected, ACLs reset, then smoke tests for the page and the appcast.
 #
 # Run it AFTER stage-release.sh has staged and checked the folder.
 #
@@ -137,7 +138,7 @@ names = sorted(n for n in os.listdir(src) if n != '.DS_Store')
 for n in names:
     if os.path.isdir(os.path.join(src, n)):
         raise SystemExit(f'ERROR: {src} has subfolder {n}; the staged folder is flat.')
-required = {dmg, 'index.html', 'web.config'}
+required = {dmg, 'appcast.xml', 'index.html', 'web.config'}
 allowed = required | {'screenshot.png'}
 if not required <= set(names):
     raise SystemExit(f'ERROR: {src} is missing {sorted(required - set(names))}. Run stage-release.sh.')
@@ -152,6 +153,31 @@ if f'data-bytes="{size}"' not in page:
 sha = hashlib.sha256(open(os.path.join(src, dmg), 'rb').read()).hexdigest()
 if sha not in page:
     raise SystemExit('ERROR: index.html SHA-256 does not match the staged DMG; re-run stage-release.sh.')
+
+# The appcast is a manifest too: its one enclosure must be this package's DMG,
+# at the public URL, with the DMG's length and this version. An appcast with
+# no matching DMG would send every installed copy to a 404 or a wrong file.
+import xml.etree.ElementTree as ET
+SP = '{http://www.andymatuschak.org/xml-namespaces/sparkle}'
+try:
+    feed = ET.parse(os.path.join(src, 'appcast.xml')).getroot()
+except ET.ParseError as ex:
+    raise SystemExit(f'ERROR: appcast.xml is not well-formed: {ex}')
+items = feed.findall('./channel/item')
+if len(items) != 1:
+    raise SystemExit(f'ERROR: appcast.xml has {len(items)} items; it lists the latest release only.')
+enc = items[0].find('enclosure')
+if enc is None:
+    raise SystemExit('ERROR: appcast.xml has no enclosure.')
+want_url = e['BASE_URL'].rstrip('/') + '/' + dmg
+if enc.get('url') != want_url:
+    raise SystemExit(f"ERROR: appcast.xml enclosure is {enc.get('url')!r}, but the package's DMG is {want_url!r}; re-run stage-release.sh.")
+if enc.get('length') != str(size):
+    raise SystemExit(f"ERROR: appcast.xml enclosure length {enc.get('length')} differs from the staged DMG ({size}); re-run stage-release.sh.")
+if items[0].findtext(SP + 'shortVersionString') != ver:
+    raise SystemExit(f"ERROR: appcast.xml is for {items[0].findtext(SP + 'shortVersionString')}, the package is {ver}.")
+if not enc.get(SP + 'edSignature'):
+    raise SystemExit('ERROR: appcast.xml enclosure has no sparkle:edSignature.')
 
 nuspec = f'''<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
@@ -169,6 +195,7 @@ content_types = '''<?xml version="1.0" encoding="utf-8"?>
   <Default Extension="dmg" ContentType="application/octet-stream" />
   <Default Extension="html" ContentType="text/html" />
   <Default Extension="config" ContentType="application/xml" />
+  <Default Extension="xml" ContentType="application/xml" />
   <Default Extension="png" ContentType="image/png" />
 </Types>
 '''

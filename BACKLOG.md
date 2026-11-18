@@ -8,7 +8,7 @@ Out of scope for v1.
 - Duplicate file finder.
 - Cleanup presets (Xcode DerivedData, caches).
 - Multiple volumes in one scan.
-- Auto-update via Sparkle: moved into v1 as Milestone 16A (2026-11-18). Remove this line when 16A lands.
+- "Automatically check for updates" checkbox in Settings, bound to Sparkle's `automaticallyChecksForUpdates` (left out of Milestone 16A to keep it out of `DirStatUI`).
 - Resume an incomplete scan (the pending-directory list makes it feasible).
 - Multi-select, including trashing several items at once.
 - "Delete immediately" for volumes without a Trash, with its own confirmation flow.

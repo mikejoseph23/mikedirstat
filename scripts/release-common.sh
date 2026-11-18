@@ -52,6 +52,30 @@ find_notary_profile() {
     done
 }
 
+# ---- Sparkle ------------------------------------------------------------------
+# The EdDSA key lives only in the login keychain under this account (made by
+# `generate_keys --account mikedirstat`); LymeScribe's key is the default
+# account and is never used here.
+SPARKLE_ACCOUNT="mikedirstat"
+APPCAST_FILE="appcast.xml"
+RELEASE_NOTES_DIR="$REPO_ROOT/release-notes"
+
+# Sparkle's command line tools ship in the SwiftPM binary artifact.
+sparkle_tool() { # <name>: prints the path, resolving the package first if needed
+    local t="$REPO_ROOT/.build/artifacts/sparkle/Sparkle/bin/$1"
+    if [[ ! -x "$t" ]]; then (cd "$REPO_ROOT" && swift package resolve >/dev/null); fi
+    [[ -x "$t" ]] || die "Sparkle tool $1 not found at $t (swift package resolve failed?)."
+    echo "$t"
+}
+
+# release-notes/<version>.md or .html; exactly one must exist for a release.
+release_notes_for() { # <version>
+    local found=() f
+    for f in "$RELEASE_NOTES_DIR/$1.md" "$RELEASE_NOTES_DIR/$1.html"; do [[ -f "$f" ]] && found+=("$f"); done
+    [[ ${#found[@]} -eq 1 ]] || return 1
+    echo "${found[0]}"
+}
+
 sha256_of() { shasum -a 256 "$1" | awk '{print $1}'; }
 size_of()   { stat -f%z "$1"; }
 

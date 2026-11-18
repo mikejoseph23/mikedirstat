@@ -34,6 +34,14 @@
     <string>MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them.</string>
     <key>NSNetworkVolumesUsageDescription</key>
     <string>MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them.</string>
+    <key>SUFeedURL</key>
+    <string>https://www.iadev.net/mikedirstat/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>qzOMZRMvJj7oZmTUjJx4ofgzBVUiq/wORTmkXxWuy7E=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUScheduledCheckInterval</key>
+    <integer>14400</integer>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>
