@@ -33,7 +33,7 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [8. Directory Tree](#milestone-8-directory-tree) | Opus | 🔄 In Progress | — | UI, NSOutlineView, live during a scan |
 | [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
 | [10. Treemap View](#milestone-10-treemap-view) | Opus | 🔄 In Progress | — | UI, zoom and breadcrumb |
-| [11. Extension List](#milestone-11-extension-list) | Opus | 🔄 In Progress | — | UI |
+| [11. Extension List](#milestone-11-extension-list) | Opus | ✅ Complete | 11 | UI |
 | [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
 | [13. File Actions](#milestone-13-file-actions) | Opus | ⬜ Not Started | — | UI + model mutation, Trash with Undo |
 | [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
@@ -534,15 +534,15 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Design quality:** same bar as Milestone 7. A compact, scannable legend: color swatch, extension, kind, right-aligned numbers.
 
-- [ ] Table (`NSTableView` or SwiftUI `Table`, whichever stays smooth with several thousand rows) with columns: color swatch, Extension, Description (from `UTType`), Bytes, % of Total, Files. Sizes go through the shared `SizeFormatter`.
-- [ ] The list is built once, at finalize, from the final `ExtensionStats`. During a scan the shell shows its placeholder in this pane. (P1-06)
-- [ ] Sorted by bytes descending by default, sortable by any column.
-- [ ] Swatch colors come from the frozen palette in `ExtensionStats`. Extensions outside the palette show the neutral gray. Colors never change for the life of the loaded tree. (P1-55)
-- [ ] Clicking a row sets `SelectionModel.highlightedExtension`. Clicking it again, or pressing Escape (through the shell's Escape routing), clears it. (P2-14)
-- [ ] Selecting a file in the tree or treemap gives that file's extension row a passive marker and scrolls it into view. It does not set the highlight, does not change the list's own selection, and does not clear the node selection. (P1-54)
-- [ ] The list keeps whole-scan totals whatever the treemap zoom. (P1-15)
-- [ ] The list refreshes after a detach or reattach (used by Milestone 13). If the last file of the highlighted extension is trashed, its row disappears and the highlight clears; Undo brings the row back but not the highlight. (P1-55)
-- [ ] Commit on `develop`.
+- [x] Table (`NSTableView` or SwiftUI `Table`, whichever stays smooth with several thousand rows) with columns: color swatch, Extension, Description (from `UTType`), Bytes, % of Total, Files. Sizes go through the shared `SizeFormatter`.
+- [x] The list is built once, at finalize, from the final `ExtensionStats`. During a scan the shell shows its placeholder in this pane. (P1-06)
+- [x] Sorted by bytes descending by default, sortable by any column.
+- [x] Swatch colors come from the frozen palette in `ExtensionStats`. Extensions outside the palette show the neutral gray. Colors never change for the life of the loaded tree. (P1-55)
+- [x] Clicking a row sets `SelectionModel.highlightedExtension`. Clicking it again, or pressing Escape (through the shell's Escape routing), clears it. (P2-14)
+- [x] Selecting a file in the tree or treemap gives that file's extension row a passive marker and scrolls it into view. It does not set the highlight, does not change the list's own selection, and does not clear the node selection. (P1-54)
+- [x] The list keeps whole-scan totals whatever the treemap zoom. (P1-15)
+- [x] The list refreshes after a detach or reattach (used by Milestone 13). If the last file of the highlighted extension is trashed, its row disappears and the highlight clears; Undo brings the row back but not the highlight. (P1-55)
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -924,6 +924,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 01:50** - [Milestone 11](#milestone-11-extension-list) complete (11 min, Opus, cherry-picked onto `develop`; build green, 80 UI tests and 77 core tests pass). The extension list is an `NSTableView` with treemap palette swatches (gray outside the top 12), sortable columns, click to highlight, click again or Escape to clear, and a rebuild on `app.noteTreeMutated()`. If the last file of the highlighted extension is trashed, its row goes and the highlight clears; Undo brings the row back without the highlight. Checked in the app in light and dark mode (`m11-*.png` screenshots). The passive marker for the selected file's extension is unit-tested only, because the placeholder tree lists no files; [Milestone 12](#milestone-12-testing-treemap-and-extension-list) checks it in the app. Merge risk: the swatches read `TreemapPalette`, which [Milestone 10](#milestone-10-treemap-view) owns; a color-match test guards it.
 
 **2026-11-18 01:45** - [Milestone 16](#milestone-16-build-and-release-pipeline) complete (45 min, Sonnet, cherry-picked onto `develop`; build green, all tests pass). A real notarized universal build ran end to end: Apple accepted the app and the DMG, both are stapled, Gatekeeper passes, and the Rosetta x86_64 `mds scan` smoke test passed. Staging and `pack-for-lymedeploy.sh --dry-run` work; nothing was pushed, published or sent to the server, and no live `lymedeploy` command was run. The CI workflow runs `./scripts/make-fixtures.sh` before `swift test` and skips cleanly if the images cannot be built; it is untested because there is no remote yet. Open items: the Full Disk Access grant surviving an update is proven on the signing side only (the designated requirement has no cdhash and matches the dev build), and the grant itself is a [Milestone 17](#milestone-17-final-regression-and-release-candidate) check; the DMG has no Finder background or icon layout; the public URL `https://www.iadev.net/mikedirstat/` is still assumed. Creating the remote and pushing wait for the user's go.
 
