@@ -8,7 +8,7 @@ Out of scope for v1.
 - Duplicate file finder.
 - Cleanup presets (Xcode DerivedData, caches).
 - Multiple volumes in one scan.
-- Auto-update via Sparkle (the house pattern, deferred to keep v1 small). The download path chosen in Milestone 16 becomes the appcast location.
+- Auto-update via Sparkle: moved into v1 as Milestone 16A (2026-11-18). Remove this line when 16A lands.
 - Resume an incomplete scan (the pending-directory list makes it feasible).
 - Multi-select, including trashing several items at once.
 - "Delete immediately" for volumes without a Trash, with its own confirmation flow.

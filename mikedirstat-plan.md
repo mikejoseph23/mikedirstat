@@ -39,6 +39,7 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ✅ Complete | 25 | Unit + hands-on. Gate bypassed; Put Back needs a person. Incident: real `~/.lmstudio` trashed and restored |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
 | [16. Build and Release Pipeline](#milestone-16-build-and-release-pipeline) | Sonnet | ✅ Complete | 45 | Local sign and notarize, publish scripts (dry run), CI tests only |
+| [16A. Sparkle Auto-Update](#milestone-16a-sparkle-auto-update) | Opus | ⬜ Not Started | — | Added 2026-11-18. Own EdDSA key, appcast in the LymeDeploy package, local N to N+1 test |
 | [17. Final Regression and Release Candidate](#milestone-17-final-regression-and-release-candidate) | Sonnet | ⬜ Not Started | — | Full pass, **user gate**, publish on the user's go |
 
 Status values: ⬜ Not Started / 🔄 In Progress / ✅ Complete. Record actual minutes in Duration when a milestone completes.
@@ -65,6 +66,7 @@ Status values: ⬜ Not Started / 🔄 In Progress / ✅ Complete. Record actual 
 - [Milestone 14: Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness)
 - [Milestone 15: Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility)
 - [Milestone 16: Build and Release Pipeline](#milestone-16-build-and-release-pipeline)
+- [Milestone 16A: Sparkle Auto-Update](#milestone-16a-sparkle-auto-update)
 - [Milestone 17: Final Regression and Release Candidate](#milestone-17-final-regression-and-release-candidate)
 - [Post-MVP Backlog](#post-mvp-backlog)
 - [Open Questions / Assumptions](#open-questions--assumptions)
@@ -744,9 +746,59 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 [Return to Top](#mikedirstat-planning-document)
 
+## Milestone 16A: Sparkle Auto-Update
+
+**Recommended model:** Opus. **Depends on:** 16. **Parallel with:** 15 (this milestone owns `Package.swift`; it touches nothing in `Sources/DirStatUI/`). **Code lives in:** `Sources/MikeDirStat/`, `Package.swift`, `scripts/`, `deploy/`, `website/`.
+
+Added 2026-11-18 at the user's request (moved up from the Post-MVP Backlog). Sparkle 2 is the house pattern on macOS. Read `~/git/lymescribe/src/LymeScribe/LymeScribeMacShared/SharedSparkleUpdateService.swift`, `~/git/lymescribe/deploy/stage-release.sh` (appcast signing with `sign_update`) and `~/git/lymescribe/deploy/README.md` first, and adapt them. Differences from LymeScribe: there is no Windows build, so there is no `latest.json` gate and no custom timer; Sparkle's own scheduler runs the checks. This app is built with SwiftPM and has no Xcode project, so embedding and signing the framework is done by our scripts. Nothing in this milestone contacts the server.
+
+**Key and feed**
+
+- [ ] Generate a separate EdDSA key for this app with Sparkle's `generate_keys --account mikedirstat`, so it does not reuse LymeScribe's key. First list the keychain items (`security find-generic-password -l "Private key for signing Sparkle updates"`) and do not overwrite or export any existing key. The private key stays in the login keychain and is never committed or written to a file. Backing it up to the password manager is a user step: list the export command in the summary. Losing this key strands every installed copy.
+- [ ] `Info.plist`: `SUFeedURL` = `https://www.iadev.net/mikedirstat/appcast.xml` (built from `PUBLIC_BASE_URL`, so check that it matches `scripts/release-common.sh`), `SUPublicEDKey`, `SUEnableAutomaticChecks` = YES (no first-run permission prompt), `SUScheduledCheckInterval` = 14400 (four hours, the same as LymeScribe). `SUAllowsAutomaticUpdates` stays at its default.
+
+**App**
+
+- [ ] Add the Sparkle 2 SwiftPM package (the current 2.x release, pinned in `Package.resolved`) as a dependency of the `MikeDirStat` executable target only. `DirStatCore`, `DirStatUI` and `mds` never link it.
+- [ ] Own `SPUStandardUpdaterController` in `Sources/MikeDirStat/` and add **Check for Updates…** under the app menu, after About, in a new file there. The menu item is disabled while `canCheckForUpdates` is false.
+- [ ] Dev feed override: a hidden default `MDSUpdateFeedURL` is honored only when its host is `localhost`, `127.0.0.1` or `::1` (LymeScribe's rule), through the `SPUUpdaterDelegate` feed URL method. Any other host is ignored, with a log line.
+- [ ] An ad hoc dev build (bundle ID `.dev`) never checks for updates, so it never offers to replace itself with a release.
+- [ ] Confirm Sparkle quits the app cleanly mid-scan: the scan stops and nothing is left half-written. If a scan is running when an update is installed, it is simply lost; no prompt is needed.
+
+**Bundle and signing (`make-app.sh`, `make-dmg.sh`)**
+
+- [ ] Copy `Sparkle.framework` from the SwiftPM bin path into `Contents/Frameworks/` and make sure the executable finds it (`@executable_path/../Frameworks` rpath, from `Package.swift` linker settings or `install_name_tool` in the script). Check it with `otool -l` and by launching the app.
+- [ ] Sign from the inside out, following Sparkle's documented order for apps not built with Xcode: the XPC services, `Autoupdate`, `Updater.app`, the framework, then the app, all with the hardened runtime and a timestamp. Do not use `--deep` to sign. The app is not sandboxed; follow Sparkle's guidance on whether its XPC services are needed for a non-sandboxed app, and record the choice in the summary.
+- [ ] The universal build contains both slices of the framework (`lipo -info`), and `make-dmg.sh`'s existing checks still pass: `codesign --verify --deep --strict`, notarization, staple, `spctl` and the designated requirement check. The designated requirement must stay unchanged, so the Full Disk Access grant survives a Sparkle update.
+
+**Appcast and publish (`stage-release.sh`, `deploy.yaml`, `verify-published.sh`)**
+
+- [ ] Release notes: one file per version, `release-notes/<version>.md` (or `.html`), required by `stage-release.sh` for a release build. Sparkle's window shows it.
+- [ ] `stage-release.sh` writes `dist/upload/appcast.xml` for the staged DMG: `sparkle:version` = `CFBundleVersion`, `sparkle:shortVersionString` = the marketing version, `sparkle:minimumSystemVersion` = 15.0, the release notes, and an enclosure with the versioned DMG URL, `length` and `sparkle:edSignature` from `sign_update --account mikedirstat`. The appcast lists the latest release only. Staging fails if the signature does not verify against the `SUPublicEDKey` baked into the staged app, or if the enclosure URL, length or version does not match the DMG and the app's `Info.plist`.
+- [ ] `deploy/deploy.yaml`: `publishLast` lists `appcast.xml`, then `index.html` (both point at the DMG, so the DMG is published first). Add a smoke test for `appcast.xml`, and add both forms of the appcast URL (apex and `www`) to the disabled Cloudflare purge step. Keep `web.config` unchanged unless `.xml` is not already served; if a change is needed, explain it in the summary.
+- [ ] `verify-published.sh` also fetches the live appcast and checks that its version and enclosure match the staged copy and that the enclosure URL serves the right DMG.
+- [ ] `pack-for-lymedeploy.sh --dry-run`: the package contains `appcast.xml`, and the pack check refuses a package with an appcast but no matching DMG.
+
+**Tests**
+
+- [ ] Unit tests for the consequential logic: the localhost-only feed override rule, appcast generation (fields, escaping, URL built from `PUBLIC_BASE_URL`), and the staging checks that fail on a mismatch.
+- [ ] Local update test, N to N+1, with no server: build version N (for example 0.0.1) and N+1 (0.0.2) with `make-dmg.sh --skip-notarize` (or a notarized build if that is quick), install N into a temp folder the worker created (not `/Applications`), serve the N+1 appcast and DMG from `localhost`, point N at it with `MDSUpdateFeedURL`, run Check for Updates, and confirm Sparkle's window shows the release notes, then installs and relaunches as N+1 with the same designated requirement. Handle App Transport Security for `http://localhost` in the test only (serve over HTTPS, or use an exception that a release build never ships).
+- [ ] Adversarial cases against the same harness: a DMG with a tampered byte, and an appcast signed with a different key, are both refused. An appcast whose version is equal to or lower than the installed one reports up to date. A feed that cannot be reached shows Sparkle's error on a manual check and nothing on a scheduled check.
+- [ ] All green with `swift test`. Hands-on items use temp folders and test builds only; never touch `/Applications/MikeDirStat.app` or real user folders.
+
+**Docs**
+
+- [ ] `CLAUDE.md` release section: the Sparkle key (account `mikedirstat`, keychain only, the backup step), release notes per version, the appcast in the package, and that the version **and** build number must go up for every published build or Sparkle will not offer the update. If Milestone 15 is active, propose the `CLAUDE.md` text in the summary instead of editing it.
+- [ ] `BACKLOG.md`: remove the Sparkle entry, and add an "Automatically check for updates" checkbox in Settings (left out here to keep this milestone out of `DirStatUI` while Milestone 15 owns it).
+- [ ] Commit on `develop`. Do not push, publish or run any live `lymedeploy` command.
+
+Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
+
+[Return to Top](#mikedirstat-planning-document)
+
 ## Milestone 17: Final Regression and Release Candidate
 
-**Recommended model:** Sonnet. **Depends on:** 15, 16. **Testing modes:** unit + integration + hands-on (**user gate**). No screenshots.
+**Recommended model:** Sonnet. **Depends on:** 15, 16, 16A. **Testing modes:** unit + integration + hands-on (**user gate**). No screenshots.
 
 **Automated**
 
@@ -770,6 +822,7 @@ Start: open `/Applications/MikeDirStat.app` (the installed release candidate, no
 - [ ] Walk the full loop once: select in tree, see it in treemap, double-click to zoom and use the breadcrumb to come back, highlight an extension, Quick Look, Reveal, Copy Path, Trash, totals update, Undo, totals restored.
 - [ ] Quit and relaunch. Expected: window layout, column setup and the units setting are restored.
 - [ ] One pass on macOS 15 (a Mac still on Sequoia, or a VM): install, launch, scan a folder, walk the loop above. (P1-61)
+- [ ] In the installed release candidate, choose Check for Updates. Expected: Sparkle answers (up to date, or the error for a feed that is not live yet), and the menu item works from the app menu.
 - [ ] On macOS 15, trash a file from the app and use Put Back in Finder. Expected: it returns to its original folder (`FileManager.trashItem` was verified only on macOS 26 in Milestone 13). (P1-25)
 - [ ] User decides: ship (merge `develop` to `main` and publish), or list blockers.
 
@@ -778,6 +831,7 @@ Start: open `/Applications/MikeDirStat.app` (the installed release candidate, no
 - [ ] One-time server setup is done by the user (see the release steps in `CLAUDE.md`). Then `lymedeploy apply -f deploy/deploy.yaml --dry-run`, read the diff, apply, and run `lymedeploy doctor --project mikedirstat-downloads`.
 - [ ] Run `./scripts/pack-for-lymedeploy.sh` and wait for the deployment to finish, then `./scripts/verify-published.sh`. If the page comes back stale, enable the Cloudflare purge step as documented in `deploy/deploy.yaml`.
 - [ ] Download the DMG from the public URL on a second Mac or user account and confirm it opens with no Gatekeeper warning beyond the standard confirmation.
+- [ ] Confirm `https://www.iadev.net/mikedirstat/appcast.xml` serves the published version, and Check for Updates in the installed copy reports it is up to date. The first real N to N+1 update over the internet happens with the next published version; note it as a check for that release.
 - [ ] Record the published version and URL in the [Progress Log](#progress-log--notes).
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
@@ -794,7 +848,7 @@ Out of scope for v1. Milestone 1 copies this list into `BACKLOG.md`.
 - Duplicate file finder.
 - Cleanup presets (Xcode DerivedData, caches).
 - Multiple volumes in one scan.
-- Auto-update via Sparkle (the house pattern, deferred to keep v1 small). The download path chosen in Milestone 16 becomes the appcast location.
+- ~~Auto-update via Sparkle~~ Moved into v1 as [Milestone 16A](#milestone-16a-sparkle-auto-update) on 2026-11-18.
 - Resume an incomplete scan (the pending-directory list makes it feasible).
 - Multi-select, including trashing several items at once.
 - "Delete immediately" for volumes without a Trash, with its own confirmation flow.
@@ -836,7 +890,7 @@ The planning interview and the edge-case review (`mikedirstat-edge-cases.md`, 79
 - Build system (#1): SwiftPM only with a bundle-assembly script, no Xcode project.
 - Distribution (#3): direct download, Developer ID signed and notarized, not sandboxed, not Mac App Store.
 - Column sorting (#12): included, default stays size descending.
-- Auto-update (#15): Sparkle deferred to post-MVP.
+- Auto-update (#15): Sparkle, originally deferred to post-MVP, moved into v1 as [Milestone 16A](#milestone-16a-sparkle-auto-update) on 2026-11-18.
 - Models (#19): no milestone was simple enough to recommend Haiku.
 - Screenshots (#20): used once (Milestone 4, 2 images). Everywhere else the visual check is part of the hands-on pass.
 
@@ -874,7 +928,7 @@ These came out of the edge-case review. They change visible behavior and are bui
 - The move to `~/git/mikedirstat` (done by the user) comes before Milestone 1. Milestone 1 blocks everything.
 - Milestone 4 (user gate) blocks all production code.
 - Milestone 5 blocks 6 and 7. Milestone 7 blocks 8, 10, 11 and 16.
-- Milestone 13 needs 8, 10 and 11. Milestone 17 needs 15 and 16.
+- Milestone 13 needs 8, 10 and 11. Milestone 16A needs 16. Milestone 17 needs 15, 16 and 16A.
 - The live publish at the end of Milestone 17 needs the user's ship decision and the one-time server setup.
 
 **Parallel groups**
@@ -885,6 +939,7 @@ These came out of the edge-case review. They change visible behavior and are bui
 | B | 6 and 7 | 6 writes tests under `Tests/DirStatCoreTests/`, 7 writes under `Sources/DirStatUI/Shell/`. |
 | C | 8, 10 and 11 | One pane directory each. The shared contract is frozen by Milestone 7: `SelectionModel` (selection, highlight, passive marker, zoom root and its widen rule), `SizeFormatter`, the placeholder panes, and the shell owning what each pane shows while scanning. |
 | D | 16 alongside 8 through 15 | Touches only `scripts/`, `deploy/`, `website/` and `.github/`. |
+| F | 15 and 16A | 16A owns `Package.swift` and works only in `Sources/MikeDirStat/`, `scripts/`, `deploy/` and `website/`; 15 owns `Sources/DirStatUI/` and `CLAUDE.md` (16A proposes its doc changes in the summary while 15 is active). |
 | E | 15 and 16 | No shared files apart from `CLAUDE.md` (15 owns it; 16 reports its doc changes in the summary if 15 is active). |
 
 Testing milestones 9, 12 and 14 end in a user gate, so run them one at a time. Milestone 9's automated half can start while Group C's 10 and 11 are still running.
@@ -925,6 +980,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 10:40** - Added [Milestone 16A: Sparkle Auto-Update](#milestone-16a-sparkle-auto-update) at the user's request, before [Milestone 17](#milestone-17-final-regression-and-release-candidate), which now depends on it and gained an update check. Sparkle moved out of the Post-MVP Backlog. Decisions: a separate EdDSA key (`generate_keys --account mikedirstat`), Sparkle's own scheduler (no `latest.json` gate, since there is no Windows build), and the appcast published in the same LymeDeploy package as the DMG and page. Milestone 16A can run alongside Milestone 15.
 
 **2026-11-18 03:20** - [Milestone 14](#milestone-14-testing-actions-and-end-to-end-correctness) complete, with the human gate bypassed (25 min, Sonnet, cherry-picked onto `develop`; 111 core tests and 202 UI tests pass). **Incident:** during the "actions while scanning" check the worker scanned the real home folder and pressed Command-Delete after the scan had finished, so the app moved the user's real `~/.lmstudio` (1.3 TB) to the Trash. The worker removed the empty folder LM Studio had recreated, moved the original back with `mv` (same-volume rename, nothing deleted), and the orchestrator confirmed it is back with its contents. LM Studio was running throughout and may need a restart. New rule for every later hands-on pass: never scan or act on real user folders with any action that changes files; destructive keys only on temp folders the worker created. Other results: end-to-end tests compare the model to a fresh scan after every trash, undo and redo; both context menus, Space, Command-Delete, Undo/Redo, hard links, zoom, Reveal, Copy Path, the cloud-only file and free space were all verified in the app. `RescanRestore.swift` now falls back to the nearest scanned ancestor (the bug found in Milestone 12). Put Back in Finder needs a person. Milestone 15 is paused until the user reviews the incident.
 
