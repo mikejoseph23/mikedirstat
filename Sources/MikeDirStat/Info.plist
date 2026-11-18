@@ -2,51 +2,51 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
-    <key>CFBundleExecutable</key>
-    <string>MikeDirStat</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.interappdev.mikedirstat</string>
-    <key>CFBundleInfoDictionaryVersion</key>
-    <string>6.0</string>
-    <key>CFBundleName</key>
-    <string>MikeDirStat</string>
-    <key>CFBundleDisplayName</key>
-    <string>MikeDirStat</string>
-    <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
-    <key>CFBundleVersion</key>
-    <string>1</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>15.0</string>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>NSDesktopFolderUsageDescription</key>
-    <string>MikeDirStat reads the names and sizes of the files on your Desktop to show what takes up space. It never opens or changes them.</string>
-    <key>NSDocumentsFolderUsageDescription</key>
-    <string>MikeDirStat reads the names and sizes of the files in Documents to show what takes up space. It never opens or changes them.</string>
-    <key>NSDownloadsFolderUsageDescription</key>
-    <string>MikeDirStat reads the names and sizes of the files in Downloads to show what takes up space. It never opens or changes them.</string>
-    <key>NSRemovableVolumesUsageDescription</key>
-    <string>MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them.</string>
-    <key>NSNetworkVolumesUsageDescription</key>
-    <string>MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them.</string>
-    <key>SUFeedURL</key>
-    <string>https://www.iadev.net/mikedirstat/appcast.xml</string>
-    <key>SUPublicEDKey</key>
-    <string>qzOMZRMvJj7oZmTUjJx4ofgzBVUiq/wORTmkXxWuy7E=</string>
-    <key>SUEnableAutomaticChecks</key>
-    <true/>
-    <key>SUScheduledCheckInterval</key>
-    <integer>14400</integer>
-    <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 Interapp Development, Inc.</string>
-    <key>NSPrincipalClass</key>
-    <string>NSApplication</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>MikeDirStat</string>
+	<key>CFBundleExecutable</key>
+	<string>MikeDirStat</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.interappdev.mikedirstat</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>MikeDirStat</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>MikeDirStat reads the names and sizes of the files on your Desktop to show what takes up space. It never opens or changes them.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>MikeDirStat reads the names and sizes of the files in Documents to show what takes up space. It never opens or changes them.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>MikeDirStat reads the names and sizes of the files in Downloads to show what takes up space. It never opens or changes them.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Interapp Development, Inc.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them.</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://www.iadev.net/mikedirstat/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>qzOMZRMvJj7oZmTUjJx4ofgzBVUiq/wORTmkXxWuy7E=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>14400</integer>
 </dict>
 </plist>
