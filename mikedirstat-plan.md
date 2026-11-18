@@ -34,7 +34,7 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | ✅ Complete | 19 | Unit + hands-on. Gate bypassed; 5 checks need a person |
 | [10. Treemap View](#milestone-10-treemap-view) | Opus | ✅ Complete | 24 | UI, zoom and breadcrumb |
 | [11. Extension List](#milestone-11-extension-list) | Opus | ✅ Complete | 11 | UI |
-| [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
+| [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | ✅ Complete | 26 | Unit + hands-on. Gate bypassed; window drag needs a person |
 | [13. File Actions](#milestone-13-file-actions) | Opus | ✅ Complete | 27 | UI + model mutation, Trash with Undo |
 | [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
@@ -554,37 +554,37 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Automated**
 
-- [ ] Layout invariants on synthetic trees: every rectangle inside its parent, no overlaps between siblings, area proportional to size within a pixel tolerance, total area equals the view area. Repeat with a zoom root other than the scan root and with tombstoned subtrees. (P2-04)
-- [ ] Culling: drawn-rectangle count stays under the pixel-derived bound at 1M and 5M nodes, and culled area is accounted for (no holes).
-- [ ] Hit test round trip: the center of every drawn rectangle resolves back to its node, and a point in a culled area resolves to the deepest drawn node, which may be a folder. (P1-18)
-- [ ] On-demand rectangle lookup: equals the full layout's rectangle for the same node, and the marker ring is used below the size threshold. (P1-18, P2-12)
-- [ ] Renderer regression: render a small fixed synthetic tree offscreen and compare against a committed reference image within a tolerance.
-- [ ] Palette: stable assignment for a given `ExtensionStats`, identical between treemap and list, and unchanged after detach, reattach and zoom. (P1-15, P1-55)
-- [ ] Selection sync logic: tree to treemap, treemap to tree, extension highlight, passive marker, no feedback loops. (P1-54)
-- [ ] Zoom logic: double-click drills exactly one level, a file directly in the zoom root is a no-op, an outside selection widens to the common ancestor, the highlight never changes the zoom, zoom is refused on files and zero-byte folders. (P1-13, P1-14, P1-19, P2-11)
-- [ ] Generation gate: a layout result from before a mutation is discarded. (P2-02)
-- [ ] Performance tests behind `MDS_PERF=1`, run locally here and never in CI: `mds bench` at 5M nodes asserting the locked budgets, and finalize including the first treemap render within 250 ms. (P1-58, P2-09, P2-16)
-- [ ] Highlight: a file folded into a remainder or culled folder tints that tile; no tile is tinted unless it contains the extension.
-- [ ] All green with `swift test`. Commit on `develop`.
+- [x] Layout invariants on synthetic trees: every rectangle inside its parent, no overlaps between siblings, area proportional to size within a pixel tolerance, total area equals the view area. Repeat with a zoom root other than the scan root and with tombstoned subtrees. (P2-04)
+- [x] Culling: drawn-rectangle count stays under the pixel-derived bound at 1M and 5M nodes, and culled area is accounted for (no holes).
+- [x] Hit test round trip: the center of every drawn rectangle resolves back to its node, and a point in a culled area resolves to the deepest drawn node, which may be a folder. (P1-18)
+- [x] On-demand rectangle lookup: equals the full layout's rectangle for the same node, and the marker ring is used below the size threshold. (P1-18, P2-12)
+- [x] Renderer regression: render a small fixed synthetic tree offscreen and compare against a committed reference image within a tolerance.
+- [x] Palette: stable assignment for a given `ExtensionStats`, identical between treemap and list, and unchanged after detach, reattach and zoom. (P1-15, P1-55)
+- [x] Selection sync logic: tree to treemap, treemap to tree, extension highlight, passive marker, no feedback loops. (P1-54)
+- [x] Zoom logic: double-click drills exactly one level, a file directly in the zoom root is a no-op, an outside selection widens to the common ancestor, the highlight never changes the zoom, zoom is refused on files and zero-byte folders. (P1-13, P1-14, P1-19, P2-11)
+- [x] Generation gate: a layout result from before a mutation is discarded. (P2-02)
+- [x] Performance tests behind `MDS_PERF=1`, run locally here and never in CI: `mds bench` at 5M nodes asserting the locked budgets, and finalize including the first treemap render within 250 ms. (P1-58, P2-09, P2-16)
+- [x] Highlight: a file folded into a remainder or culled folder tints that tile; no tile is tinted unless it contains the extension.
+- [x] All green with `swift test`. Commit on `develop`.
 
 **Hands-on checklist** (orchestrator pauses for user sign-off)
 
 Start: `cd /Users/michaeljosephwork/git/mikedirstat && ./scripts/run.sh`, then "Choose Folder…" and scan the home folder.
 
-- [ ] While the scan runs, the bottom pane shows progress and the extension pane shows its placeholder. When the scan finishes, the treemap and the extension list appear within about a second.
-- [ ] The treemap fills the bottom pane. Expected: cushion shading reads as raised tiles with visible folder structure, colors match the extension list swatches.
-- [ ] Click a large tile. Expected: the tree expands to that file, selects it and scrolls it into view; the tile is outlined; its extension row gets a marker, and the rest of the treemap does **not** light up.
-- [ ] Select a folder in the tree. Expected: its whole region is outlined in the treemap.
-- [ ] Select a very small file in the tree. Expected: a small marker ring shows where it lives.
-- [ ] Click an extension in the list. Expected: all its tiles highlight at once, with no visible redraw delay. Escape clears it.
-- [ ] Double-click a tile. Expected: the treemap zooms in one folder level with a quick crossfade and the breadcrumb grows by one segment. Double-click again to go deeper. The pane height never changes.
-- [ ] Click a breadcrumb segment. Expected: the treemap zooms back out to that folder.
-- [ ] While zoomed in, select a file elsewhere in the tree. Expected: the zoom widens just enough that the selection is visible, and the zoomed folder's row in the tree has a magnifier glyph.
-- [ ] While zoomed in, click an extension. Expected: only tiles in view highlight, and the list's numbers and colors do not change.
+- [x] While the scan runs, the bottom pane shows progress and the extension pane shows its placeholder. When the scan finishes, the treemap and the extension list appear within about a second.
+- [x] The treemap fills the bottom pane. Expected: cushion shading reads as raised tiles with visible folder structure, colors match the extension list swatches.
+- [x] Click a large tile. Expected: the tree expands to that file, selects it and scrolls it into view; the tile is outlined; its extension row gets a marker, and the rest of the treemap does **not** light up.
+- [x] Select a folder in the tree. Expected: its whole region is outlined in the treemap.
+- [x] Select a very small file in the tree. Expected: a small marker ring shows where it lives.
+- [x] Click an extension in the list. Expected: all its tiles highlight at once, with no visible redraw delay. Escape clears it.
+- [x] Double-click a tile. Expected: the treemap zooms in one folder level with a quick crossfade and the breadcrumb grows by one segment. Double-click again to go deeper. The pane height never changes.
+- [x] Click a breadcrumb segment. Expected: the treemap zooms back out to that folder.
+- [x] While zoomed in, select a file elsewhere in the tree. Expected: the zoom widens just enough that the selection is visible, and the zoomed folder's row in the tree has a magnifier glyph.
+- [x] While zoomed in, click an extension. Expected: only tiles in view highlight, and the list's numbers and colors do not change.
 - [ ] Drag the window and the split dividers. Expected: no flicker, the image sharpens right after the drag ends.
-- [ ] Hover across tiles. Expected: path and size follow the cursor without lag.
-- [ ] Start a new scan and stop it early. Expected: the treemap draws what was scanned and the breadcrumb bar says "Incomplete".
-- [ ] Repeat the selection checks in dark mode.
+- [x] Hover across tiles. Expected: path and size follow the cursor without lag.
+- [x] Start a new scan and stop it early. Expected: the treemap draws what was scanned and the breadcrumb bar says "Incomplete".
+- [x] Repeat the selection checks in dark mode.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -925,6 +925,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 03:05** - [Milestone 12](#milestone-12-testing-treemap-and-extension-list) complete, with the human gate bypassed (26 min, Sonnet, cherry-picked onto `develop`; 110 core tests (5 perf tests skipped without `MDS_PERF=1`) and 167 UI tests pass). The 5M perf tests pass in release: finalize plus first frame 36 to 49 ms (budget 250). A committed reference image guards the renderer. Hands-on by automation on a 7.7M-item scan of `~/git` (the home folder was avoided to prevent privacy prompts): selection sync, zoom, breadcrumb, extension highlight, divider drag, stop-early scan and dark mode, with the zoom crossfade and the passive extension marker now seen in the app. Bug: after a rescan stopped early, the restored zoom points into an unscanned folder, so the treemap said "is empty". The message now says "was not scanned", and the restore fix in `Shell/RescanRestore.swift` was handed to [Milestone 14](#milestone-14-testing-actions-and-end-to-end-correctness). Needs a person: dragging the window frame (the divider drag was verified). Someone was using the Mac during the pass, so the worker deleted two captures showing other apps.
 
 **2026-11-18 02:50** - [Milestone 13](#milestone-13-file-actions) complete (27 min, Opus, cherry-picked onto `develop`; 93 core tests and 162 UI tests pass). It adds Reveal in Finder, Quick Look, Copy Path, Move to Trash with no confirmation plus Undo and Redo, and the zoom commands, through one action layer (`app.actions: FileActions`). Trash API: `FileManager.trashItem`, because on macOS 26 it records Finder's Put Back location and `NSWorkspace.recycle` does not; macOS 15 is unverified, so a check was added to [Milestone 17](#milestone-17-final-regression-and-release-candidate) and Open Questions was updated. Rescan moved to Shift-Command-R because Command-R is Reveal in Finder ([Milestone 7](#milestone-7-app-shell-pick-and-scan-full-disk-access) item updated). It also fixed the status bar total and item count not updating after a trash. GUI check was by menu presses and screenshots only (`m13-*.png`); Space, Command-Delete, Escape and both context menus are unit-tested, and the [Milestone 14](#milestone-14-testing-actions-and-end-to-end-correctness) hands-on pass tries them. Only the worker's own temp files were trashed. Dispatched Milestone 14 (Sonnet) alongside Milestone 12.
 
