@@ -42,18 +42,18 @@ extension MDS {
                 guard let id = UInt32(zoom), Int(id) < p.tree.count else { throw ValidationError("bad zoom root") }
                 root = id
             }
-            let (layout, layoutMs) = Spike.time {
-                SquarifiedLayout.layout(tree: p.tree, order: p.order, root: root, width: w, height: h, minArea: threshold)
-            }
-            print("layout: \(layout.rects.count) tiles in \(Spike.f(layoutMs)) ms (threshold \(threshold) px^2, root \(root))")
+            // The production path: the same `TreemapPipeline` frame the app shows.
+            let (frame, frameMs) = Spike.time { Spike.frame(p, root: root, width: w, height: h, minArea: threshold) }
+            let layout = frame.layout
+            print("finalize: \(Spike.f(p.finalize.total)) ms, first frame at \(Spike.firstFrameSize.0)x\(Spike.firstFrameSize.1): \(Spike.f(p.firstFrameMs)) ms")
+            print("frame: \(layout.rects.count) tiles in \(Spike.f(frameMs)) ms (layout \(Spike.f(frame.timing.layout)), raster \(Spike.f(frame.timing.raster)), indexes \(Spike.f(frame.timing.index)); threshold \(threshold) px^2, root \(root))")
 
             var cgPixels: [UInt32]?
             if renderer == "cg" || renderer == "both" {
-                let (image, t) = CPUTreemapRenderer().render(layout, palette: p.palette)
                 let path = (outDir as NSString).appendingPathComponent("spike-treemap-coregraphics.png")
-                try Spike.writePNG(image, to: path)
-                cgPixels = Spike.pixels(of: image)
-                print("coregraphics: \(Spike.f(t.total)) ms -> \(path)")
+                try Spike.writePNG(frame.image, to: path)
+                cgPixels = Spike.pixels(of: frame.image)
+                print("coregraphics -> \(path)")
             }
             if renderer == "metal" || renderer == "both" {
                 let metal = try MetalTreemapRenderer()

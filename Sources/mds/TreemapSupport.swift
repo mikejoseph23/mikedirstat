@@ -79,24 +79,46 @@ enum Spike {
     }
 
     /// A synthetic tree with its size order and palette, built the way finalize would.
+    /// A synthetic tree finalized the way a scan is (`FileTree.finalize`: hard link owners,
+    /// `sizeOrder`, extension stats, frozen palette slots), with its first production frame.
     struct Prepared {
         let tree: FileTree
         let stats: SyntheticTree.Stats
         let order: SizeOrder
         let palette: TreemapPalette
         let synthMs: Double
-        let sizeOrderMs: Double
+        let finalize: FinalizeTimings
         let paletteMs: Double
+        /// The first frame at `firstFrameSize`, right after finalize (cold).
+        let firstFrame: TreemapFrame
+        let firstFrameMs: Double
+        var sizeOrderMs: Double { finalize.sizeOrder }
     }
+
+    static let firstFrameSize = (3000, 1600)
 
     static func prepare(nodes: Int, seed: UInt64, quiet: Bool = false) -> Prepared {
         let ((tree, stats), synthMs) = time { SyntheticTree.make(nodes: nodes, seed: seed) }
-        let (order, orderMs) = time { SizeOrder(tree: tree) }
+        let ft = tree.finalize()
         let (palette, paletteMs) = time { TreemapPalette(tree: tree) }
+        let (w, h) = firstFrameSize
+        let (outcome, frameMs) = time {
+            TreemapPipeline.render(tree: tree, order: tree.sizeOrder, palette: palette, request: TreemapRequest(root: 0, width: w, height: h))
+        }
+        guard case .frame(let frame) = outcome else { fatalError("first frame failed: \(outcome)") }
         if !quiet {
             FileHandle.standardError.write("prepared \(label(nodes)) in \(f(synthMs, 0)) ms: \(stats)\n".data(using: .utf8)!)
         }
-        return Prepared(tree: tree, stats: stats, order: order, palette: palette, synthMs: synthMs, sizeOrderMs: orderMs, paletteMs: paletteMs)
+        return Prepared(tree: tree, stats: stats, order: tree.sizeOrder!, palette: palette, synthMs: synthMs, finalize: ft,
+                        paletteMs: paletteMs, firstFrame: frame, firstFrameMs: frameMs)
+    }
+
+    /// One production frame (layout, CG raster, hit and folder indexes) of `root` at `w` x `h`.
+    static func frame(_ p: Prepared, root: NodeID = 0, width w: Int, height h: Int, minArea: Double = 1.0) -> TreemapFrame {
+        let outcome = TreemapPipeline.render(tree: p.tree, order: p.order, palette: p.palette,
+                                             request: TreemapRequest(root: root, width: w, height: h, minArea: minArea))
+        guard case .frame(let frame) = outcome else { fatalError("frame failed: \(outcome)") }
+        return frame
     }
 
     /// The largest folder with 100k+ children, and the deepest-ranked (smallest nonzero) file inside it.

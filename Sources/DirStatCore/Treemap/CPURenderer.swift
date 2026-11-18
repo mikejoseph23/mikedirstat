@@ -20,10 +20,13 @@ public struct CPUTreemapRenderer: Sendable {
         public var total: Double { binning + raster + wrap }
     }
 
-    /// Renders `layout` to a new `CGImage`.
-    public func render(_ layout: TreemapLayout, palette: TreemapPalette, cushion: CushionParams = CushionParams()) -> (CGImage, Timing) {
+    /// Renders `layout` to a new `CGImage`. `background` (RGB 0...255) fills pixels no tile
+    /// covers. When `cancel` fires, the remaining bands are skipped (the image is then
+    /// incomplete and must be dropped by the caller).
+    public func render(_ layout: TreemapLayout, palette: TreemapPalette, cushion: CushionParams = CushionParams(),
+                       background: SIMD3<Float> = TreemapPalette.background, cancel: TreemapCancel? = nil) -> (CGImage, Timing) {
         var timing = Timing()
-        let width = layout.width, height = layout.height
+        let width = max(layout.width, 1), height = max(layout.height, 1)
         let pixels = UnsafeMutablePointer<UInt32>.allocate(capacity: width * height)
 
         let t0 = DispatchTime.now().uptimeNanoseconds
@@ -55,8 +58,7 @@ public struct CPUTreemapRenderer: Sendable {
         let light = cushion.normalizedLight
         let ambient = cushion.ambient
         let contrast = cushion.contrast
-        let bg = TreemapPalette.background
-        let bgPixel = pack(bg)
+        let bgPixel = pack(background)
         layout.rects.withUnsafeBufferPointer { rects in
             palette.colors.withUnsafeBufferPointer { colors in
                 items.withUnsafeBufferPointer { items in
@@ -65,6 +67,7 @@ public struct CPUTreemapRenderer: Sendable {
                             let rowLo = b * bandH
                             let rowHi = min(rowLo + bandH, height)
                             (pixels + rowLo * width).update(repeating: bgPixel, count: (rowHi - rowLo) * width)
+                            if let cancel, cancel.isCancelled { return }
                             for k in Int(bandStart[b]) ..< Int(bandStart[b + 1]) {
                                 let r = rects[Int(items[k])]
                                 guard let (ry0, ry1) = rowSpan(r, height) else { continue }
@@ -106,14 +109,16 @@ public struct CPUTreemapRenderer: Sendable {
     }
 
     /// Wraps an RGBA8 buffer in a `CGImage` that frees it on release.
-    public static func makeImage(pixels: UnsafeMutablePointer<UInt32>, width: Int, height: Int) -> CGImage {
+    /// With `alpha`, the buffer holds premultiplied RGBA (overlays); otherwise opaque RGBX.
+    public static func makeImage(pixels: UnsafeMutablePointer<UInt32>, width: Int, height: Int, alpha: Bool = false) -> CGImage {
         let provider = CGDataProvider(dataInfo: nil, data: pixels, size: width * height * 4) { _, data, _ in
             data.deallocate()
         }!
+        let info = alpha ? CGImageAlphaInfo.premultipliedLast : CGImageAlphaInfo.noneSkipLast
         return CGImage(
             width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
             space: CGColorSpace(name: CGColorSpace.sRGB)!,
-            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+            bitmapInfo: CGBitmapInfo(rawValue: info.rawValue),
             provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
     }
 

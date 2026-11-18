@@ -1,3 +1,17 @@
+import Synchronization
+
+/// A cancel flag for one treemap request. A newer request cancels the older one; the layout
+/// checks it at every folder and the rasterizer at every band (P2-02).
+public final class TreemapCancel: Sendable {
+    private let flag = Atomic<Bool>(false)
+
+    public init() {}
+
+    public func cancel() { flag.store(true, ordering: .releasing) }
+
+    public var isCancelled: Bool { flag.load(ordering: .acquiring) }
+}
+
 /// One drawn treemap tile. 40 bytes, laid out to match the Metal shader's `Tile` struct.
 ///
 /// The cushion surface is z = s2x*u^2 + s1x*u + s2y*v^2 + s1y*v in tile-local coordinates
@@ -34,6 +48,40 @@ public struct TreemapRect: Sendable, Equatable {
     }
 }
 
+/// A rectangle in layout pixels (origin top left, y down).
+public struct TreemapBox: Sendable, Equatable {
+    public var x: Double
+    public var y: Double
+    public var w: Double
+    public var h: Double
+
+    public init(x: Double, y: Double, w: Double, h: Double) {
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
+    }
+
+    public var midX: Double { x + w / 2 }
+    public var midY: Double { y + h / 2 }
+}
+
+/// A folder the layout descended into (not culled), with its rectangle. Kept so an exact
+/// rectangle lookup can start from the deepest laid-out ancestor (P2-12).
+public struct TreemapFolderRect: Sendable, Equatable {
+    public var node: UInt32
+    public var box: TreemapBox
+}
+
+/// A remainder tile: the tail of `parent`'s size-ordered children from `firstChild` on, drawn
+/// as one tile (`tile` indexes `TreemapLayout.rects`).
+public struct TreemapRemainder: Sendable, Equatable {
+    public var tile: Int32
+    public var parent: UInt32
+    /// The first (largest) child folded into the remainder.
+    public var firstChild: UInt32
+}
+
 public struct LayoutStats: Sendable {
     public var files = 0
     public var culledFolders = 0
@@ -60,12 +108,45 @@ public struct TreemapLayout: Sendable {
     public var root: NodeID
     public var minArea: Double
     public var stats: LayoutStats
-    /// True when the read token was cancelled mid-layout; the result is partial and must be
-    /// discarded (P2-02).
+    /// Every folder the layout descended into (the root first), with its rectangle.
+    public var folders: [TreemapFolderRect] = []
+    /// Every remainder tile, with the first child it absorbed.
+    public var remainders: [TreemapRemainder] = []
+    /// True when the read token or the cancel flag fired mid-layout; the result is partial and
+    /// must be discarded (P2-02).
     public var wasCancelled = false
+
+    /// The whole view.
+    public var bounds: TreemapBox { TreemapBox(x: 0, y: 0, w: Double(width), h: Double(height)) }
+}
+
+/// Folder rectangles of one layout by node, for exact-rectangle lookups that reuse the
+/// layout's per-directory results (P2-12).
+public struct TreemapFolderIndex: Sendable {
+    private let index: [UInt32: Int32]
+    private let folders: [TreemapFolderRect]
+
+    public init(layout: TreemapLayout) {
+        folders = layout.folders
+        var d = [UInt32: Int32](minimumCapacity: layout.folders.count)
+        for (i, f) in layout.folders.enumerated() { d[f.node] = Int32(i) }
+        index = d
+    }
+
+    /// The rectangle of a folder the layout descended into, or nil (culled, a file, or not drawn).
+    public func rect(of node: NodeID) -> TreemapBox? {
+        index[node].map { folders[Int($0)].box }
+    }
+
+    public var count: Int { folders.count }
 }
 
 /// Squarified treemap (Bruls, Huizing, van Wijk) over `FileTree`, child order from `SizeOrder`.
+///
+/// Production rules (architecture decisions, "Treemap"): culling at 1 px² in backing pixels,
+/// child order from `sizeOrder`, tombstoned subtrees skipped (they sort last and have no live
+/// size), any folder may be the root (the zoom root), parallel over subtrees below 1/512 of
+/// the view with output identical to the serial layout.
 public enum SquarifiedLayout {
     /// Lays out the subtree at `root` into a `width` x `height` pixel rectangle.
     ///
@@ -76,16 +157,21 @@ public enum SquarifiedLayout {
     /// Parallel mode: the top of the tree is laid out serially until folders get smaller than
     /// 1/512 of the view; those subtrees are then laid out concurrently and their tiles appended
     /// in a fixed order, so the result is identical to the serial layout.
+    ///
+    /// Cancellation: `token` (the store's mutation gate) and `cancel` (a newer request) are
+    /// checked at every folder; a cancelled result has `wasCancelled` set and must be dropped.
     public static func layout(
         tree: FileTree, order: SizeOrder, root: NodeID, width: Int, height: Int,
         minArea: Double = 1.0, cushion: CushionParams = CushionParams(), parallel: Bool = true,
-        token: ReadToken? = nil
+        token: ReadToken? = nil, cancel: TreemapCancel? = nil
     ) -> TreemapLayout {
         var result = TreemapLayout(rects: [], width: width, height: height, root: root, minArea: minArea, stats: LayoutStats())
+        guard width > 0, height > 0, Int(root) < tree.count, !tree.isTombstoned(root) else { return result }
         guard tree.size[Int(root)] > 0 || !tree.isDirectory(root) else { return result }
         withContext(tree: tree, order: order) { ctx in
             var engine = Engine(ctx: ctx, minArea: minArea, scale: cushion.scaleFactor)
             engine.token = token
+            engine.cancel = cancel
             engine.layoutRoot = root
             if parallel { engine.splitArea = Double(width * height) / 512 }
             engine.place(root, 0, 0, Double(width), Double(height), SIMD4<Double>(repeating: 0), cushion.height)
@@ -93,6 +179,8 @@ public enum SquarifiedLayout {
             if tasks.isEmpty {
                 result.rects = engine.rects
                 result.stats = engine.stats
+                result.folders = engine.folders
+                result.remainders = engine.remainders
                 return
             }
             let parts = UnsafeMutableBufferPointer<Engine?>.allocate(capacity: tasks.count)
@@ -103,6 +191,7 @@ public enum SquarifiedLayout {
                     let t = tasks[i]
                     var sub = Engine(ctx: ctx, minArea: minArea, scale: cushion.scaleFactor)
                     sub.token = token
+                    sub.cancel = cancel
                     sub.place(t.node, t.x, t.y, t.w, t.h, t.surface, t.ridge)
                     parts[i] = sub
                 }
@@ -112,14 +201,25 @@ public enum SquarifiedLayout {
             var rects = engine.rects
             rects.reserveCapacity(total)
             var stats = engine.stats
+            var folders = engine.folders
+            var remainders = engine.remainders
             for p in parts {
+                let offset = Int32(rects.count)
                 rects.append(contentsOf: p!.rects)
                 stats.add(p!.stats)
+                folders.append(contentsOf: p!.folders)
+                for var r in p!.remainders {
+                    r.tile += offset
+                    remainders.append(r)
+                }
             }
             result.rects = rects
             result.stats = stats
+            result.folders = folders
+            result.remainders = remainders
         }
         if let token, token.isCancelled { result.wasCancelled = true }
+        if let cancel, cancel.isCancelled { result.wasCancelled = true }
         return result
     }
 
@@ -129,16 +229,42 @@ public enum SquarifiedLayout {
     public static func exactRect(
         tree: FileTree, order: SizeOrder, root: NodeID, width: Int, height: Int, node: NodeID
     ) -> (x: Double, y: Double, w: Double, h: Double)? {
-        guard let path = tree.path(from: root, to: node) else { return nil }
-        var rect = (x: 0.0, y: 0.0, w: Double(width), h: Double(height))
-        var found = true
-        withContext(tree: tree, order: order) { ctx in
-            for k in 1 ..< path.count {
-                guard let r = childRect(ctx, dir: path[k - 1], rect: rect, target: path[k]) else { found = false; return }
-                rect = r
+        let layout = TreemapLayout(rects: [], width: width, height: height, root: root, minArea: 0, stats: LayoutStats())
+        return exactBox(tree: tree, order: order, layout: layout, folders: nil, node: node).map { ($0.x, $0.y, $0.w, $0.h) }
+    }
+
+    /// Exact rectangle of `node` in `layout` (same root and size), starting from the deepest
+    /// ancestor the layout descended into, so only the levels below it are re-squarified
+    /// (P2-12). Equal to the uncached lookup. Nil for nodes with no area (zero bytes, or
+    /// tombstoned) and for nodes outside the layout's root.
+    public static func exactBox(
+        tree: FileTree, order: SizeOrder, layout: TreemapLayout, folders: TreemapFolderIndex?, node: NodeID
+    ) -> TreemapBox? {
+        guard Int(node) < tree.count, let path = tree.path(from: layout.root, to: node) else { return nil }
+        var start = 0
+        var rect = (x: 0.0, y: 0.0, w: Double(layout.width), h: Double(layout.height))
+        if let folders {
+            var k = path.count - 1
+            while k > 0 {
+                if let f = folders.rect(of: path[k]) {
+                    start = k
+                    rect = (f.x, f.y, f.w, f.h)
+                    break
+                }
+                k -= 1
             }
         }
-        return found ? rect : nil
+        var found = true
+        if start < path.count - 1 {
+            withContext(tree: tree, order: order) { ctx in
+                for k in start + 1 ..< path.count {
+                    guard let r = childRect(ctx, dir: path[k - 1], rect: rect, target: path[k]) else { found = false; return }
+                    rect = r
+                }
+            }
+        }
+        guard found, rect.w > 0, rect.h > 0 else { return nil }
+        return TreemapBox(x: rect.x, y: rect.y, w: rect.w, h: rect.h)
     }
 
     // MARK: Internals
@@ -200,8 +326,24 @@ public enum SquarifiedLayout {
         let scale: Double
         var rects: [TreemapRect] = []
         var stats = LayoutStats()
+        var folders: [TreemapFolderRect] = []
+        var remainders: [TreemapRemainder] = []
         var layoutRoot: UInt32 = .max
-        var token: ReadToken?
+        // Unmanaged keeps `Engine` a trivial type: a strong reference in it made the recursive
+        // layout about 60% slower (measured, 5M nodes). The caller keeps both objects alive.
+        var tokenRef: Unmanaged<ReadToken>?
+        var cancelRef: Unmanaged<TreemapCancel>?
+        var token: ReadToken? {
+            get { tokenRef?.takeUnretainedValue() }
+            set { tokenRef = newValue.map { Unmanaged.passUnretained($0) } }
+        }
+        var cancel: TreemapCancel? {
+            get { cancelRef?.takeUnretainedValue() }
+            set { cancelRef = newValue.map { Unmanaged.passUnretained($0) } }
+        }
+        /// Cancellation is checked every 32 folders and latched.
+        var checkCounter = 0
+        var stopped = false
         /// When > 0, folders at or below this area are deferred into `tasks` instead of descended.
         var splitArea: Double = 0
         var tasks: [Task] = []
@@ -228,6 +370,17 @@ public enum SquarifiedLayout {
                 s2x: Float(s.x), s1x: Float(s.z + 2 * s.x * x),
                 s2y: Float(s.y), s1y: Float(s.w + 2 * s.y * y),
                 node: node, ext: ext, kind: kind))
+        }
+
+        /// True once the token or the cancel flag fired (checked every 32 calls, then latched).
+        @inline(__always)
+        mutating func shouldStop() -> Bool {
+            if stopped { return true }
+            checkCounter &+= 1
+            guard checkCounter & 31 == 1 else { return false }
+            if let t = tokenRef, t._withUnsafeGuaranteedRef({ $0.isCancelled }) { stopped = true }
+            if let c = cancelRef, c._withUnsafeGuaranteedRef({ $0.isCancelled }) { stopped = true }
+            return stopped
         }
 
         mutating func place(_ node: UInt32, _ x: Double, _ y: Double, _ w: Double, _ h: Double,
@@ -267,8 +420,9 @@ public enum SquarifiedLayout {
                 emit(node, x, y, w, h, s, representativeExt(c, node), .culledFolder)
                 return
             }
-            if let t = token, t.isCancelled { return }
+            if shouldStop() { return }
             stats.foldersDescended += 1
+            folders.append(TreemapFolderRect(node: node, box: TreemapBox(x: x, y: y, w: w, h: h)))
             let childRidge = ridge * scale
             let base = Int(c.first[n])
             var rx = x, ry = y, rw = w, rh = h
@@ -282,6 +436,7 @@ public enum SquarifiedLayout {
                 if si * scale < minArea {
                     stats.remainders += 1
                     stats.culledChildren += childTotal - i
+                    remainders.append(TreemapRemainder(tile: Int32(rects.count), parent: node, firstChild: ci))
                     emit(node, rx, ry, rw, rh, s, representativeExt(c, ci), .remainder)
                     break
                 }

@@ -25,8 +25,8 @@ extension MDS {
         @Option(help: "Random seed.")
         var seed: UInt64 = 42
 
-        @Option(help: "Comma-separated sections: matrix, parallel, cull, zoom, lookup, hit, highlight, resize (default all).")
-        var sections: String = "matrix,parallel,cull,zoom,lookup,hit,highlight,resize"
+        @Option(help: "Comma-separated sections: production, matrix, parallel, cull, zoom, lookup, hit, highlight, resize (default all). The finalize table is always printed.")
+        var sections: String = "production,matrix,parallel,cull,zoom,lookup,hit,highlight,resize"
 
         func run() throws {
             let counts = try nodes.split(separator: ",").map { try Spike.parseCount(String($0)) }
@@ -77,9 +77,87 @@ extension MDS {
                 // Most of the remaining sections use the budget resolution.
                 let (bw, bh) = (3000, 1600)
                 let baseLayout = SquarifiedLayout.layout(tree: p.tree, order: p.order, root: 0, width: bw, height: bh, minArea: threshold)
-                let firstRender = Spike.time { _ = cpu.render(baseLayout, palette: p.palette) }.1
-                let layoutOnce = Spike.time { _ = SquarifiedLayout.layout(tree: p.tree, order: p.order, root: 0, width: bw, height: bh, minArea: threshold) }.1
-                finalizeRows.append("| \(label) | \(orderS.cell) | \(palS.cell) | \(Spike.f(layoutOnce)) | \(Spike.f(firstRender)) | \(Spike.f(orderS.median + palS.median + layoutOnce + firstRender)) |")
+                let ft = p.finalize
+                finalizeRows.append("| \(label) | \(Spike.f(ft.total)) | \(Spike.f(ft.hardLinks)) | \(Spike.f(ft.sizeOrder)) | \(Spike.f(ft.extensionStats)) | \(Spike.f(p.paletteMs)) | \(Spike.f(p.firstFrameMs)) | \(Spike.f(ft.total + p.paletteMs + p.firstFrameMs)) | \(orderS.cell) | \(palS.cell) |")
+
+                if want.contains("production") {
+                    // Full production frames (layout, CG raster, hit and folder indexes).
+                    for (w, h) in dims {
+                        var s = Spike.Samples(), l = Spike.Samples(), r = Spike.Samples(), x = Spike.Samples()
+                        var tiles = 0
+                        for i in 0 ..< runs + 2 {
+                            let (fr, t) = Spike.time { Spike.frame(p, width: w, height: h, minArea: threshold) }
+                            tiles = fr.layout.rects.count
+                            if i < 2 { continue }
+                            s.add(t); l.add(fr.timing.layout); r.add(fr.timing.raster); x.add(fr.timing.index)
+                        }
+                        emit("production", "| \(label) | full view | \(w)x\(h) | \(tiles) | \(l.cell) | \(r.cell) | \(x.cell) | \(s.cell) |")
+                    }
+                    var zoomRoots: [(String, NodeID)] = []
+                    if let top = p.order.sortedChildren(of: 0, in: p.tree).first(where: { p.tree.isDirectory($0) }) {
+                        zoomRoots.append(("zoom: largest top-level folder", top))
+                    }
+                    if let huge = Spike.hugeFolderTarget(p) {
+                        zoomRoots.append(("zoom: folder with \(Spike.label(Int(p.tree.childCount[Int(huge.folder)]))) children", huge.folder))
+                    }
+                    for (name, root) in zoomRoots {
+                        var s = Spike.Samples(), l = Spike.Samples(), r = Spike.Samples(), x = Spike.Samples()
+                        var tiles = 0
+                        for i in 0 ..< runs + 2 {
+                            let (fr, t) = Spike.time { Spike.frame(p, root: root, width: bw, height: bh, minArea: threshold) }
+                            tiles = fr.layout.rects.count
+                            if i < 2 { continue }
+                            s.add(t); l.add(fr.timing.layout); r.add(fr.timing.raster); x.add(fr.timing.index)
+                        }
+                        emit("production", "| \(label) | \(name) | \(bw)x\(bh) | \(tiles) | \(l.cell) | \(r.cell) | \(x.cell) | \(s.cell) |")
+                    }
+
+                    // Overlays on the first frame: selection outline (exact rectangle from the
+                    // deepest laid-out folder), lit tiles and the "contains" tint.
+                    let frame = p.firstFrame
+                    var rng = SeededRandom(seed: seed &+ 3)
+                    var outlineS = Spike.Samples()
+                    var markers = 0
+                    for _ in 0 ..< 1_000 {
+                        let id = NodeID(1 + rng.below(p.tree.count - 1))
+                        let (o, t) = Spike.time { TreemapSelectionGeometry.outline(of: id, in: frame, tree: p.tree, markerBelow: 6) }
+                        outlineS.add(t)
+                        if o?.isMarker == true { markers += 1 }
+                    }
+                    if let huge = Spike.hugeFolderTarget(p) {
+                        var cold = Spike.Samples()
+                        for _ in 0 ..< runs {
+                            cold.add(Spike.time { _ = TreemapSelectionGeometry.outline(of: huge.smallest, in: frame, tree: p.tree, markerBelow: 6) }.1)
+                        }
+                        emit("overlay", "| \(label) | outline: smallest file in the \(Spike.label(Int(p.tree.childCount[Int(huge.folder)]))) folder (rank \(huge.rank)) | \(cold.cell) | |")
+                    }
+                    emit("overlay", "| \(label) | outline: 1,000 random nodes | \(outlineS.cell) | \(markers) marker rings |")
+                    let stats = p.tree.extensionStats!
+                    let topExt = stats.ranked.first ?? 0
+                    var litS = Spike.Samples(), foldS = Spike.Samples(), containsS = Spike.Samples()
+                    var lit = 0, contains = 0
+                    for i in 0 ..< runs + 1 {
+                        let (tiles, t1) = Spike.time { () -> [Int] in
+                            let tiles = TreemapHighlight.matchingTiles(frame.layout, ext: topExt, tree: p.tree)
+                            _ = TreemapHighlight.makeImage(frame.layout, tiles: tiles, fill: TreemapHighlight.litFill)
+                            return tiles
+                        }
+                        // The fold index is built once per frame (cached), so time it separately.
+                        let (folds, tf) = Spike.time { TreemapFoldIndex(layout: frame.layout) }
+                        let (ct, t2) = Spike.time { () -> [Int] in
+                            let ct = TreemapHighlight.containsTiles(frame.layout, folds: folds, tree: p.tree, ext: topExt) ?? []
+                            _ = TreemapHighlight.makeImage(frame.layout, tiles: ct, fill: TreemapHighlight.containsFill)
+                            return ct
+                        }
+                        lit = tiles.count; contains = ct.count
+                        if i == 0 { continue }
+                        litS.add(t1); foldS.add(tf); containsS.add(t2)
+                    }
+                    let extName = p.tree.extensions[Int(topExt)]
+                    emit("overlay", "| \(label) | highlight .\(extName): lit tiles (match + overlay image) | \(litS.cell) | \(lit) tiles |")
+                    emit("overlay", "| \(label) | highlight .\(extName): fold index (once per frame) | \(foldS.cell) | |")
+                    emit("overlay", "| \(label) | highlight .\(extName): contains tint (off main) | \(containsS.cell) | \(contains) folded tiles |")
+                }
 
                 if want.contains("parallel") {
                     for (w, h) in dims {
@@ -248,11 +326,13 @@ extension MDS {
                 }
             }
 
-            print("## Finalize steps feeding the first render (3000x1600)\n")
-            print("| Nodes | sizeOrder build | Palette (extension totals) | Layout | First CG render (cold) | Sum |")
-            print("|---|---|---|---|---|---|")
+            print("## Finalize including the first frame (production path, 3000x1600; budget 250 ms at 5M)\n")
+            print("| Nodes | FileTree.finalize | Hard links | sizeOrder | Extension stats | Palette | First frame (cold) | Finalize + first frame | sizeOrder rebuild (5x) | Palette rebuild (5x) |")
+            print("|---|---|---|---|---|---|---|---|---|---|")
             finalizeRows.forEach { print($0) }
             let headers: [(String, String, String)] = [
+                ("production", "Production frames: TreemapPipeline (layout + CG raster + hit and folder indexes); budget 50 ms", "| Nodes | View | Size | Tiles | Layout | Raster | Indexes | Frame total |\n|---|---|---|---|---|---|---|---|"),
+                ("overlay", "Production overlays on the first frame, 3000x1600; budget 16 ms for laid-out items", "| Nodes | Overlay | ms (median / worst) | Notes |\n|---|---|---|---|"),
                 ("matrix", "Layout and render matrix", "| Nodes | Size | Tiles | Layout | CG total | CG raster only | Metal (upload + submit/wait) | Metal GPU | Layout + CG | Layout + Metal |\n|---|---|---|---|---|---|---|---|---|---|"),
                 ("parallel", "Layout: serial against parallel (median of 5)", "| Nodes | Size | Serial ms | Parallel ms | Speedup | Same tiles |\n|---|---|---|---|---|---|"),
                 ("cull", "Culling threshold sweep at 3000x1600 (median of 5)", "| Nodes | Min area px^2 | Tiles drawn | Files | Culled folders | Remainders | Empty folders | Nodes folded away | Layout ms | CG ms | Metal ms |\n|---|---|---|---|---|---|---|---|---|---|---|"),

@@ -30,7 +30,23 @@ public struct CushionParams: Sendable {
 public struct TreemapPalette: Sendable {
     /// RGB in 0...255, one entry per extension ID.
     public var colors: [SIMD3<Float>]
+    /// Fill for pixels no tile covers (dark appearance; also the default).
     public static let background = SIMD3<Float>(40, 40, 40)
+    /// Fill for pixels no tile covers in the light appearance.
+    public static let lightBackground = SIMD3<Float>(222, 222, 222)
+
+    /// The flat color of a palette slot (RGB 0...255) before cushion shading. Slots
+    /// `0 ..< ExtensionStats.paletteSlotCount` are the top extensions by bytes; the last slot
+    /// (`paletteSlotCount`, "other") is a neutral gray. The extension list draws its swatches
+    /// with this, so both panes show the same color for an extension (P1-15, P1-55).
+    public static func slotColor(_ slot: Int) -> SIMD3<Float> {
+        bright(base[min(max(slot, 0), base.count - 1)])
+    }
+
+    /// The flat color of an extension (RGB 0...255).
+    public func color(ext: UInt16) -> SIMD3<Float> {
+        Int(ext) < colors.count ? colors[Int(ext)] : TreemapPalette.slotColor(ExtensionStats.paletteSlotCount)
+    }
 
     static let base: [SIMD3<Float>] = [
         [0, 0, 255], [255, 0, 0], [0, 255, 0], [0, 255, 255], [255, 0, 255], [255, 255, 0],

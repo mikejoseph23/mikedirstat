@@ -78,34 +78,3 @@ public struct TreemapHitIndex: Sendable {
 
     public var bytes: Int { cellStart.count * 4 + items.count * 4 }
 }
-
-/// Extension highlight overlay: a transparent RGBA bitmap with every matching tile filled.
-/// Drawn over the cached treemap image, so changing the highlight never re-rasterizes cushions.
-public enum TreemapHighlight {
-    /// Indices of tiles whose extension matches. Only file tiles count; culled folders and
-    /// remainders carry a representative extension for color only.
-    public static func matchingTiles(_ layout: TreemapLayout, ext: UInt16) -> [Int] {
-        var out: [Int] = []
-        layout.rects.withUnsafeBufferPointer { rects in
-            for i in rects.indices where rects[i].ext == ext && rects[i].kind == .file { out.append(i) }
-        }
-        return out
-    }
-
-    /// Rasterizes the overlay (premultiplied white at about 50 percent) into `pixels`.
-    public static func drawOverlay(_ layout: TreemapLayout, tiles: [Int], into pixels: UnsafeMutablePointer<UInt32>) {
-        let w = layout.width, h = layout.height
-        pixels.update(repeating: 0, count: w * h)
-        let fill: UInt32 = 0x8080_8080
-        layout.rects.withUnsafeBufferPointer { rects in
-            for i in tiles {
-                let r = rects[i]
-                guard let (y0, y1) = rowSpan(r, h) else { continue }
-                let x0 = max(Int((r.x - 0.5).rounded(.up)), 0)
-                let x1 = min(Int((r.x + r.w - 0.5).rounded(.up)), w)
-                if x1 <= x0 { continue }
-                for py in y0 ..< y1 { (pixels + py * w + x0).update(repeating: fill, count: x1 - x0) }
-            }
-        }
-    }
-}
