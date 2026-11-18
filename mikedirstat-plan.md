@@ -29,16 +29,16 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [4. Spike Review and Architecture Lock](#milestone-4-spike-review-and-architecture-lock) | Opus | ✅ Complete | 296 | **User gate**, go/no-go. Duration includes a long idle wait on a benchmark | |
 | [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | ✅ Complete | 33 | Progressive store, soft delete, largest milestone |
 | [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | 🔄 In Progress | — | Unit + integration |
-| [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | 🔄 In Progress | — | UI, freezes the pane contracts |
-| [8. Directory Tree](#milestone-8-directory-tree) | Opus | ⬜ Not Started | — | UI, NSOutlineView, live during a scan |
+| [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | ✅ Complete | 27 | UI, freezes the pane contracts |
+| [8. Directory Tree](#milestone-8-directory-tree) | Opus | 🔄 In Progress | — | UI, NSOutlineView, live during a scan |
 | [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
-| [10. Treemap View](#milestone-10-treemap-view) | Opus | ⬜ Not Started | — | UI, zoom and breadcrumb |
-| [11. Extension List](#milestone-11-extension-list) | Opus | ⬜ Not Started | — | UI |
+| [10. Treemap View](#milestone-10-treemap-view) | Opus | 🔄 In Progress | — | UI, zoom and breadcrumb |
+| [11. Extension List](#milestone-11-extension-list) | Opus | 🔄 In Progress | — | UI |
 | [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
 | [13. File Actions](#milestone-13-file-actions) | Opus | ⬜ Not Started | — | UI + model mutation, Trash with Undo |
 | [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
-| [16. Build and Release Pipeline](#milestone-16-build-and-release-pipeline) | Sonnet | ⬜ Not Started | — | Local sign and notarize, publish scripts (dry run), CI tests only |
+| [16. Build and Release Pipeline](#milestone-16-build-and-release-pipeline) | Sonnet | 🔄 In Progress | — | Local sign and notarize, publish scripts (dry run), CI tests only |
 | [17. Final Regression and Release Candidate](#milestone-17-final-regression-and-release-candidate) | Sonnet | ⬜ Not Started | — | Full pass, **user gate**, publish on the user's go |
 
 Status values: ⬜ Not Started / 🔄 In Progress / ✅ Complete. Record actual minutes in Duration when a milestone completes.
@@ -368,51 +368,51 @@ The window, the scan flow, and the contracts the three panes plug into.
 
 **Contracts** (frozen by this milestone so Milestones 8, 10 and 11 can run in parallel)
 
-- [ ] `AppState` (`@Observable`, main actor): scan state machine with idle, scanning, finalizing, loaded and failed. Loaded is either complete or partial, and partial carries a reason (stopped, volume disconnected, root vanished). The `FileTree` is readable from the moment scanning starts.
-- [ ] `SelectionModel`: one selected node ID (single selection only in v1), the highlighted extension ID, the zoom root, and a change origin so panes can avoid feedback loops. (P1-27)
-- [ ] Two separate extension states: the highlight is set only by the user clicking a row in the extension list; the selected file's extension gets a passive marker that is derived from the selection and never lights up the treemap. (P1-54)
-- [ ] Zoom rule in `SelectionModel`: a user-made selection outside the zoom root widens the zoom to the nearest common ancestor of the zoom root and the selection; selecting an ancestor of the zoom root widens to that ancestor. Hover, the extension highlight and the passive marker never change the zoom. No zoom lock and no zoom history. (P1-14, P2-11)
-- [ ] Shared `SizeFormatter` used by every pane: decimal units by default; binary mode prints IEC labels (KiB, MiB, GiB) through a small custom formatter, since Foundation's binary style still prints "MB". The preference applies live. Placeholders: `—` for inaccessible and other-volume nodes, "Zero bytes" for dataless items. (P1-52)
-- [ ] Minimal Settings window (Command-Comma) with the units picker, so the setting can be exercised from Milestone 9 onward. Milestone 15 completes the window.
-- [ ] Escape routing, in order: close Quick Look if open; dismiss the New Scan overlay if open; otherwise clear the extension highlight. Escape never stops a scan and never zooms out. (P2-14)
+- [x] `AppState` (`@Observable`, main actor): scan state machine with idle, scanning, finalizing, loaded and failed. Loaded is either complete or partial, and partial carries a reason (stopped, volume disconnected, root vanished). The `FileTree` is readable from the moment scanning starts.
+- [x] `SelectionModel`: one selected node ID (single selection only in v1), the highlighted extension ID, the zoom root, and a change origin so panes can avoid feedback loops. (P1-27)
+- [x] Two separate extension states: the highlight is set only by the user clicking a row in the extension list; the selected file's extension gets a passive marker that is derived from the selection and never lights up the treemap. (P1-54)
+- [x] Zoom rule in `SelectionModel`: a user-made selection outside the zoom root widens the zoom to the nearest common ancestor of the zoom root and the selection; selecting an ancestor of the zoom root widens to that ancestor. Hover, the extension highlight and the passive marker never change the zoom. No zoom lock and no zoom history. (P1-14, P2-11)
+- [x] Shared `SizeFormatter` used by every pane: decimal units by default; binary mode prints IEC labels (KiB, MiB, GiB) through a small custom formatter, since Foundation's binary style still prints "MB". The preference applies live. Placeholders: `—` for inaccessible and other-volume nodes, "Zero bytes" for dataless items. (P1-52)
+- [x] Minimal Settings window (Command-Comma) with the units picker, so the setting can be exercised from Milestone 9 onward. Milestone 15 completes the window.
+- [x] Escape routing, in order: close Quick Look if open; dismiss the New Scan overlay if open; otherwise clear the extension highlight. Escape never stops a scan and never zooms out. (P2-14)
 
 **Window and start screen**
 
-- [ ] Main window layout in the WinDirStat arrangement: tree top left, extension list top right, treemap across the bottom, with resizable split views whose positions persist. Each pane is a placeholder view in its own file (`Tree/`, `Extensions/`, `Treemap/`) so Milestones 8, 10 and 11 can fill them in parallel without touching shell files.
-- [ ] Pane contents by scan state, owned by the shell: while scanning and finalizing, the treemap pane hosts the scan progress view and the extension pane shows a quiet "available when the scan finishes" placeholder. The pane views from Milestones 10 and 11 are shown only once the tree is loaded. There is no separate full-window progress screen. (P1-06)
-- [ ] Start screen: list of mounted volumes with name, icon, capacity and a used-space bar, plus "Choose Folder…" (`NSOpenPanel`), drag and drop of a folder onto the window, and a short recents list.
-- [ ] Volume list rules: browsable, non-hidden volumes only (no Preboot, VM, Recovery, Update). Network volumes get a network badge and no capacity bar when capacity is unknown. Free space uses the "available for important usage" figure so it matches Finder. The list updates live on mount, unmount and rename. (P1-44)
-- [ ] Root rules: a dropped file is refused with "Drop a folder or volume"; a dropped package is scanned like a folder; a symlink root shows its resolved path; a recent whose path no longer exists is shown dimmed and removed when clicked. (P1-51)
-- [ ] New Scan (Command-N) shows the start screen as an overlay on the current results. The loaded tree is discarded only when a new scan actually starts, and Escape dismisses the overlay. Dropping a folder on the window starts scanning it immediately. Choosing a root while a scan is running stops and discards that scan. One window, one scan at a time; closing the window quits, with no prompt even mid-scan. (P1-11)
+- [x] Main window layout in the WinDirStat arrangement: tree top left, extension list top right, treemap across the bottom, with resizable split views whose positions persist. Each pane is a placeholder view in its own file (`Tree/`, `Extensions/`, `Treemap/`) so Milestones 8, 10 and 11 can fill them in parallel without touching shell files.
+- [x] Pane contents by scan state, owned by the shell: while scanning and finalizing, the treemap pane hosts the scan progress view and the extension pane shows a quiet "available when the scan finishes" placeholder. The pane views from Milestones 10 and 11 are shown only once the tree is loaded. There is no separate full-window progress screen. (P1-06)
+- [x] Start screen: list of mounted volumes with name, icon, capacity and a used-space bar, plus "Choose Folder…" (`NSOpenPanel`), drag and drop of a folder onto the window, and a short recents list.
+- [x] Volume list rules: browsable, non-hidden volumes only (no Preboot, VM, Recovery, Update). Network volumes get a network badge and no capacity bar when capacity is unknown. Free space uses the "available for important usage" figure so it matches Finder. The list updates live on mount, unmount and rename. (P1-44)
+- [x] Root rules: a dropped file is refused with "Drop a folder or volume"; a dropped package is scanned like a folder; a symlink root shows its resolved path; a recent whose path no longer exists is shown dimmed and removed when clicked. (P1-51)
+- [x] New Scan (Command-N) shows the start screen as an overlay on the current results. The loaded tree is discarded only when a new scan actually starts, and Escape dismisses the overlay. Dropping a folder on the window starts scanning it immediately. Choosing a root while a scan is running stops and discards that scan. One window, one scan at a time; closing the window quits, with no prompt even mid-scan. (P1-11)
 
 **Scan flow**
 
-- [ ] Scan progress view (in the treemap pane): live items, bytes, folders and current path, updated on a timer (not per file), with a Stop button. For a volume-root scan the bar is determinate: bytes scanned over the volume's used bytes, clamped to 99% until finalize. Folder scans stay indeterminate. (P1-07)
-- [ ] Stopping a scan: the Stop toolbar button, the Stop Scan menu item, and Command-Period. Bare Escape does not stop a scan. (P1-10)
-- [ ] Stop keeps the partial results: the app goes through finalize into loaded (partial). A persistent banner reads "Scan stopped early. Marked sizes are lower bounds." with a Rescan button, and the status bar shows "Incomplete". If no directory has been listed yet, Stop returns to the start screen instead. There is no resume in v1; Rescan starts over. (P1-08, P1-09)
-- [ ] Volume ejected or dropped off the network mid-scan, or the root folder deleted mid-scan: ends the same way Stop does (partial results kept and marked), with the banner "Volume was disconnected." or the matching reason. (P1-41)
-- [ ] Finalizing state: brief, the tree stays scrollable, and anything that mutates the tree stays locked until loaded. (P2-09)
-- [ ] Stall watchdog: when no counter has moved for 10 seconds, show "Waiting on a slow volume or a macOS permission prompt…" with the stuck path. Stop stays responsive. (P1-42)
-- [ ] Rescan: the old tree is discarded when the rescan starts and the new one fills in progressively. The shell remembers, by path, the selection, the expanded folders, the sort order and the zoom root, and hands them to the panes to restore. The undo stack, the "In Trash this session" chip and the extension highlight are cleared. (P1-50)
-- [ ] Volume goes away after the scan has loaded: the tree stays, a banner says the volume is no longer connected, and actions fail gracefully. If it is remounted everything works again, because actions resolve by path. (P1-43)
+- [x] Scan progress view (in the treemap pane): live items, bytes, folders and current path, updated on a timer (not per file), with a Stop button. For a volume-root scan the bar is determinate: bytes scanned over the volume's used bytes, clamped to 99% until finalize. Folder scans stay indeterminate. (P1-07)
+- [x] Stopping a scan: the Stop toolbar button, the Stop Scan menu item, and Command-Period. Bare Escape does not stop a scan. (P1-10)
+- [x] Stop keeps the partial results: the app goes through finalize into loaded (partial). A persistent banner reads "Scan stopped early. Marked sizes are lower bounds." with a Rescan button, and the status bar shows "Incomplete". If no directory has been listed yet, Stop returns to the start screen instead. There is no resume in v1; Rescan starts over. (P1-08, P1-09)
+- [x] Volume ejected or dropped off the network mid-scan, or the root folder deleted mid-scan: ends the same way Stop does (partial results kept and marked), with the banner "Volume was disconnected." or the matching reason. (P1-41)
+- [x] Finalizing state: brief, the tree stays scrollable, and anything that mutates the tree stays locked until loaded. (P2-09)
+- [x] Stall watchdog: when no counter has moved for 10 seconds, show "Waiting on a slow volume or a macOS permission prompt…" with the stuck path. Stop stays responsive. (P1-42)
+- [x] Rescan: the old tree is discarded when the rescan starts and the new one fills in progressively. The shell remembers, by path, the selection, the expanded folders, the sort order and the zoom root, and hands them to the panes to restore. The undo stack, the "In Trash this session" chip and the extension highlight are cleared. (P1-50)
+- [x] Volume goes away after the scan has loaded: the tree stays, a banner says the volume is no longer connected, and actions fail gracefully. If it is remounted everything works again, because actions resolve by path. (P1-43)
 
 **Full Disk Access**
 
-- [ ] Detection by probe, since there is no API for it: try to open `~/Library/Application Support/com.apple.TCC/TCC.db`, with `~/Library/Safari` as a second probe. Open succeeds: granted. `EPERM`: not granted. Anything else: unknown, treated as not granted but worded softly. Run it at launch and at every scan start. Verify that the probe also makes the app appear in the Full Disk Access list and that it never triggers a prompt. (P1-31)
-- [ ] First-run sheet, shown once: explains why access matters, with "Open System Settings" (deep link to the Full Disk Access pane) and "Scan Anyway". It says plainly: "Without Full Disk Access, macOS will ask about each protected folder." After the first run only the status bar item remains. (P1-32)
-- [ ] Scanning without Full Disk Access works. A consent prompt blocks only the worker that hit it; a denied prompt becomes an inaccessible folder. Never an error dialog per folder. (P1-32)
-- [ ] The status bar separates the two causes of "inaccessible". Privacy protection (`EPERM`) with access missing: "N folders need Full Disk Access" with a Grant Access link. POSIX permissions (`EACCES`): "M folders belong to other users or the system", with no action offered. When the probe says access is granted, any remaining `EPERM` folders are counted as "protected by macOS" with no Grant Access link. No run-as-root. (P1-33, P2-07)
-- [ ] A grant takes effect after relaunch. macOS offers its own "Quit & Reopen", which will kill a running scan; that is accepted. Revocation is caught by the probe at the next scan start and shows the status bar item, not the sheet. (P1-35)
-- [ ] Add the Info.plist usage description strings for Desktop, Documents, Downloads, removable and network volumes so system prompts read sensibly.
+- [x] Detection by probe, since there is no API for it: try to open `~/Library/Application Support/com.apple.TCC/TCC.db`, with `~/Library/Safari` as a second probe. Open succeeds: granted. `EPERM`: not granted. Anything else: unknown, treated as not granted but worded softly. Run it at launch and at every scan start. Verify that the probe also makes the app appear in the Full Disk Access list and that it never triggers a prompt. (P1-31)
+- [x] First-run sheet, shown once: explains why access matters, with "Open System Settings" (deep link to the Full Disk Access pane) and "Scan Anyway". It says plainly: "Without Full Disk Access, macOS will ask about each protected folder." After the first run only the status bar item remains. (P1-32)
+- [x] Scanning without Full Disk Access works. A consent prompt blocks only the worker that hit it; a denied prompt becomes an inaccessible folder. Never an error dialog per folder. (P1-32)
+- [x] The status bar separates the two causes of "inaccessible". Privacy protection (`EPERM`) with access missing: "N folders need Full Disk Access" with a Grant Access link. POSIX permissions (`EACCES`): "M folders belong to other users or the system", with no action offered. When the probe says access is granted, any remaining `EPERM` folders are counted as "protected by macOS" with no Grant Access link. No run-as-root. (P1-33, P2-07)
+- [x] A grant takes effect after relaunch. macOS offers its own "Quit & Reopen", which will kill a running scan; that is accepted. Revocation is caught by the probe at the next scan start and shows the status bar item, not the sheet. (P1-35)
+- [x] Add the Info.plist usage description strings for Desktop, Documents, Downloads, removable and network volumes so system prompts read sensibly.
 
 **Status and chrome**
 
-- [ ] Status bar: scanned root, total size, item count, scan duration, the scan time and its age ("Scanned 14:32, 25 min ago"), and the inaccessible counts by cause. There is no auto-refresh. A scan summary tooltip includes the "changed during scan" figure. (P1-48, P1-49)
-- [ ] Status bar extras: "sizes approximate on this volume" when the size fallback was used; for volume-root scans "Scanned X of Y used" with a tooltip naming the usual gap (local snapshots and purgeable space, the other volumes in the container including swap, inaccessible folders). No synthetic "Unknown" or "Free Space" nodes. (P1-38, P1-40)
-- [ ] Toolbar and menu bar: New Scan, Rescan (full), Stop Scan. Standard window, edit and help menus.
-- [ ] Failure states that have nothing to show (root missing at scan start, zero readable items) get a clear, non-modal message. Failures mid-scan keep the partial results as described above.
-- [ ] Light and dark mode both look intentional.
-- [ ] Commit on `develop`.
+- [x] Status bar: scanned root, total size, item count, scan duration, the scan time and its age ("Scanned 14:32, 25 min ago"), and the inaccessible counts by cause. There is no auto-refresh. A scan summary tooltip includes the "changed during scan" figure. (P1-48, P1-49)
+- [x] Status bar extras: "sizes approximate on this volume" when the size fallback was used; for volume-root scans "Scanned X of Y used" with a tooltip naming the usual gap (local snapshots and purgeable space, the other volumes in the container including swap, inaccessible folders). No synthetic "Unknown" or "Free Space" nodes. (P1-38, P1-40)
+- [x] Toolbar and menu bar: New Scan, Rescan (full), Stop Scan. Standard window, edit and help menus.
+- [x] Failure states that have nothing to show (root missing at scan start, zero readable items) get a clear, non-modal message. Failures mid-scan keep the partial results as described above.
+- [x] Light and dark mode both look intentional.
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -924,6 +924,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 01:15** - [Milestone 7](#milestone-7-app-shell-pick-and-scan-full-disk-access) complete (27 min, Opus, commit `b09e7c1`, fast-forwarded into `develop`; build green, 65 UI tests and 36 core tests pass). The pane contract is frozen in `Sources/DirStatUI/Shell/PaneContract.swift`. The worker checked the start screen, scan, Stop (toolbar, menu, Command-Period), the New Scan overlay, Escape, live unit switching, the volume-ejected banner and light/dark by automation, with screenshots in `.orchestrator/mikedirstat/screenshots/m7-*.png`. Drag and drop is unit-tested only. The user granted Full Disk Access during the session, so the first-run sheet is marked shown; to see it again, turn access off and run `defaults delete com.interappdev.mikedirstat fullDiskAccessSheetShown`. Core issue found: `ScanRoot.resolve` reports any `lstat` failure as missing; the UI works around it and [Milestone 6](#milestone-6-testing-scanner-correctness-and-performance) was asked to fix it. Hidden dev defaults: `-MDSAutoScanPath <path>` and `-MDSAppearance light|dark`. Dispatched Milestones 8, 10, 11 (Opus) and 16 (Sonnet) in parallel worktrees, with a lock file for anyone driving the app's interface.
 
 **2026-11-18 00:45** - [Milestone 5](#milestone-5-core-model-and-parallel-scanner) complete (33 min, Opus, commit `7d387cb`; build green, 36 tests pass, Thread Sanitizer clean on the scanner and mutation gate tests). Measured against the locked budgets on the home folder (5.98M nodes): scan 24.5 s (4.4x `du`), peak memory 80.9 B/node, longest merge tick 7.4 ms, Stop 6 ms, finalize 38 to 47 ms (16 ms on the 5M synthetic tree), treemap layout plus render 12.1 ms. Memory right after finalize sits at the 80 B/node line (real names average 23 bytes); [Milestone 6](#milestone-6-testing-scanner-correctness-and-performance) re-measures and [Milestone 15](#milestone-15-polish-performance-and-accessibility) decides whether to tighten. Notes: the hard link key adds allocated size as a collision guard for `/`; `containsIncomplete` stays set after a detach; exFAT still returns allocated size, so the fallback is tested with `ScanOptions.ignoreAllocatedSize`. The spike engine moved to `mds scan spike`. Dispatched Milestones 6 (Sonnet) and 7 (Opus) in parallel, in separate worktrees.
 
