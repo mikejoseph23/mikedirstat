@@ -6,7 +6,8 @@
 #   ./scripts/make-fixtures.sh --mount      mount the existing images at the fixed names (no rebuild)
 #   ./scripts/make-fixtures.sh --attach DIR attach a private copy at DIR with -nobrowse (automated tests);
 #                                           the nested mount is attached at DIR/nested/mnt
-#   ./scripts/make-fixtures.sh --detach DIR detach a copy attached with --attach and delete it
+#   ./scripts/make-fixtures.sh --attach-fat DIR  attach a private copy of the exFAT image at DIR with -nobrowse
+#   ./scripts/make-fixtures.sh --detach DIR detach a copy attached with --attach or --attach-fat and delete it
 #   ./scripts/make-fixtures.sh --expected   print the recorded ground truth (plus live du if mounted)
 #   ./scripts/make-fixtures.sh --clean      detach every fixture image (fixed names and copies)
 #
@@ -244,11 +245,22 @@ do_attach() {
     echo "$dir"
 }
 
-do_detach() {
+do_attach_fat() {
     local dir="$1"
+    [[ -f "$FAT_IMG" ]] || die "no exFAT image; run without arguments first"
+    mkdir -p "$COPIES" "$dir"
+    local tag; tag=$(basename "$dir")-$$
+    cp -c "$FAT_IMG" "$COPIES/fat-$tag.dmg"
+    hdiutil attach "$COPIES/fat-$tag.dmg" -nobrowse -mountpoint "$dir" -quiet
+    echo "$dir"
+}
+
+do_detach() {
+    local dir="$1" base
+    base=$(basename "$dir")
     hdiutil detach "$dir/nested/mnt" -force -quiet 2>/dev/null || true
     hdiutil detach "$dir" -force -quiet 2>/dev/null || true
-    rm -f "$COPIES"/main-"$(basename "$dir")"-*.dmg "$COPIES"/nested-"$(basename "$dir")"-*.dmg
+    rm -f "$COPIES"/main-"$base"-*.dmg "$COPIES"/nested-"$base"-*.dmg "$COPIES"/fat-"$base"-*.dmg
 }
 
 do_expected() {
@@ -265,9 +277,10 @@ case "${1:-}" in
     "")          do_create ;;
     --mount)     attach_main_fixed; echo "mounted $MNT" ;;
     --attach)    [[ -n "${2:-}" ]] || die "--attach needs a directory"; do_attach "$2" ;;
+    --attach-fat) [[ -n "${2:-}" ]] || die "--attach-fat needs a directory"; do_attach_fat "$2" ;;
     --detach)    [[ -n "${2:-}" ]] || die "--detach needs a directory"; do_detach "$2" ;;
     --expected)  do_expected ;;
     --clean)     do_clean ;;
-    -h|--help)   sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+    -h|--help)   sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//' ;;
     *)           die "unknown option $1 (try --help)" ;;
 esac

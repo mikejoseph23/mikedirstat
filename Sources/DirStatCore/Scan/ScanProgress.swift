@@ -17,6 +17,10 @@ public struct ScanOptions: Sendable {
     /// (`EDEADLK` simulates a cloud-only folder). A hook that sleeps simulates a worker
     /// stuck in a system call.
     public var openHook: (@Sendable (String) -> Int32)?
+    /// Test hook, called on the worker thread after a folder's listing was read, with the folder's
+    /// path relative to the root. Return 0 to keep the listing, or an errno to simulate a listing
+    /// that failed (`EDEADLK` simulates a cloud-only folder). The listing is then discarded whole.
+    var listHook: (@Sendable (String) -> Int32)?
     /// Test switch: behave as if no entry returned its allocated size, to exercise the
     /// logical-size fallback (P1-38) on a volume that does report it.
     public var ignoreAllocatedSize = false

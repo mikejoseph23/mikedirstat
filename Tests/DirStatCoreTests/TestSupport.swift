@@ -19,7 +19,9 @@ final class TempTree {
     }
 
     deinit {
-        // Restore permissions so removal works on chmod 000 folders.
+        // Fast path first (a million-file tree must not be walked twice); on failure restore
+        // permissions so removal works on chmod 000 folders.
+        if (try? FileManager.default.removeItem(atPath: root)) != nil { return }
         if let e = FileManager.default.enumerator(atPath: root) {
             while let p = e.nextObject() as? String { chmod(root + "/" + p, 0o755) }
         }
@@ -90,30 +92,33 @@ func runScan(_ path: String, options: ScanOptions = testOptions(), file: StaticS
 }
 
 /// Fresh bottom-up roll-up over visible nodes: (counted size, item count) per directory.
-func freshRollUp(_ tree: FileTree) -> (size: [UInt64], items: [UInt32]) {
+func freshRollUp(_ tree: FileTree) -> (size: [UInt64], items: [UInt32], logical: [UInt64]) {
     let n = tree.count
     var size = [UInt64](repeating: 0, count: n), items = [UInt32](repeating: 0, count: n)
+    var logical = [UInt64](repeating: 0, count: n)
     var visible = [Bool](repeating: true, count: n)
     for i in 0 ..< n {
         visible[i] = !tree.isTombstoned(NodeID(i)) && (i == 0 || visible[Int(tree.parent[i])])
-        if !tree.isDirectory(NodeID(i)) { size[i] = tree.size[i] }
+        if !tree.isDirectory(NodeID(i)) { size[i] = tree.size[i]; logical[i] = tree.countedLogical(i) }
     }
     var i = n - 1
     while i > 0 {
         if visible[i] {
             let p = Int(tree.parent[i])
             size[p] &+= size[i]
+            logical[p] &+= logical[i]
             items[p] &+= items[i] + 1
         }
         i -= 1
     }
-    return (size, items)
+    return (size, items, logical)
 }
 
 func assertLiveRollUpMatchesFresh(_ tree: FileTree, file: StaticString = #filePath, line: UInt = #line) {
     let fresh = freshRollUp(tree)
     for i in 0 ..< tree.count where tree.isDirectory(NodeID(i)) && tree.isVisible(NodeID(i)) {
         XCTAssertEqual(tree.size[i], fresh.size[i], "size of \(tree.path(of: NodeID(i)))", file: file, line: line)
+        XCTAssertEqual(tree.logicalSize[i], fresh.logical[i], "logical size of \(tree.path(of: NodeID(i)))", file: file, line: line)
         XCTAssertEqual(tree.itemCount[i], fresh.items[i], "items of \(tree.path(of: NodeID(i)))", file: file, line: line)
     }
 }
@@ -139,4 +144,51 @@ struct TreeSnapshot: Equatable {
         extFiles = t.extensionStats?.files ?? []
         owners = t.hardLinks.groups.map(\.owner)
     }
+}
+
+/// A lock-protected value that closures running on other threads may capture (`Mutex` itself
+/// cannot be captured by an escaping closure).
+final class Locked<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: T
+    init(_ v: T) { value = v }
+    func withLock<R>(_ body: (inout T) -> R) -> R { lock.lock(); defer { lock.unlock() }; return body(&value) }
+}
+
+extension Locked where T == Set<String> {
+    /// Inserts and reports whether the element was new.
+    func insert(_ s: String) -> Bool { withLock { $0.insert(s).inserted } }
+}
+
+/// A one-way flag for stopping a helper thread.
+final class Flag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var on = false
+    var isSet: Bool { lock.lock(); defer { lock.unlock() }; return on }
+    func set() { lock.lock(); on = true; lock.unlock() }
+}
+
+/// Compares two snapshots field by field and names the first differing entries.
+func assertSnapshotsEqual(_ a: TreeSnapshot, _ b: TreeSnapshot, _ msg: String = "", file: StaticString = #filePath, line: UInt = #line) {
+    func diff<T: Equatable>(_ name: String, _ x: [T], _ y: [T]) {
+        guard x != y else { return }
+        let first = zip(x, y).enumerated().filter { $0.element.0 != $0.element.1 }.prefix(4)
+            .map { "[\($0.offset)] \($0.element.0) vs \($0.element.1)" }
+        XCTFail("\(msg) \(name) differs (counts \(x.count), \(y.count)): \(first.joined(separator: ", "))", file: file, line: line)
+    }
+    diff("size", a.size, b.size)
+    diff("logical", a.logical, b.logical)
+    diff("items", a.items, b.items)
+    diff("flags", a.flags, b.flags)
+    diff("order", a.order, b.order)
+    diff("extBytes", a.extBytes, b.extBytes)
+    diff("extFiles", a.extFiles, b.extFiles)
+    diff("owners", a.owners, b.owners)
+}
+
+final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var n = 0
+    var value: Int { lock.lock(); defer { lock.unlock() }; return n }
+    func increment() { lock.lock(); n += 1; lock.unlock() }
 }

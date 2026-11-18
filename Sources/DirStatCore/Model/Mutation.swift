@@ -166,7 +166,9 @@ extension FileTree {
         let ds = Int64(bitPattern: newSize &- oldSize), dl = Int64(bitPattern: newLogical &- oldLogical)
         guard ds != 0 || dl != 0 else { return }
         let visible = isVisible(file)
-        propagate(above: file, size: ds, logical: dl, items: 0)
+        // A detached file's own bytes already left every ancestor's total when it was detached,
+        // so only its own column changes. (An ancestor that is detached stops `propagate`.)
+        if !isTombstoned(file) { propagate(above: file, size: ds, logical: dl, items: 0) }
         if visible, extensionStats != nil {
             extensionStats!.bytes[Int(cExt.base[i])] = UInt64(bitPattern: Int64(bitPattern: extensionStats!.bytes[Int(cExt.base[i])]) &+ ds)
         }
@@ -230,7 +232,7 @@ extension FileTree {
         let i = Int(node)
         setFlag(node, .tombstone)
         tombstoneCount += 1
-        propagate(above: node, size: -Int64(bitPattern: cSize.base[i]), logical: -Int64(bitPattern: cLogical.base[i]),
+        propagate(above: node, size: -Int64(bitPattern: cSize.base[i]), logical: -Int64(bitPattern: ownLogical(i)),
                   items: -(Int64(cItemCount.base[i]) + 1))
         if sizeOrder != nil { sizeOrder!.reposition(child: node, in: cParent.base[i], tree: self) }
         // The subtree is invisible now, so collect it explicitly (forEachVisible starts at node).
@@ -250,13 +252,19 @@ extension FileTree {
         let rootBefore = Int64(bitPattern: cSize.base[0])
         clearFlag(node, .tombstone)
         tombstoneCount -= 1
-        propagate(above: node, size: Int64(bitPattern: cSize.base[i]), logical: Int64(bitPattern: cLogical.base[i]),
+        propagate(above: node, size: Int64(bitPattern: cSize.base[i]), logical: Int64(bitPattern: ownLogical(i)),
                   items: Int64(cItemCount.base[i]) + 1)
         if sizeOrder != nil { sizeOrder!.reposition(child: node, in: cParent.base[i], tree: self) }
         let groups = applySubtreeToStats(node, sign: 1)
         let changes = groups.sorted().compactMap { g in settleOwner(group: g).map { (g, $0.from, $0.to) } }
         finishMutation()
         return MutationEffect(node: node, rootDelta: Int64(bitPattern: cSize.base[0]) - rootBefore, ownerChanges: changes)
+    }
+
+    /// Logical bytes a node contributes to its ancestors: the rolled-up value for a folder, the
+    /// counted value for a file (zero for a hard link that is not its group's owner).
+    private func ownLogical(_ i: Int) -> UInt64 {
+        cFlags.base[i] & FileTree.directoryFlag != 0 ? cLogical.base[i] : countedLogical(i)
     }
 
     private func finishMutation() {

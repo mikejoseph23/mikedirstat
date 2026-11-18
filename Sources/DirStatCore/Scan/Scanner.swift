@@ -249,7 +249,7 @@ final class ScanEngine: @unchecked Sendable {
         var bytes: UInt64 = 0
         let blockSize = max(root.blockSize, 1)
         let ignoreAlloc = options.ignoreAllocatedSize
-        let lerr = lister.list(fd: fd, isCancelled: { self.isCancelled }) { e, name in
+        var lerr = lister.list(fd: fd, isCancelled: { self.isCancelled }) { e, name in
             if e.error != 0 {
                 counters.entryErrors.wrappingAdd(1, ordering: .relaxed)
                 if e.error == ENOENT || !e.hasType { batch.droppedEntries += 1; return }
@@ -318,6 +318,9 @@ final class ScanEngine: @unchecked Sendable {
             let mtime = UInt32(clamping: max(e.modSec, 0))
             batch.entries.append(BatchEntry(nameStart: nameStart, nameLength: UInt16(len), flags: flags, ext: ext,
                                             mtime: mtime, allocated: alloc, logical: logical, token: token))
+        }
+        if lerr == 0, let hook = options.listHook {
+            lerr = hook(String(decoding: item.path, as: UTF8.self))
         }
         switch lerr {
         case 0:
