@@ -22,10 +22,13 @@ Sources/
   DirStatCore/           scanner, tree store, extension stats, treemap layout, cushion renderer (no AppKit/SwiftUI)
   DirStatUI/             SwiftUI shell, AppKit outline view, treemap view, view models, actions
   MikeDirStat/           thin executable: @main, Info.plist, entitlements
-  mds/                   CLI harness: scan, bench, render, synth (one file per subcommand)
+  DirStatRelease/        update rules, appcast generation and checks (Foundation, CryptoKit; app and mds)
+  mds/                   CLI harness: scan, bench, render, synth, release (one file per subcommand)
 Tests/
   DirStatCoreTests/
   DirStatUITests/
+  DirStatReleaseTests/
+release-notes/           <version>.md per published release (shown in Sparkle's update window)
 scripts/                 make-app.sh, run.sh, later: make-fixtures.sh, make-dmg.sh, stage-release.sh, ...
 deploy/                  later: deploy.yaml (LymeDeploy project), web.config
 website/                 later: index.html (download page)
@@ -68,6 +71,7 @@ Signing and notarization run locally; CI only builds and tests. Publishing, push
 ```bash
 ./scripts/make-dmg.sh                        # universal build, sign, notarize, staple -> dist/MikeDirStat-<v>-macos-universal.dmg
 ./scripts/stage-release.sh                   # dist/upload/: DMG, stamped index.html, web.config; checks link, size, SHA-256
+                                             # also writes and checks dist/upload/appcast.xml (needs release-notes/<v>.md)
 ./scripts/pack-for-lymedeploy.sh --dry-run   # build and verify the .nupkg, print the lymedeploy commands, run none
 ./scripts/pack-for-lymedeploy.sh             # publish: push-package, create-release, deploy --wait, verify-published.sh
 ./scripts/verify-published.sh <v>            # what the internet sees: page, DMG status, size, SHA-256 (www, then apex)
@@ -78,6 +82,11 @@ Signing and notarization run locally; CI only builds and tests. Publishing, push
 - `make-dmg.sh` checks lipo (arm64 + x86_64), `codesign --verify --deep --strict`, hardened runtime, `spctl`, `stapler validate`, and runs the x86_64 slice of `mds scan` under Rosetta. Intel builds are lightly tested.
 - Full Disk Access is keyed on bundle ID plus the designated requirement. The script verifies the requirement has no cdhash (a same-identity update keeps the grant) and equals the dev build's. The grant itself is a hands-on check (M17): grant it to the installed release, rebuild with the same identity, confirm it stays granted, and confirm `build/MikeDirStat.app` shares it.
 - The DMG is plain (app plus Applications link, no Finder background art).
+- **Sparkle:** the EdDSA key lives only in the login keychain, account `mikedirstat` (`generate_keys --account mikedirstat`; LymeScribe's key is the default account and is never used). Back it up with `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account mikedirstat -x <file>`, store it in the password manager, delete the file. Losing it strands every installed copy. `make-dmg.sh` checks that `SUPublicEDKey` matches it.
+- Every published version needs `release-notes/<version>.md` (or `.html`); `stage-release.sh` refuses to stage without it.
+- `dist/upload/appcast.xml` lists the latest release only. It ships in the same package; `deploy.yaml` publishes it, then `index.html`, last. `verify-published.sh` checks the live appcast and its enclosure.
+- Bump the version **and** build number for every published build. Sparkle compares `CFBundleVersion`, so a build that does not go up is never offered.
+- Dev builds (`make-app.sh`, `run.sh`) carry `MDSUpdatesDisabled` and never check for updates. Local update test: two `make-dmg.sh --skip-notarize` builds, serve the appcast from `127.0.0.1`, launch with `--args -MDSUpdateFeedURL http://127.0.0.1:<port>/appcast.xml`. Only loopback hosts are honored.
 - Public path assumed: `https://www.iadev.net/mikedirstat/`. One value in `scripts/release-common.sh` (`PUBLIC_BASE_URL`, `APEX_BASE_URL`) plus the URLs in `deploy/deploy.yaml`.
 - `website/index.html` is the single source for the page (placeholders stamped by `stage-release.sh`). `deploy/web.config` stays comment-free with no `mimeMap` (`.dmg` is mapped at the site level; a duplicate returns 500 for the whole folder).
 - The Cloudflare purge step in `deploy.yaml` is disabled. After the first publish run `curl -sI https://www.iadev.net/mikedirstat/ | grep -i -E 'cf-cache-status|cache-control'`: `DYNAMIC` means no purge needed; `HIT` or a stale page means enable it (steps are in the `deploy.yaml` comments).

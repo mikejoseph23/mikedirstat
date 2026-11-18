@@ -39,7 +39,7 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ✅ Complete | 25 | Unit + hands-on. Gate bypassed; Put Back needs a person. Incident: real `~/.lmstudio` trashed and restored |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
 | [16. Build and Release Pipeline](#milestone-16-build-and-release-pipeline) | Sonnet | ✅ Complete | 45 | Local sign and notarize, publish scripts (dry run), CI tests only |
-| [16A. Sparkle Auto-Update](#milestone-16a-sparkle-auto-update) | Opus | ⬜ Not Started | — | Added 2026-11-18. Own EdDSA key, appcast in the LymeDeploy package, local N to N+1 test |
+| [16A. Sparkle Auto-Update](#milestone-16a-sparkle-auto-update) | Opus | ✅ Complete | 32 | Sparkle 2.10.1, own key (`mikedirstat`), XPC services removed, local N to N+1 and adversarial cases pass. Key backup is a user step |
 | [17. Final Regression and Release Candidate](#milestone-17-final-regression-and-release-candidate) | Sonnet | ⬜ Not Started | — | Full pass, **user gate**, publish on the user's go |
 
 Status values: ⬜ Not Started / 🔄 In Progress / ✅ Complete. Record actual minutes in Duration when a milestone completes.
@@ -754,43 +754,43 @@ Added 2026-11-18 at the user's request (moved up from the Post-MVP Backlog). Spa
 
 **Key and feed**
 
-- [ ] Generate a separate EdDSA key for this app with Sparkle's `generate_keys --account mikedirstat`, so it does not reuse LymeScribe's key. First list the keychain items (`security find-generic-password -l "Private key for signing Sparkle updates"`) and do not overwrite or export any existing key. The private key stays in the login keychain and is never committed or written to a file. Backing it up to the password manager is a user step: list the export command in the summary. Losing this key strands every installed copy.
-- [ ] `Info.plist`: `SUFeedURL` = `https://www.iadev.net/mikedirstat/appcast.xml` (built from `PUBLIC_BASE_URL`, so check that it matches `scripts/release-common.sh`), `SUPublicEDKey`, `SUEnableAutomaticChecks` = YES (no first-run permission prompt), `SUScheduledCheckInterval` = 14400 (four hours, the same as LymeScribe). `SUAllowsAutomaticUpdates` stays at its default.
+- [x] Generate a separate EdDSA key for this app with Sparkle's `generate_keys --account mikedirstat`, so it does not reuse LymeScribe's key. First list the keychain items (`security find-generic-password -l "Private key for signing Sparkle updates"`) and do not overwrite or export any existing key. The private key stays in the login keychain and is never committed or written to a file. Backing it up to the password manager is a user step: list the export command in the summary. Losing this key strands every installed copy.
+- [x] `Info.plist`: `SUFeedURL` = `https://www.iadev.net/mikedirstat/appcast.xml` (built from `PUBLIC_BASE_URL`, so check that it matches `scripts/release-common.sh`), `SUPublicEDKey`, `SUEnableAutomaticChecks` = YES (no first-run permission prompt), `SUScheduledCheckInterval` = 14400 (four hours, the same as LymeScribe). `SUAllowsAutomaticUpdates` stays at its default.
 
 **App**
 
-- [ ] Add the Sparkle 2 SwiftPM package (the current 2.x release, pinned in `Package.resolved`) as a dependency of the `MikeDirStat` executable target only. `DirStatCore`, `DirStatUI` and `mds` never link it.
-- [ ] Own `SPUStandardUpdaterController` in `Sources/MikeDirStat/` and add **Check for Updates…** under the app menu, after About, in a new file there. The menu item is disabled while `canCheckForUpdates` is false.
-- [ ] Dev feed override: a hidden default `MDSUpdateFeedURL` is honored only when its host is `localhost`, `127.0.0.1` or `::1` (LymeScribe's rule), through the `SPUUpdaterDelegate` feed URL method. Any other host is ignored, with a log line.
-- [ ] An ad hoc dev build (bundle ID `.dev`) never checks for updates, so it never offers to replace itself with a release.
-- [ ] Confirm Sparkle quits the app cleanly mid-scan: the scan stops and nothing is left half-written. If a scan is running when an update is installed, it is simply lost; no prompt is needed.
+- [x] Add the Sparkle 2 SwiftPM package (the current 2.x release, pinned in `Package.resolved`) as a dependency of the `MikeDirStat` executable target only. `DirStatCore`, `DirStatUI` and `mds` never link it.
+- [x] Own `SPUStandardUpdaterController` in `Sources/MikeDirStat/` and add **Check for Updates…** under the app menu, after About, in a new file there. The menu item is disabled while `canCheckForUpdates` is false.
+- [x] Dev feed override: a hidden default `MDSUpdateFeedURL` is honored only when its host is `localhost`, `127.0.0.1` or `::1` (LymeScribe's rule), through the `SPUUpdaterDelegate` feed URL method. Any other host is ignored, with a log line.
+- [x] An ad hoc dev build (bundle ID `.dev`) never checks for updates, so it never offers to replace itself with a release. (Built wider: every non-release build carries `MDSUpdatesDisabled`, since the Developer ID dev build shares the release bundle ID.)
+- [x] Confirm Sparkle quits the app cleanly mid-scan: the scan stops and nothing is left half-written. If a scan is running when an update is installed, it is simply lost; no prompt is needed.
 
 **Bundle and signing (`make-app.sh`, `make-dmg.sh`)**
 
-- [ ] Copy `Sparkle.framework` from the SwiftPM bin path into `Contents/Frameworks/` and make sure the executable finds it (`@executable_path/../Frameworks` rpath, from `Package.swift` linker settings or `install_name_tool` in the script). Check it with `otool -l` and by launching the app.
-- [ ] Sign from the inside out, following Sparkle's documented order for apps not built with Xcode: the XPC services, `Autoupdate`, `Updater.app`, the framework, then the app, all with the hardened runtime and a timestamp. Do not use `--deep` to sign. The app is not sandboxed; follow Sparkle's guidance on whether its XPC services are needed for a non-sandboxed app, and record the choice in the summary.
-- [ ] The universal build contains both slices of the framework (`lipo -info`), and `make-dmg.sh`'s existing checks still pass: `codesign --verify --deep --strict`, notarization, staple, `spctl` and the designated requirement check. The designated requirement must stay unchanged, so the Full Disk Access grant survives a Sparkle update.
+- [x] Copy `Sparkle.framework` from the SwiftPM bin path into `Contents/Frameworks/` and make sure the executable finds it (`@executable_path/../Frameworks` rpath, from `Package.swift` linker settings or `install_name_tool` in the script). Check it with `otool -l` and by launching the app.
+- [x] Sign from the inside out, following Sparkle's documented order for apps not built with Xcode: the XPC services, `Autoupdate`, `Updater.app`, the framework, then the app, all with the hardened runtime and a timestamp. Do not use `--deep` to sign. The app is not sandboxed; follow Sparkle's guidance on whether its XPC services are needed for a non-sandboxed app, and record the choice in the summary.
+- [x] The universal build contains both slices of the framework (`lipo -info`), and `make-dmg.sh`'s existing checks still pass: `codesign --verify --deep --strict`, notarization, staple, `spctl` and the designated requirement check. The designated requirement must stay unchanged, so the Full Disk Access grant survives a Sparkle update.
 
 **Appcast and publish (`stage-release.sh`, `deploy.yaml`, `verify-published.sh`)**
 
-- [ ] Release notes: one file per version, `release-notes/<version>.md` (or `.html`), required by `stage-release.sh` for a release build. Sparkle's window shows it.
-- [ ] `stage-release.sh` writes `dist/upload/appcast.xml` for the staged DMG: `sparkle:version` = `CFBundleVersion`, `sparkle:shortVersionString` = the marketing version, `sparkle:minimumSystemVersion` = 15.0, the release notes, and an enclosure with the versioned DMG URL, `length` and `sparkle:edSignature` from `sign_update --account mikedirstat`. The appcast lists the latest release only. Staging fails if the signature does not verify against the `SUPublicEDKey` baked into the staged app, or if the enclosure URL, length or version does not match the DMG and the app's `Info.plist`.
-- [ ] `deploy/deploy.yaml`: `publishLast` lists `appcast.xml`, then `index.html` (both point at the DMG, so the DMG is published first). Add a smoke test for `appcast.xml`, and add both forms of the appcast URL (apex and `www`) to the disabled Cloudflare purge step. Keep `web.config` unchanged unless `.xml` is not already served; if a change is needed, explain it in the summary.
-- [ ] `verify-published.sh` also fetches the live appcast and checks that its version and enclosure match the staged copy and that the enclosure URL serves the right DMG.
-- [ ] `pack-for-lymedeploy.sh --dry-run`: the package contains `appcast.xml`, and the pack check refuses a package with an appcast but no matching DMG.
+- [x] Release notes: one file per version, `release-notes/<version>.md` (or `.html`), required by `stage-release.sh` for a release build. Sparkle's window shows it.
+- [x] `stage-release.sh` writes `dist/upload/appcast.xml` for the staged DMG: `sparkle:version` = `CFBundleVersion`, `sparkle:shortVersionString` = the marketing version, `sparkle:minimumSystemVersion` = 15.0, the release notes, and an enclosure with the versioned DMG URL, `length` and `sparkle:edSignature` from `sign_update --account mikedirstat`. The appcast lists the latest release only. Staging fails if the signature does not verify against the `SUPublicEDKey` baked into the staged app, or if the enclosure URL, length or version does not match the DMG and the app's `Info.plist`.
+- [x] `deploy/deploy.yaml`: `publishLast` lists `appcast.xml`, then `index.html` (both point at the DMG, so the DMG is published first). Add a smoke test for `appcast.xml`, and add both forms of the appcast URL (apex and `www`) to the disabled Cloudflare purge step. Keep `web.config` unchanged unless `.xml` is not already served; if a change is needed, explain it in the summary.
+- [x] `verify-published.sh` also fetches the live appcast and checks that its version and enclosure match the staged copy and that the enclosure URL serves the right DMG.
+- [x] `pack-for-lymedeploy.sh --dry-run`: the package contains `appcast.xml`, and the pack check refuses a package with an appcast but no matching DMG.
 
 **Tests**
 
-- [ ] Unit tests for the consequential logic: the localhost-only feed override rule, appcast generation (fields, escaping, URL built from `PUBLIC_BASE_URL`), and the staging checks that fail on a mismatch.
-- [ ] Local update test, N to N+1, with no server: build version N (for example 0.0.1) and N+1 (0.0.2) with `make-dmg.sh --skip-notarize` (or a notarized build if that is quick), install N into a temp folder the worker created (not `/Applications`), serve the N+1 appcast and DMG from `localhost`, point N at it with `MDSUpdateFeedURL`, run Check for Updates, and confirm Sparkle's window shows the release notes, then installs and relaunches as N+1 with the same designated requirement. Handle App Transport Security for `http://localhost` in the test only (serve over HTTPS, or use an exception that a release build never ships).
-- [ ] Adversarial cases against the same harness: a DMG with a tampered byte, and an appcast signed with a different key, are both refused. An appcast whose version is equal to or lower than the installed one reports up to date. A feed that cannot be reached shows Sparkle's error on a manual check and nothing on a scheduled check.
-- [ ] All green with `swift test`. Hands-on items use temp folders and test builds only; never touch `/Applications/MikeDirStat.app` or real user folders.
+- [x] Unit tests for the consequential logic: the localhost-only feed override rule, appcast generation (fields, escaping, URL built from `PUBLIC_BASE_URL`), and the staging checks that fail on a mismatch.
+- [x] Local update test, N to N+1, with no server: build version N (for example 0.0.1) and N+1 (0.0.2) with `make-dmg.sh --skip-notarize` (or a notarized build if that is quick), install N into a temp folder the worker created (not `/Applications`), serve the N+1 appcast and DMG from `localhost`, point N at it with `MDSUpdateFeedURL`, run Check for Updates, and confirm Sparkle's window shows the release notes, then installs and relaunches as N+1 with the same designated requirement. Handle App Transport Security for `http://localhost` in the test only (serve over HTTPS, or use an exception that a release build never ships).
+- [x] Adversarial cases against the same harness: a DMG with a tampered byte, and an appcast signed with a different key, are both refused. An appcast whose version is equal to or lower than the installed one reports up to date. A feed that cannot be reached shows Sparkle's error on a manual check and nothing on a scheduled check.
+- [x] All green with `swift test`. Hands-on items use temp folders and test builds only; never touch `/Applications/MikeDirStat.app` or real user folders.
 
 **Docs**
 
-- [ ] `CLAUDE.md` release section: the Sparkle key (account `mikedirstat`, keychain only, the backup step), release notes per version, the appcast in the package, and that the version **and** build number must go up for every published build or Sparkle will not offer the update. If Milestone 15 is active, propose the `CLAUDE.md` text in the summary instead of editing it.
-- [ ] `BACKLOG.md`: remove the Sparkle entry, and add an "Automatically check for updates" checkbox in Settings (left out here to keep this milestone out of `DirStatUI` while Milestone 15 owns it).
-- [ ] Commit on `develop`. Do not push, publish or run any live `lymedeploy` command.
+- [x] `CLAUDE.md` release section: the Sparkle key (account `mikedirstat`, keychain only, the backup step), release notes per version, the appcast in the package, and that the version **and** build number must go up for every published build or Sparkle will not offer the update. If Milestone 15 is active, propose the `CLAUDE.md` text in the summary instead of editing it.
+- [x] `BACKLOG.md`: remove the Sparkle entry, and add an "Automatically check for updates" checkbox in Settings (left out here to keep this milestone out of `DirStatUI` while Milestone 15 owns it).
+- [x] Commit on `develop`. Do not push, publish or run any live `lymedeploy` command.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -980,6 +980,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 12:20** - [Milestone 16A](#milestone-16a-sparkle-auto-update) complete (32 min, Opus, committed on `develop` as `87096c8`; 111 core, 202 UI and 20 release tests pass). Sparkle 2.10.1 is linked by the app target only; a new `DirStatRelease` target holds the feed override rule, appcast generation and the staging checks (signature verified with CryptoKit). The framework is embedded and signed inside out with the XPC services removed (not needed unsandboxed); a real notarized 0.1.0 passed Apple, `spctl`, and the unchanged designated requirement check. Verified locally: 0.0.1 updated to 0.0.2 and relaunched with the same requirement, including mid-scan; a tampered DMG and a wrong-key appcast are refused; equal or lower versions say up to date; an unreachable feed is silent on scheduled checks. Beyond the plan: every non-release build carries `MDSUpdatesDisabled`. **User step:** back up the `mikedirstat` Sparkle key to the password manager (command in `CLAUDE.md`). Not verified: the unified log line for a rejected override (log not readable from the worker's shell; unit-tested).
 
 **2026-11-18 10:40** - Added [Milestone 16A: Sparkle Auto-Update](#milestone-16a-sparkle-auto-update) at the user's request, before [Milestone 17](#milestone-17-final-regression-and-release-candidate), which now depends on it and gained an update check. Sparkle moved out of the Post-MVP Backlog. Decisions: a separate EdDSA key (`generate_keys --account mikedirstat`), Sparkle's own scheduler (no `latest.json` gate, since there is no Windows build), and the appcast published in the same LymeDeploy package as the DMG and page. Milestone 16A can run alongside Milestone 15.
 
