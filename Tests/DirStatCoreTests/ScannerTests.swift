@@ -268,6 +268,29 @@ final class ScannerTests: XCTestCase {
         XCTAssertEqual(s.tree.path(of: s.tree.node(atPath: t.path("a/one.txt"))!), t.path("a/one.txt"))
     }
 
+    /// A root that exists but refuses `lstat` is inaccessible (with its errno), not missing.
+    func testRootThatRefusesLstatIsInaccessibleNotMissing() throws {
+        try XCTSkipIf(geteuid() == 0, "root can look inside a chmod 000 folder")
+        let t = TempTree()
+        t.file("locked/inner/x.txt", bytes: 10)
+        chmod(t.path("locked"), 0)
+        defer { chmod(t.path("locked"), 0o755) }
+        XCTAssertThrowsError(try ScanSession(path: t.path("locked/inner"))) { e in
+            XCTAssertEqual(e as? ScanRootError, .inaccessible(t.path("locked/inner"), errno: EACCES))
+        }
+        XCTAssertThrowsError(try ScanRoot.resolve(t.path("locked/inner"))) { e in
+            XCTAssertEqual(e as? ScanRootError, .inaccessible(t.path("locked/inner"), errno: EACCES))
+        }
+        // Genuinely absent paths, including a path through a file, are still missing.
+        XCTAssertThrowsError(try ScanRoot.resolve(t.path("nothing"))) { e in
+            XCTAssertEqual(e as? ScanRootError, .missing(t.path("nothing")))
+        }
+        t.file("plain.txt", bytes: 1)
+        XCTAssertThrowsError(try ScanRoot.resolve(t.path("plain.txt/below"))) { e in
+            XCTAssertEqual(e as? ScanRootError, .missing(t.path("plain.txt/below")))
+        }
+    }
+
     func testPackageIsScannedLikeAFolder() throws {
         let t = TempTree()
         t.file("Thing.app/Contents/MacOS/thing", bytes: 20_000)

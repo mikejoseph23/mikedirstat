@@ -40,14 +40,21 @@ public struct ScanRoot: Sendable {
     /// Resolves and validates a root without opening it for the scan.
     public static func resolve(_ requested: String) throws -> ScanRoot {
         var lst = stat()
-        guard lstat(requested, &lst) == 0 else { throw ScanRootError.missing(requested) }
+        guard lstat(requested, &lst) == 0 else {
+            // Only "nothing there" is missing; EACCES, EPERM, EIO, ... mean it exists but refuses us.
+            let e = errno
+            throw e == ENOENT || e == ENOTDIR ? ScanRootError.missing(requested) : ScanRootError.inaccessible(requested, errno: e)
+        }
         guard let real = realpath(requested, nil) else {
             throw errno == ENOENT ? ScanRootError.missing(requested) : ScanRootError.inaccessible(requested, errno: errno)
         }
         let resolved = String(cString: real)
         free(real)
         var st = stat()
-        guard stat(resolved, &st) == 0 else { throw ScanRootError.missing(requested) }
+        guard stat(resolved, &st) == 0 else {
+            let e = errno
+            throw e == ENOENT || e == ENOTDIR ? ScanRootError.missing(requested) : ScanRootError.inaccessible(requested, errno: e)
+        }
         guard st.st_mode & S_IFMT == S_IFDIR else { throw ScanRootError.notADirectory(requested) }
         var fs = statfs()
         let haveFS = statfs(resolved, &fs) == 0
