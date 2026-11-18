@@ -30,8 +30,8 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [5. Core Model and Parallel Scanner](#milestone-5-core-model-and-parallel-scanner) | Opus | ✅ Complete | 33 | Progressive store, soft delete, largest milestone |
 | [6. Testing: Scanner Correctness and Performance](#milestone-6-testing-scanner-correctness-and-performance) | Sonnet | ✅ Complete | 32 | Unit + integration |
 | [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | ✅ Complete | 27 | UI, freezes the pane contracts |
-| [8. Directory Tree](#milestone-8-directory-tree) | Opus | 🔄 In Progress | — | UI, NSOutlineView, live during a scan |
-| [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
+| [8. Directory Tree](#milestone-8-directory-tree) | Opus | ✅ Complete | 21 | UI, NSOutlineView, live during a scan |
+| [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
 | [10. Treemap View](#milestone-10-treemap-view) | Opus | 🔄 In Progress | — | UI, zoom and breadcrumb |
 | [11. Extension List](#milestone-11-extension-list) | Opus | ✅ Complete | 11 | UI |
 | [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
@@ -424,24 +424,24 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Design quality:** same bar as Milestone 7. Rows should read like Finder's list view: correct icons, tabular-figure numerals, right-aligned sizes, a percentage bar that is informative without shouting.
 
-- [ ] `NSOutlineView` wrapped in `NSViewRepresentable`, view-based with cell reuse, backed by a data source over `FileTree`.
-- [ ] Item wrappers created lazily, only for nodes whose parents have been expanded, cached by node ID so item identity is stable. Because node IDs never change, selection and expansion carry over from scanning through finalize into loaded with no reload. (P1-01)
-- [ ] Live during a scan: the tree is usable from the first listed directory. Visible rows refresh on the shell's timer tick (changed rows only, never a full reload per batch), and sizes shown while scanning are the provisional live totals. (P1-02)
-- [ ] A `pending` folder shows a small spinner and has no disclosure contents until its listing completes. The spinner is driven by the pending-descendant counter, so a folder with descendants still scanning keeps its spinner. (P1-03)
-- [ ] Live re-sort: expanded folders are re-sorted on a 1 second tick while scanning. Re-sorting pauses while the mouse is down, a context menu is open, or the tree was scrolled in the last second, and the selected row stays anchored at its screen position. Folders with more than about 50k children are re-sorted only at finalize. (P1-04)
-- [ ] Columns: Name (file icon + name), Size (allocated, through the shared `SizeFormatter`), % of Parent (number + bar), Items, Modified. Column widths, order and visibility persist.
-- [ ] Default sort is size descending. Clicking a column header re-sorts using the cached sorted child views. Sorting a 100k-child folder stays within budget.
-- [ ] Lazy expansion: children are sorted and wrapped on first expand only.
-- [ ] Visual treatment for special nodes: symlinks, hard-linked files, packages, dataless (cloud-only) files with a cloud badge, cloud-only folders ("In iCloud, not downloaded", not expandable), mount points ("Other volume, not scanned", not expandable), and inaccessible folders. (P1-39, P1-46)
-- [ ] Size column special cases: `—` for inaccessible and other-volume nodes (never zero); "Zero bytes" with the cloud badge for dataless items; folders that are incomplete or contain incomplete folders show their size with a half-circle badge and the tooltip "not fully scanned, lower bound". (P1-08, P1-33, P1-52)
-- [ ] A tooltip on Size shows the logical size alongside the allocated size. For dataless items it reads like "1.2 GB in iCloud, zero bytes on this Mac". (P1-47)
-- [ ] The tree always shows the whole scan, whatever the treemap zoom. The zoom root's row carries a small magnifier glyph. (P1-15)
-- [ ] Tombstoned (trashed) nodes never appear: child counts, rows and sorting all skip them. (P2-04)
-- [ ] Selection writes to `SelectionModel`. External selection changes (from the treemap) expand ancestors, select the row and scroll it into view, without echoing back.
-- [ ] Rescan restore: the remembered expanded paths and selection form a pending set that is resolved on each refresh tick as nodes appear. Anything unresolved is dropped at finalize. (P2-13)
-- [ ] Keyboard: arrows, type-to-select, Option-click or Option-arrow to expand recursively with a sane depth cap. Double-click keeps its standard expand and collapse behavior (it does not zoom). (P1-13)
-- [ ] Root row is expanded as soon as it is listed and the largest child is visible once loaded.
-- [ ] Commit on `develop`.
+- [x] `NSOutlineView` wrapped in `NSViewRepresentable`, view-based with cell reuse, backed by a data source over `FileTree`.
+- [x] Item wrappers created lazily, only for nodes whose parents have been expanded, cached by node ID so item identity is stable. Because node IDs never change, selection and expansion carry over from scanning through finalize into loaded with no reload. (P1-01)
+- [x] Live during a scan: the tree is usable from the first listed directory. Visible rows refresh on the shell's timer tick (changed rows only, never a full reload per batch), and sizes shown while scanning are the provisional live totals. (P1-02)
+- [x] A `pending` folder shows a small spinner and has no disclosure contents until its listing completes. The spinner is driven by the pending-descendant counter, so a folder with descendants still scanning keeps its spinner. (P1-03)
+- [x] Live re-sort: expanded folders are re-sorted on a 1 second tick while scanning. Re-sorting pauses while the mouse is down, a context menu is open, or the tree was scrolled in the last second, and the selected row stays anchored at its screen position. Folders with more than about 50k children are re-sorted only at finalize. (P1-04)
+- [x] Columns: Name (file icon + name), Size (allocated, through the shared `SizeFormatter`), % of Parent (number + bar), Items, Modified. Column widths, order and visibility persist.
+- [x] Default sort is size descending. Clicking a column header re-sorts using the cached sorted child views. Sorting a 100k-child folder stays within budget.
+- [x] Lazy expansion: children are sorted and wrapped on first expand only.
+- [x] Visual treatment for special nodes: symlinks, hard-linked files, packages, dataless (cloud-only) files with a cloud badge, cloud-only folders ("In iCloud, not downloaded", not expandable), mount points ("Other volume, not scanned", not expandable), and inaccessible folders. (P1-39, P1-46)
+- [x] Size column special cases: `—` for inaccessible and other-volume nodes (never zero); "Zero bytes" with the cloud badge for dataless items; folders that are incomplete or contain incomplete folders show their size with a half-circle badge and the tooltip "not fully scanned, lower bound". (P1-08, P1-33, P1-52)
+- [x] A tooltip on Size shows the logical size alongside the allocated size. For dataless items it reads like "1.2 GB in iCloud, zero bytes on this Mac". (P1-47)
+- [x] The tree always shows the whole scan, whatever the treemap zoom. The zoom root's row carries a small magnifier glyph. (P1-15)
+- [x] Tombstoned (trashed) nodes never appear: child counts, rows and sorting all skip them. (P2-04)
+- [x] Selection writes to `SelectionModel`. External selection changes (from the treemap) expand ancestors, select the row and scroll it into view, without echoing back.
+- [x] Rescan restore: the remembered expanded paths and selection form a pending set that is resolved on each refresh tick as nodes appear. Anything unresolved is dropped at finalize. (P2-13)
+- [x] Keyboard: arrows, type-to-select, Option-click or Option-arrow to expand recursively with a sane depth cap. Double-click keeps its standard expand and collapse behavior (it does not zoom). (P1-13)
+- [x] Root row is expanded as soon as it is listed and the largest child is visible once loaded.
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -924,6 +924,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 01:55** - [Milestone 8](#milestone-8-directory-tree) complete (21 min, Opus, cherry-picked onto `develop`; build green, 104 UI tests and 77 core tests pass). Live `NSOutlineView` over `FileTree`. Expanding a folder with 100k children takes 97 to 114 ms in a release build (budget 200 ms). Checked in the app: a live home-folder scan, `/Applications` loaded with keyboard navigation, and a stopped scan in dark mode. That check found labels truncating early, which was fixed before the commit (`m8-scanning-light.png` predates the fix). Unit-tested only: Option-click to expand recursively, the pause in live re-sorting while scrolling or a menu is open, and the rescan restore; [Milestone 9](#milestone-9-testing-shell-and-tree) covers them. Dispatched Milestone 9 (Sonnet), human gate bypassed per the user.
 
 **2026-11-18 01:50** - [Milestone 11](#milestone-11-extension-list) complete (11 min, Opus, cherry-picked onto `develop`; build green, 80 UI tests and 77 core tests pass). The extension list is an `NSTableView` with treemap palette swatches (gray outside the top 12), sortable columns, click to highlight, click again or Escape to clear, and a rebuild on `app.noteTreeMutated()`. If the last file of the highlighted extension is trashed, its row goes and the highlight clears; Undo brings the row back without the highlight. Checked in the app in light and dark mode (`m11-*.png` screenshots). The passive marker for the selected file's extension is unit-tested only, because the placeholder tree lists no files; [Milestone 12](#milestone-12-testing-treemap-and-extension-list) checks it in the app. Merge risk: the swatches read `TreemapPalette`, which [Milestone 10](#milestone-10-treemap-view) owns; a color-match test guards it.
 
