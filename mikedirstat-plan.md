@@ -32,10 +32,10 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [7. App Shell, Pick and Scan, Full Disk Access](#milestone-7-app-shell-pick-and-scan-full-disk-access) | Opus | ✅ Complete | 27 | UI, freezes the pane contracts |
 | [8. Directory Tree](#milestone-8-directory-tree) | Opus | ✅ Complete | 21 | UI, NSOutlineView, live during a scan |
 | [9. Testing: Shell and Tree](#milestone-9-testing-shell-and-tree) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
-| [10. Treemap View](#milestone-10-treemap-view) | Opus | 🔄 In Progress | — | UI, zoom and breadcrumb |
+| [10. Treemap View](#milestone-10-treemap-view) | Opus | ✅ Complete | 24 | UI, zoom and breadcrumb |
 | [11. Extension List](#milestone-11-extension-list) | Opus | ✅ Complete | 11 | UI |
 | [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
-| [13. File Actions](#milestone-13-file-actions) | Opus | ⬜ Not Started | — | UI + model mutation, Trash with Undo |
+| [13. File Actions](#milestone-13-file-actions) | Opus | 🔄 In Progress | — | UI + model mutation, Trash with Undo |
 | [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ⬜ Not Started | — | Unit + hands-on |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
 | [16. Build and Release Pipeline](#milestone-16-build-and-release-pipeline) | Sonnet | ✅ Complete | 45 | Local sign and notarize, publish scripts (dry run), CI tests only |
@@ -496,33 +496,33 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Layout and rendering**
 
-- [ ] Production squarified layout and cushion renderer in `DirStatCore`, using the Core Graphics renderer (parallel bands into a zero-copy `CGImage`), a 1 px² culling threshold in backing pixels, and parallel layout, as locked in Milestone 4. Child order comes from `sizeOrder`, tombstones are skipped, and the layout can start from any folder (the zoom root). (P2-01, P2-04)
-- [ ] Layout and rasterization run off the main thread. A newer request cancels an older one. The view never blocks on a render. Hook into the store's mutation gate: layout checks cancellation often, stops when a mutation is pending, and results from an older generation are discarded. (P2-02)
-- [ ] The treemap is drawn when the scan ends, never during it. The first render is the last step of finalize (inside the 250 ms finalize budget), and it works the same for a scan that was stopped early. The shell shows scan progress in this pane until then. (P1-06, P2-09)
-- [ ] File type palette: the top extensions by bytes get distinct colors, everything else a neutral gray. The slot assignment is owned by `ExtensionStats` and frozen at finalize, so the extension list shows identical colors and nothing changes color on zoom, trash or undo. (P1-15, P1-55)
-- [ ] Layer-backed `NSView` wrapped for SwiftUI, Retina-aware. During a live resize the layer scales the stale image (`contentsGravity = .resize`, never scaled on the CPU); re-render on settle, debounced about 100 ms.
-- [ ] Re-layout in place after a detach or reattach (used by Milestone 13) without a rescan. The zoom stays where it is. (P1-17)
-- [ ] `mds render` and `mds bench` use the production code path.
+- [x] Production squarified layout and cushion renderer in `DirStatCore`, using the Core Graphics renderer (parallel bands into a zero-copy `CGImage`), a 1 px² culling threshold in backing pixels, and parallel layout, as locked in Milestone 4. Child order comes from `sizeOrder`, tombstones are skipped, and the layout can start from any folder (the zoom root). (P2-01, P2-04)
+- [x] Layout and rasterization run off the main thread. A newer request cancels an older one. The view never blocks on a render. Hook into the store's mutation gate: layout checks cancellation often, stops when a mutation is pending, and results from an older generation are discarded. (P2-02)
+- [x] The treemap is drawn when the scan ends, never during it. The first render is the last step of finalize (inside the 250 ms finalize budget), and it works the same for a scan that was stopped early. The shell shows scan progress in this pane until then. (P1-06, P2-09)
+- [x] File type palette: the top extensions by bytes get distinct colors, everything else a neutral gray. The slot assignment is owned by `ExtensionStats` and frozen at finalize, so the extension list shows identical colors and nothing changes color on zoom, trash or undo. (P1-15, P1-55)
+- [x] Layer-backed `NSView` wrapped for SwiftUI, Retina-aware. During a live resize the layer scales the stale image (`contentsGravity = .resize`, never scaled on the CPU); re-render on settle, debounced about 100 ms.
+- [x] Re-layout in place after a detach or reattach (used by Milestone 13) without a rescan. The zoom stays where it is. (P1-17)
+- [x] `mds render` and `mds bench` use the production code path.
 
 **Selection, highlight and hover**
 
-- [ ] Hit testing: click selects the file under the cursor and writes to `SelectionModel`. Clicking a culled area selects the deepest node that was actually drawn, which may be a folder. (P1-18)
-- [ ] Selection overlay: the selected file is outlined, and a selected folder outlines its whole region. Overlay only, no re-raster.
-- [ ] Selected item with no visible rectangle: compute its exact rectangle on demand by walking the layout from the zoom root, off the main thread with the same generation gate, reusing the last layout's per-directory results where they were not culled. If it is smaller than about 3 px, draw a minimum-size marker ring there. Zero-byte items outline their parent's region. The marker appears when ready; the 16 ms overlay budget applies only to items already laid out. (P1-18, P2-12)
-- [ ] Extension highlight overlay: every rectangle of `SelectionModel.highlightedExtension` inside the zoomed region is outlined or lit. Overlay only. Folded tiles (remainders and culled folders) that contain the extension get a lighter "contains" tint, computed off the main thread after the drawn tiles light up; matching tiles too small to cover a pixel center still light one pixel. (P1-15)
-- [ ] Hover: tooltip or status line with path and size of the file under the cursor, throttled.
+- [x] Hit testing: click selects the file under the cursor and writes to `SelectionModel`. Clicking a culled area selects the deepest node that was actually drawn, which may be a folder. (P1-18)
+- [x] Selection overlay: the selected file is outlined, and a selected folder outlines its whole region. Overlay only, no re-raster.
+- [x] Selected item with no visible rectangle: compute its exact rectangle on demand by walking the layout from the zoom root, off the main thread with the same generation gate, reusing the last layout's per-directory results where they were not culled. If it is smaller than about 3 px, draw a minimum-size marker ring there. Zero-byte items outline their parent's region. The marker appears when ready; the 16 ms overlay budget applies only to items already laid out. (P1-18, P2-12)
+- [x] Extension highlight overlay: every rectangle of `SelectionModel.highlightedExtension` inside the zoomed region is outlined or lit. Overlay only. Folded tiles (remainders and culled folders) that contain the extension get a lighter "contains" tint, computed off the main thread after the drawn tiles light up; matching tiles too small to cover a pixel center still light one pixel. (P1-15)
+- [x] Hover: tooltip or status line with path and size of the file under the cursor, throttled.
 
 **Zoom and breadcrumb**
 
-- [ ] The view always renders from `SelectionModel`'s zoom root and re-renders whenever it changes, whatever changed it (double-click, breadcrumb, menu command, or the widen rule).
-- [ ] Double-click drills in one level: it zooms to the direct child folder of the current zoom root that contains the clicked tile. If the tile is a file sitting directly in the zoom root, nothing happens. The first click of the double-click selects the file (the tree scrolls to it) and the second drills in, which leaves the selection valid inside the new zoom root. (P1-13, P2-11)
-- [ ] Provide zoom in (to a given folder), zoom out (one level) and reset (to the scan root) as functions on the model for Milestone 13 to bind to menus and shortcuts. (P1-13)
-- [ ] Zoom is unavailable during a scan, on files, and on zero-byte folders. It is allowed on packages and in partial results. (P1-19)
-- [ ] Zoom transition: the new view renders off the main thread and then crossfades in (about 150 ms, no animation under Reduce Motion). (P1-19)
-- [ ] Breadcrumb path bar permanently above the treemap, showing the scan root through the zoom root, every segment clickable. It is shown even when not zoomed, so the pane never changes height, and it carries the "Incomplete" label after a scan that ended early. (P1-08, P1-16)
-- [ ] Rescan: the remembered zoom root is restored by path at finalize, falling back to the deepest ancestor that still exists. (P1-50)
-- [ ] Empty and tiny states: zero-byte root, a single file, a pane too small to draw, and a zoom root left empty after its last item was trashed (stay there, show the empty state, breadcrumb still works). (P1-17)
-- [ ] Commit on `develop`.
+- [x] The view always renders from `SelectionModel`'s zoom root and re-renders whenever it changes, whatever changed it (double-click, breadcrumb, menu command, or the widen rule).
+- [x] Double-click drills in one level: it zooms to the direct child folder of the current zoom root that contains the clicked tile. If the tile is a file sitting directly in the zoom root, nothing happens. The first click of the double-click selects the file (the tree scrolls to it) and the second drills in, which leaves the selection valid inside the new zoom root. (P1-13, P2-11)
+- [x] Provide zoom in (to a given folder), zoom out (one level) and reset (to the scan root) as functions on the model for Milestone 13 to bind to menus and shortcuts. (P1-13)
+- [x] Zoom is unavailable during a scan, on files, and on zero-byte folders. It is allowed on packages and in partial results. (P1-19)
+- [x] Zoom transition: the new view renders off the main thread and then crossfades in (about 150 ms, no animation under Reduce Motion). (P1-19)
+- [x] Breadcrumb path bar permanently above the treemap, showing the scan root through the zoom root, every segment clickable. It is shown even when not zoomed, so the pane never changes height, and it carries the "Incomplete" label after a scan that ended early. (P1-08, P1-16)
+- [x] Rescan: the remembered zoom root is restored by path at finalize, falling back to the deepest ancestor that still exists. (P1-50)
+- [x] Empty and tiny states: zero-byte root, a single file, a pane too small to draw, and a zoom root left empty after its last item was trashed (stay there, show the empty state, breadcrumb still works). (P1-17)
+- [x] Commit on `develop`.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -924,6 +924,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 02:15** - [Milestone 10](#milestone-10-treemap-view) complete (24 min, Opus, cherry-picked onto `develop` as `d47aa88`; build green, 93 core tests and 118 UI tests pass, including the extension list's color-match test against the new `TreemapPalette.slotColor(_:)`). Production layout and Core Graphics renderer on the Milestone 5 store, with overlays, double-click zoom and the breadcrumb. Locked budgets hold at 5M nodes: finalize plus first frame 45 ms (budget 250), full frame 18 ms (budget 50). Checked in the app under the GUI lock: click, outline, double-click drill-in, breadcrumb, highlight, re-render on resize, and hover. The zoom crossfade was not checked by eye; [Milestone 12](#milestone-12-testing-treemap-and-extension-list) covers it. Dispatched [Milestone 13](#milestone-13-file-actions) (Opus) alongside Milestone 9. Milestone 12 waits for Milestone 9 so only one testing milestone drives the app at a time.
 
 **2026-11-18 01:55** - [Milestone 8](#milestone-8-directory-tree) complete (21 min, Opus, cherry-picked onto `develop`; build green, 104 UI tests and 77 core tests pass). Live `NSOutlineView` over `FileTree`. Expanding a folder with 100k children takes 97 to 114 ms in a release build (budget 200 ms). Checked in the app: a live home-folder scan, `/Applications` loaded with keyboard navigation, and a stopped scan in dark mode. That check found labels truncating early, which was fixed before the commit (`m8-scanning-light.png` predates the fix). Unit-tested only: Option-click to expand recursively, the pause in live re-sorting while scrolling or a menu is open, and the rescan restore; [Milestone 9](#milestone-9-testing-shell-and-tree) covers them. Dispatched Milestone 9 (Sonnet), human gate bypassed per the user.
 
