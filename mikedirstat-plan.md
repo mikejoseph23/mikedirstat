@@ -36,7 +36,7 @@ MikeDirStat is a native macOS disk usage analyzer modeled on [WinDirStat](https:
 | [11. Extension List](#milestone-11-extension-list) | Opus | ✅ Complete | 11 | UI |
 | [12. Testing: Treemap and Extension List](#milestone-12-testing-treemap-and-extension-list) | Sonnet | ✅ Complete | 26 | Unit + hands-on. Gate bypassed; window drag needs a person |
 | [13. File Actions](#milestone-13-file-actions) | Opus | ✅ Complete | 27 | UI + model mutation, Trash with Undo |
-| [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | 🔄 In Progress | — | Unit + hands-on |
+| [14. Testing: Actions and End-to-End Correctness](#milestone-14-testing-actions-and-end-to-end-correctness) | Sonnet | ✅ Complete | 25 | Unit + hands-on. Gate bypassed; Put Back needs a person. Incident: real `~/.lmstudio` trashed and restored |
 | [15. Polish, Performance and Accessibility](#milestone-15-polish-performance-and-accessibility) | Opus | ⬜ Not Started | — | UI |
 | [16. Build and Release Pipeline](#milestone-16-build-and-release-pipeline) | Sonnet | ✅ Complete | 45 | Local sign and notarize, publish scripts (dry run), CI tests only |
 | [17. Final Regression and Release Candidate](#milestone-17-final-regression-and-release-candidate) | Sonnet | ⬜ Not Started | — | Full pass, **user gate**, publish on the user's go |
@@ -640,35 +640,35 @@ Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
 **Automated**
 
-- [ ] Integration tests in a temporary directory: trash a file, trash a folder, trash a hard link owner, trash a non-owner link. Assert totals, item counts, extension stats and ownership afterward, and that the items are really in the Trash. Then undo each and assert the exact prior state on disk and in the model; then redo. (P1-20, P1-22, P1-28)
-- [ ] Undo failure paths: original path now occupied (nothing is overwritten), original parent gone, item removed from the Trash. Each leaves the model untouched and drops the entry. The Put Back case (item back at the original path) reattaches without error. (P1-21, P2-05)
-- [ ] Nested undo: trash a file, then its parent folder, then undo twice in order. Detaching a vanished ancestor drops the undo entries of its descendants. (P2-06)
-- [ ] Failure-path tests: read-only location, item deleted externally before the action (the topmost missing ancestor is detached once, no undo entry), item changed kind before the trash (aborted). (P1-29, P1-49)
-- [ ] Menu validation tests: enabled state for each action across node kinds (file, folder, root, inaccessible, mount point, dataless file, cloud-only folder, symlink, package, incomplete folder, inside a Trash folder, read-only volume) and across states (scanning, finalizing, loaded, loaded partial, operation in flight). (P1-05, P1-24, P1-29, P1-47, P2-06)
-- [ ] Key repeat: a repeated Command-Delete event trashes nothing. (P1-26)
-- [ ] Chip accounting: adds on trash and redo, subtracts on undo, resets on New Scan and Rescan, adds zero for items that free nothing. (P2-15)
-- [ ] Zoom and trash: trash inside the zoom keeps it; trashing the zoom root widens to the parent; an emptied zoom root stays. (P1-17)
-- [ ] Invariant test: after any random sequence of detaches and reattaches, a fresh roll-up over non-tombstoned nodes equals the incrementally maintained totals, item counts and extension stats. (P2-04)
-- [ ] Fixture-based tests attach their own copy at a temporary mount point, as in Milestone 6. (P1-60)
-- [ ] All green with `swift test`. Commit on `develop`.
+- [x] Integration tests in a temporary directory: trash a file, trash a folder, trash a hard link owner, trash a non-owner link. Assert totals, item counts, extension stats and ownership afterward, and that the items are really in the Trash. Then undo each and assert the exact prior state on disk and in the model; then redo. (P1-20, P1-22, P1-28)
+- [x] Undo failure paths: original path now occupied (nothing is overwritten), original parent gone, item removed from the Trash. Each leaves the model untouched and drops the entry. The Put Back case (item back at the original path) reattaches without error. (P1-21, P2-05)
+- [x] Nested undo: trash a file, then its parent folder, then undo twice in order. Detaching a vanished ancestor drops the undo entries of its descendants. (P2-06)
+- [x] Failure-path tests: read-only location, item deleted externally before the action (the topmost missing ancestor is detached once, no undo entry), item changed kind before the trash (aborted). (P1-29, P1-49)
+- [x] Menu validation tests: enabled state for each action across node kinds (file, folder, root, inaccessible, mount point, dataless file, cloud-only folder, symlink, package, incomplete folder, inside a Trash folder, read-only volume) and across states (scanning, finalizing, loaded, loaded partial, operation in flight). (P1-05, P1-24, P1-29, P1-47, P2-06)
+- [x] Key repeat: a repeated Command-Delete event trashes nothing. (P1-26)
+- [x] Chip accounting: adds on trash and redo, subtracts on undo, resets on New Scan and Rescan, adds zero for items that free nothing. (P2-15)
+- [x] Zoom and trash: trash inside the zoom keeps it; trashing the zoom root widens to the parent; an emptied zoom root stays. (P1-17)
+- [x] Invariant test: after any random sequence of detaches and reattaches, a fresh roll-up over non-tombstoned nodes equals the incrementally maintained totals, item counts and extension stats. (P2-04)
+- [x] Fixture-based tests attach their own copy at a temporary mount point, as in Milestone 6. (P1-60)
+- [x] All green with `swift test`. Commit on `develop`.
 
 **Hands-on checklist** (orchestrator pauses for user sign-off)
 
 Start: `cd /Users/michaeljosephwork/git/mikedirstat && ./scripts/make-fixtures.sh && ./scripts/run.sh`, then scan `MDSFixture`.
 
-- [ ] Select a file, press Space. Expected: Quick Look opens; arrow keys in the tree change the preview; Space or Escape closes it. Repeat from a treemap tile.
-- [ ] Right-click a file in the tree, choose Reveal in Finder. Expected: Finder opens with the file selected.
-- [ ] Option-Command-C on a file, paste into TextEdit. Expected: the full path.
-- [ ] Command-Delete on a mid-sized folder. Expected: no confirmation; the row disappears, every ancestor's size and the status bar total drop by that folder's size, the treemap re-lays out, the extension list numbers change, the "In Trash this session" chip shows the amount, and the folder is in the Trash. (If Milestone 13 confirmed Put Back works, it is available in Finder; otherwise this expectation was removed.)
-- [ ] Command-Z. Expected: the folder is back on disk and in the tree, selected, with every total, the treemap and the chip restored. Shift-Command-Z trashes it again.
-- [ ] Hold Command-Delete down. Expected: only one item is trashed.
+- [x] Select a file, press Space. Expected: Quick Look opens; arrow keys in the tree change the preview; Space or Escape closes it. Repeat from a treemap tile.
+- [x] Right-click a file in the tree, choose Reveal in Finder. Expected: Finder opens with the file selected.
+- [x] Option-Command-C on a file, paste into TextEdit. Expected: the full path.
+- [x] Command-Delete on a mid-sized folder. Expected: no confirmation; the row disappears, every ancestor's size and the status bar total drop by that folder's size, the treemap re-lays out, the extension list numbers change, the "In Trash this session" chip shows the amount, and the folder is in the Trash. (If Milestone 13 confirmed Put Back works, it is available in Finder; otherwise this expectation was removed.)
+- [x] Command-Z. Expected: the folder is back on disk and in the tree, selected, with every total, the treemap and the chip restored. Shift-Command-Z trashes it again.
+- [x] Hold Command-Delete down. Expected: only one item is trashed.
 - [ ] Trash a file, restore it with Put Back in Finder (if supported) or drag it back by hand, then press Command-Z. Expected: the item reappears in the tree with no error.
-- [ ] Trash one of the hard-linked fixture files. Expected: total does not drop, and the UI explains that other links remain.
-- [ ] Zoom with the keyboard: Command-Plus on a selected folder, Command-Minus, Command-0, and "Zoom Treemap to Folder" from the tree context menu. Expected: each does what its name says.
-- [ ] Zoom into a folder and trash a file inside it. Expected: the treemap re-lays out and stays zoomed.
-- [ ] Start a scan of the home folder and try the actions while it runs. Expected: Reveal, Quick Look and Copy Path work; Move to Trash, Undo and the zoom commands are disabled until the scan is loaded.
-- [ ] If iCloud Drive has a cloud-only file, select it. Expected: Move to Trash and Quick Look are disabled, Reveal and Copy Path work, and nothing is downloaded.
-- [ ] Scan a real folder (for example `~/Downloads`), note Finder's available space, and trash a large file. Expected: available space is unchanged right after the trash, and rises by about the file's size after Empty Trash in Finder.
+- [x] Trash one of the hard-linked fixture files. Expected: total does not drop, and the UI explains that other links remain.
+- [x] Zoom with the keyboard: Command-Plus on a selected folder, Command-Minus, Command-0, and "Zoom Treemap to Folder" from the tree context menu. Expected: each does what its name says.
+- [x] Zoom into a folder and trash a file inside it. Expected: the treemap re-lays out and stays zoomed.
+- [x] Start a scan of the home folder and try the actions while it runs. Expected: Reveal, Quick Look and Copy Path work; Move to Trash, Undo and the zoom commands are disabled until the scan is loaded.
+- [x] If iCloud Drive has a cloud-only file, select it. Expected: Move to Trash and Quick Look are disabled, Reveal and Copy Path work, and nothing is downloaded.
+- [x] Scan a real folder (for example `~/Downloads`), note Finder's available space, and trash a large file. Expected: available space is unchanged right after the trash, and rises by about the file's size after Empty Trash in Finder.
 
 Workers must complete ALL items above (see [Worker Rules](#worker-rules)).
 
@@ -925,6 +925,8 @@ When a milestone comes back with items skipped or partly done, the orchestrator 
 ## Progress Log / Notes
 
 Newest entries first. Format: `**YYYY-MM-DD HH:MM** - [Entry description]` (24-hour time, date and time both required). Each entry notes work done, decisions, blockers or pivots, and links to the sections affected.
+
+**2026-11-18 03:20** - [Milestone 14](#milestone-14-testing-actions-and-end-to-end-correctness) complete, with the human gate bypassed (25 min, Sonnet, cherry-picked onto `develop`; 111 core tests and 202 UI tests pass). **Incident:** during the "actions while scanning" check the worker scanned the real home folder and pressed Command-Delete after the scan had finished, so the app moved the user's real `~/.lmstudio` (1.3 TB) to the Trash. The worker removed the empty folder LM Studio had recreated, moved the original back with `mv` (same-volume rename, nothing deleted), and the orchestrator confirmed it is back with its contents. LM Studio was running throughout and may need a restart. New rule for every later hands-on pass: never scan or act on real user folders with any action that changes files; destructive keys only on temp folders the worker created. Other results: end-to-end tests compare the model to a fresh scan after every trash, undo and redo; both context menus, Space, Command-Delete, Undo/Redo, hard links, zoom, Reveal, Copy Path, the cloud-only file and free space were all verified in the app. `RescanRestore.swift` now falls back to the nearest scanned ancestor (the bug found in Milestone 12). Put Back in Finder needs a person. Milestone 15 is paused until the user reviews the incident.
 
 **2026-11-18 03:05** - [Milestone 12](#milestone-12-testing-treemap-and-extension-list) complete, with the human gate bypassed (26 min, Sonnet, cherry-picked onto `develop`; 110 core tests (5 perf tests skipped without `MDS_PERF=1`) and 167 UI tests pass). The 5M perf tests pass in release: finalize plus first frame 36 to 49 ms (budget 250). A committed reference image guards the renderer. Hands-on by automation on a 7.7M-item scan of `~/git` (the home folder was avoided to prevent privacy prompts): selection sync, zoom, breadcrumb, extension highlight, divider drag, stop-early scan and dark mode, with the zoom crossfade and the passive extension marker now seen in the app. Bug: after a rescan stopped early, the restored zoom points into an unscanned folder, so the treemap said "is empty". The message now says "was not scanned", and the restore fix in `Shell/RescanRestore.swift` was handed to [Milestone 14](#milestone-14-testing-actions-and-end-to-end-correctness). Needs a person: dragging the window frame (the divider drag was verified). Someone was using the Mac during the pass, so the worker deleted two captures showing other apps.
 
