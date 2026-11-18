@@ -54,7 +54,7 @@ website/                 index.html (download page)
 
 ## Toolchain floor
 
-`swift-tools-version` is 6.0. Use no language or standard library feature newer than what the CI image compiles, even though the local toolchain is newer.
+`swift-tools-version` is 6.0. Use no language or standard library feature newer than Swift 6.0 provides, even though the local toolchain is newer, so the package keeps building on an older Xcode.
 
 ## Git
 
@@ -82,7 +82,7 @@ Day-to-day account is non-admin. `sudo` commands must be run as the admin accoun
 
 ## Release
 
-Signing and notarization run locally; CI only builds and tests. Publishing, pushing, creating the remote and `lymedeploy apply` need the user's say-so.
+There is no hosted CI: building, testing, signing, notarizing and publishing all run locally on the Mac. The GitHub repo is source hosting only. Publishing, pushing, creating the remote and `lymedeploy apply` need the user's say-so.
 
 ```bash
 ./scripts/make-dmg.sh                        # universal build, sign, notarize, staple -> dist/MikeDirStat-<v>-macos-universal.dmg
@@ -114,6 +114,6 @@ Signing and notarization run locally; CI only builds and tests. Publishing, push
 3. Grant the LymeDeploy agent's account write access to that folder (same as `C:\WebApps\Downloads\mikedown`).
 4. `lymedeploy apply -f deploy/deploy.yaml --dry-run`, read the diff, then run it without `--dry-run`.
 
-**CI** (`.github/workflows/ci.yml`): `swift build` and `swift test` on `macos-15` for pushes and PRs to `develop` and `main`; superseded runs are cancelled. It builds the scanner fixture images first (`hdiutil`, no sudo; if that step fails the fixture tests skip with a message). It never sets `MDS_PERF` and does not run Thread Sanitizer; both run locally and at M17. No secrets or signing. macOS runner minutes are the expensive kind: the GitHub docs list standard macOS at \$0.062 per minute (about ten times Linux) as of 2026-11-18, so keep the workflow short. A `macos-15` (arm64) image is still offered, so there is no OS gap; the CI toolchain is whatever Xcode that image ships.
+**No CI** (decided 2026-11-18): do not add `.github/workflows`. Before a release, run `swift test` locally (with `./scripts/make-fixtures.sh` first so the fixture tests run), plus the `MDS_PERF=1` suite and Thread Sanitizer as Milestone 17 lists.
 
 **Remote:** ask the user before creating a remote or pushing. When told to, the remote is a private GitHub repo named `mikedirstat`. Until then, commit locally on `develop` only.
