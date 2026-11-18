@@ -26,7 +26,7 @@ public struct CushionParams: Sendable {
     public var contrast: Float { brightness / 0.6 }
 }
 
-/// Extension colors: extensions ranked by total bytes, cycling a WinDirStat-style palette.
+/// Extension colors: a WinDirStat-style palette over the frozen palette slots.
 public struct TreemapPalette: Sendable {
     /// RGB in 0...255, one entry per extension ID.
     public var colors: [SIMD3<Float>]
@@ -57,22 +57,15 @@ public struct TreemapPalette: Sendable {
         return r
     }
 
-    /// Ranks extensions by total file bytes and assigns palette colors in rank order.
+    /// Colors from the tree's frozen palette slots (P1-55): the top extensions by bytes get
+    /// their own color, every other extension shares the last one. A tree that has not been
+    /// finalized gets slots computed on the fly.
     public init(tree: FileTree) {
-        var totals = [UInt64](repeating: 0, count: tree.extensions.count)
-        tree.ext.withUnsafeBufferPointer { ext in
-            tree.size.withUnsafeBufferPointer { size in
-                tree.flags.withUnsafeBufferPointer { flags in
-                    for i in 0 ..< tree.count where flags[i] & FileTree.directoryFlag == 0 {
-                        totals[Int(ext[i])] &+= size[i]
-                    }
-                }
-            }
-        }
-        let ranked = totals.indices.sorted { totals[$0] > totals[$1] || (totals[$0] == totals[$1] && $0 < $1) }
-        var colors = [SIMD3<Float>](repeating: TreemapPalette.bright([200, 200, 200]), count: tree.extensions.count)
-        for (rank, e) in ranked.enumerated() {
-            colors[e] = TreemapPalette.bright(TreemapPalette.base[rank % TreemapPalette.base.count])
+        let stats = tree.extensionStats ?? ExtensionStats(tree: tree)
+        let count = max(tree.extensionTable.count, stats.paletteSlot.count)
+        var colors = [SIMD3<Float>](repeating: TreemapPalette.bright(TreemapPalette.base[TreemapPalette.base.count - 1]), count: count)
+        for (e, slot) in stats.paletteSlot.enumerated() {
+            colors[e] = TreemapPalette.bright(TreemapPalette.base[min(Int(slot), TreemapPalette.base.count - 1)])
         }
         self.colors = colors
     }

@@ -175,7 +175,7 @@ public enum SyntheticTree {
             return nameBuf[0 ..< n]
         }
 
-        var tree = FileTree(rootName: "synthetic", extensions: extensionNames, reserveNodes: nodes, reserveNameBytes: nodes * 14)
+        let tree = FileTree(rootName: "synthetic", extensions: extensionNames, reserveNodes: nodes, reserveNameBytes: nodes * 14)
         var stats = Stats()
         var hugePlan = hugeFolderFractions(nodes: nodes).map { max(Int(Double(nodes) * $0), 1) }
         let hugeAt = [20, 200, 2_000, 5_000]

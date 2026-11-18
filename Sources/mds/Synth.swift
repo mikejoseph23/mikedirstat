@@ -24,6 +24,7 @@ extension MDS {
             print("| Nodes | Generate ms | Dirs | Files | Max depth | Max children | 100k+ folders | Extensions | Total GB |")
             print("|---|---|---|---|---|---|---|---|---|")
             var memRows: [String] = []
+            var finalizeRows: [String] = []
             var orderRows: [String] = []
             var depthRows: [String] = []
             for n in counts {
@@ -61,6 +62,8 @@ extension MDS {
                         print("  .\(tree.extensions[e]): \(totals[e] / 1_000_000_000) GB, \(counts[e]) files")
                     }
                 }
+                let ft = tree.finalize()
+                finalizeRows.append("| \(Spike.label(n)) | \(Spike.f(ft.total)) | \(Spike.f(ft.hardLinks)) | \(Spike.f(ft.sizeOrder)) | \(Spike.f(ft.extensionStats)) |")
                 let hist = stats.depthHistogram.enumerated().filter { $0.offset % 5 == 0 || $0.offset == stats.maxDepth }
                     .map { "d\($0.offset):\($0.element)" }.joined(separator: " ")
                 depthRows.append("- \(Spike.label(n)): \(hist)")
@@ -73,6 +76,10 @@ extension MDS {
             print("| Nodes | Parallel | Serial |")
             print("|---|---|---|")
             orderRows.forEach { print($0) }
+            print("\n## Production finalize (FileTree.finalize), ms\n")
+            print("| Nodes | Total | Hard links | sizeOrder | Extension stats |")
+            print("|---|---|---|---|---|")
+            finalizeRows.forEach { print($0) }
             print("\n## Depth histogram (every 5th level)\n")
             depthRows.forEach { print($0) }
         }

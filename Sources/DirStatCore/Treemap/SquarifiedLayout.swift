@@ -60,6 +60,9 @@ public struct TreemapLayout: Sendable {
     public var root: NodeID
     public var minArea: Double
     public var stats: LayoutStats
+    /// True when the read token was cancelled mid-layout; the result is partial and must be
+    /// discarded (P2-02).
+    public var wasCancelled = false
 }
 
 /// Squarified treemap (Bruls, Huizing, van Wijk) over `FileTree`, child order from `SizeOrder`.
@@ -75,12 +78,14 @@ public enum SquarifiedLayout {
     /// in a fixed order, so the result is identical to the serial layout.
     public static func layout(
         tree: FileTree, order: SizeOrder, root: NodeID, width: Int, height: Int,
-        minArea: Double = 1.0, cushion: CushionParams = CushionParams(), parallel: Bool = true
+        minArea: Double = 1.0, cushion: CushionParams = CushionParams(), parallel: Bool = true,
+        token: ReadToken? = nil
     ) -> TreemapLayout {
         var result = TreemapLayout(rects: [], width: width, height: height, root: root, minArea: minArea, stats: LayoutStats())
         guard tree.size[Int(root)] > 0 || !tree.isDirectory(root) else { return result }
         withContext(tree: tree, order: order) { ctx in
             var engine = Engine(ctx: ctx, minArea: minArea, scale: cushion.scaleFactor)
+            engine.token = token
             engine.layoutRoot = root
             if parallel { engine.splitArea = Double(width * height) / 512 }
             engine.place(root, 0, 0, Double(width), Double(height), SIMD4<Double>(repeating: 0), cushion.height)
@@ -97,6 +102,7 @@ public enum SquarifiedLayout {
                 parallelFor(tasks.count) { i in
                     let t = tasks[i]
                     var sub = Engine(ctx: ctx, minArea: minArea, scale: cushion.scaleFactor)
+                    sub.token = token
                     sub.place(t.node, t.x, t.y, t.w, t.h, t.surface, t.ridge)
                     parts[i] = sub
                 }
@@ -113,6 +119,7 @@ public enum SquarifiedLayout {
             result.rects = rects
             result.stats = stats
         }
+        if let token, token.isCancelled { result.wasCancelled = true }
         return result
     }
 
@@ -141,8 +148,13 @@ public enum SquarifiedLayout {
         let order: UnsafePointer<UInt32>
         let first: UnsafePointer<UInt32>
         let count: UnsafePointer<UInt32>
-        let flags: UnsafePointer<UInt8>
+        let flags: UnsafePointer<UInt16>
         let ext: UnsafePointer<UInt16>
+
+        /// Counted size, zero for a tombstone (tombstones sort last in `sizeOrder`, P2-04).
+        @inline(__always) func live(_ n: UInt32) -> Double {
+            flags[Int(n)] & NodeFlags.tombstone.rawValue != 0 ? 0 : Double(size[Int(n)])
+        }
     }
 
     static func withContext(tree: FileTree, order: SizeOrder, _ body: (Context) -> Void) {
@@ -189,6 +201,7 @@ public enum SquarifiedLayout {
         var rects: [TreemapRect] = []
         var stats = LayoutStats()
         var layoutRoot: UInt32 = .max
+        var token: ReadToken?
         /// When > 0, folders at or below this area are deferred into `tasks` instead of descended.
         var splitArea: Double = 0
         var tasks: [Task] = []
@@ -254,6 +267,7 @@ public enum SquarifiedLayout {
                 emit(node, x, y, w, h, s, representativeExt(c, node), .culledFolder)
                 return
             }
+            if let t = token, t.isCancelled { return }
             stats.foldersDescended += 1
             let childRidge = ridge * scale
             let base = Int(c.first[n])
@@ -262,7 +276,7 @@ public enum SquarifiedLayout {
             var i = 0
             while i < childTotal {
                 let ci = c.order[base + i]
-                let si = Double(c.size[Int(ci)])
+                let si = c.live(ci)
                 if si <= 0 || rw <= 0 || rh <= 0 || remaining <= 0 { break }
                 let scale = rw * rh / remaining
                 if si * scale < minArea {
@@ -276,7 +290,7 @@ public enum SquarifiedLayout {
                 var j = i + 1
                 var worstSoFar = SquarifiedLayout.worst(maxS: si, minS: si, sum: si, side: side, scale: scale)
                 while j < childTotal {
-                    let sj = Double(c.size[Int(c.order[base + j])])
+                    let sj = c.live(c.order[base + j])
                     if sj <= 0 { break }
                     let next = SquarifiedLayout.worst(maxS: si, minS: sj, sum: rowSum + sj, side: side, scale: scale)
                     if next > worstSoFar { break }
@@ -314,7 +328,7 @@ public enum SquarifiedLayout {
         var remaining = Double(c.size[n])
         var i = 0
         while i < childTotal {
-            let si = Double(c.size[Int(c.order[base + i])])
+            let si = c.live(c.order[base + i])
             if si <= 0 || rw <= 0 || rh <= 0 || remaining <= 0 { break }
             let scale = rw * rh / remaining
             let side = min(rw, rh)
@@ -322,7 +336,7 @@ public enum SquarifiedLayout {
             var j = i + 1
             var worstSoFar = worst(maxS: si, minS: si, sum: si, side: side, scale: scale)
             while j < childTotal {
-                let sj = Double(c.size[Int(c.order[base + j])])
+                let sj = c.live(c.order[base + j])
                 if sj <= 0 { break }
                 let next = worst(maxS: si, minS: sj, sum: rowSum + sj, side: side, scale: scale)
                 if next > worstSoFar { break }

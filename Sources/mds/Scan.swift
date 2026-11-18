@@ -3,12 +3,13 @@ import DirStatCore
 import Foundation
 
 extension MDS {
-    /// Milestone 2 spike commands. `mds scan <path>` runs the default `run` subcommand.
+    /// `mds scan <path>` runs the production scanner (default `run` subcommand). The other
+    /// subcommands are the Milestone 2 spike's prototype scanners and probes.
     struct Scan: ParsableCommand {
         static let configuration = CommandConfiguration(
             commandName: "scan",
-            abstract: "Scan a directory tree and report totals (M2 spike: prototype scanners and probes).",
-            subcommands: [ScanRun.self, ScanCompare.self, ScanBench.self, ScanProbe.self, ScanErrno.self,
+            abstract: "Scan a directory tree with the production scanner; spike engines and probes as subcommands.",
+            subcommands: [ScanRun.self, ScanSpike.self, ScanCompare.self, ScanBench.self, ScanProbe.self, ScanErrno.self,
                           ScanDataless.self, ScanNoMaterialize.self, ScanMounts.self, ScanFallback.self],
             defaultSubcommand: ScanRun.self
         )
@@ -93,8 +94,8 @@ func printSummary(_ r: SpikeScanResult) {
 }
 
 extension MDS.Scan {
-    struct ScanRun: ParsableCommand {
-        static let configuration = CommandConfiguration(commandName: "run", abstract: "Scan one root with a prototype engine.")
+    struct ScanSpike: ParsableCommand {
+        static let configuration = CommandConfiguration(commandName: "spike", abstract: "Scan one root with a prototype (M2 spike) engine.")
         @Argument var path: String
         @OptionGroup var eng: EngineOptions
         @Flag(help: "Print every entry.") var dump = false

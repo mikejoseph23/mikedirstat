@@ -12,8 +12,8 @@ final class TreemapSpikeTests: XCTestCase {
         let (a, _) = SyntheticTree.make(nodes: 5_000, seed: 3)
         let (b, _) = SyntheticTree.make(nodes: 5_000, seed: 3)
         XCTAssertEqual(a.count, 5_000)
-        XCTAssertEqual(a.size, b.size)
-        XCTAssertEqual(a.nameArena, b.nameArena)
+        XCTAssertEqual(Array(a.size), Array(b.size))
+        XCTAssertEqual(Array(a.nameArena), Array(b.nameArena))
     }
 
     func testChildBlocksAreContiguousAndTotalsRollUp() {
@@ -54,9 +54,13 @@ final class TreemapSpikeTests: XCTestCase {
         let sizes = (0 ..< n).map { _ in UInt64(rng.below(5_000)) }  // many ties
         var a = (0 ..< n).map(UInt32.init).shuffled(using: &rng)
         var b = a
+        let flags = [UInt16](repeating: 0, count: n)
         sizes.withUnsafeBufferPointer { sz in
-            a.withUnsafeMutableBufferPointer { SizeOrder.sortGroup($0.baseAddress!, n, sz.baseAddress!) }
-            b.withUnsafeMutableBufferPointer { SizeOrder.sortGroupParallel($0.baseAddress!, n, sz.baseAddress!, parallel: true) }
+            flags.withUnsafeBufferPointer { fl in
+                let key = SizeOrder.SortKey(sizes: sz.baseAddress!, flags: fl.baseAddress!)
+                a.withUnsafeMutableBufferPointer { SizeOrder.sortGroup($0.baseAddress!, n, key) }
+                b.withUnsafeMutableBufferPointer { SizeOrder.sortGroupParallel($0.baseAddress!, n, key, parallel: true) }
+            }
         }
         XCTAssertEqual(a, b)
     }
