@@ -4,45 +4,201 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MikeDirStat for macOS</title>
-<meta name="description" content="MikeDirStat shows what is taking up space on your Mac: a folder tree, a treemap and a file type list, side by side.">
+<meta name="description" content="MikeDirStat shows what is taking up space on your Mac: a folder tree, a treemap and a file type list for one scan, side by side.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #ffffff; --fg: #1d1d1f; --muted: #6e6e73; --accent: #0a66d9; --accent-fg: #ffffff; --panel: #f3f3f5; --line: #d7d7dc; }
+  :root {
+    --paper: #eef1f4;
+    --sheet: #ffffff;
+    --ink: #14181d;
+    --muted: #556070;
+    --rule: #cfd5dc;
+    --accent: #2453c4;
+    --accent-ink: #ffffff;
+    /* the app's treemap palette, used only where it means a file type */
+    --t1: #3b46c9; --t2: #d9534f; --t3: #2f9e44; --t4: #c2a100; --t5: #b02fb0; --t6: #129fb0; --t7: #8a8f98;
+    --display: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --text: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #161618; --fg: #f2f2f4; --muted: #9a9aa2; --accent: #4c9bff; --accent-fg: #07101c; --panel: #232327; --line: #38383e; }
+    :root {
+      --paper: #101317; --sheet: #181c22; --ink: #e8ecf0; --muted: #9aa4b0; --rule: #2b323b;
+      --accent: #7196ff; --accent-ink: #0b1430;
+      --t1: #6b74ff; --t2: #ff7a75; --t3: #52c46a; --t4: #e6c534; --t5: #d65ad6; --t6: #35c2d4; --t7: #8d939c;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 56px 20px 72px; }
-  h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 8px; }
-  .lede { color: var(--muted); margin: 0 0 32px; }
-  .shot { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 0.95rem; overflow: hidden; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .download { margin: 32px 0 8px; }
-  .button { display: inline-block; padding: 14px 28px; background: var(--accent); color: var(--accent-fg); border-radius: 10px; font-weight: 600; text-decoration: none; }
-  .button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
-  .meta { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }
-  .meta code { font-size: 0.8rem; word-break: break-all; }
-  ul { padding-left: 1.2em; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--text); }
+  a { color: var(--accent); }
+  a:focus-visible, .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .prose { max-width: 64ch; }
+
+  /* hero */
+  header { padding: 72px 0 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 1.05rem/1 var(--display); margin: 0 0 56px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 5px; overflow: hidden; display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: 3fr 2fr; gap: 1.5px; background: var(--paper); }
+  .brand-mark i:nth-child(1) { background: var(--t1); grid-row: span 2; }
+  .brand-mark i:nth-child(2) { background: var(--t2); }
+  .brand-mark i:nth-child(3) { background: var(--t3); }
+  h1 { font: 800 clamp(2.6rem, 7vw, 5.2rem)/0.98 var(--display); letter-spacing: -0.035em; margin: 0 0 24px; max-width: 13ch; }
+  .lede { font-size: 1.25rem; line-height: 1.5; color: var(--muted); margin: 0 0 36px; max-width: 46ch; }
+
+  /* the one moving thing: a disk bar that fills like a scan, then holds */
+  .diskbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--rule); margin: 0 0 40px; max-width: 640px; }
+  .diskbar span { display: block; height: 100%; transform-origin: left; animation: fill 1.6s cubic-bezier(.2,.7,.2,1) both; }
+  .diskbar span + span { box-shadow: inset 1.5px 0 0 var(--paper); }
+  .diskbar span:nth-child(1) { flex: 31; background: var(--t1); animation-delay: .05s; }
+  .diskbar span:nth-child(2) { flex: 19; background: var(--t2); animation-delay: .25s; }
+  .diskbar span:nth-child(3) { flex: 14; background: var(--t3); animation-delay: .45s; }
+  .diskbar span:nth-child(4) { flex: 9;  background: var(--t4); animation-delay: .6s; }
+  .diskbar span:nth-child(5) { flex: 6;  background: var(--t5); animation-delay: .72s; }
+  .diskbar span:nth-child(6) { flex: 5;  background: var(--t6); animation-delay: .82s; }
+  .diskbar span:nth-child(7) { flex: 9;  background: var(--t7); animation-delay: .9s; }
+  .diskbar span:nth-child(8) { flex: 7;  background: transparent; box-shadow: none; animation: none; }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .diskbar span { animation: none; } }
+
+  .download { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin: 0 0 8px; }
+  .button { display: inline-block; padding: 15px 26px; background: var(--accent); color: var(--accent-ink); border-radius: 10px; font: 700 1.05rem/1 var(--display); text-decoration: none; }
+  .button:hover { filter: brightness(1.08); }
+  .reqs { color: var(--muted); font-size: 0.95rem; margin: 0; }
+
+  figure.shot { margin: 64px 0 0; }
+  .shot-frame { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(20, 30, 50, .35); aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .shot-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+
+  /* sections */
+  section { padding: 96px 0 0; }
+  h2 { font: 700 clamp(1.7rem, 3.4vw, 2.4rem)/1.1 var(--display); letter-spacing: -0.02em; margin: 0 0 16px; max-width: 24ch; }
+  section > .wrap > p, .pair p { color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .pair p { max-width: 46ch; }
+
+  .views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 40px; }
+  .views h3 { font: 700 1.15rem/1.2 var(--display); margin: 0 0 8px; padding-top: 14px; border-top: 4px solid var(--c); }
+  .views p { margin: 0; color: var(--muted); }
+
+  .facts { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; }
+  .facts li { padding: 16px 0; border-top: 1px solid var(--rule); }
+  .facts strong { display: block; font: 700 1.05rem/1.3 var(--display); margin-bottom: 2px; }
+  .facts span { color: var(--muted); }
+
+  .figure-num { color: var(--accent); font: 800 clamp(3rem, 7vw, 4.8rem)/1 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin: 24px 0 8px; }
+
+  ol.steps { padding: 0; margin: 32px 0 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  ol.steps li { counter-increment: s; }
+  ol.steps li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); font: 700 1rem/1 var(--display); margin-bottom: 14px; }
+  ol.steps strong { display: block; font: 700 1.1rem/1.3 var(--display); margin-bottom: 4px; }
+  ol.steps span { color: var(--muted); }
+
+  footer { margin-top: 112px; padding: 32px 0 48px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+  footer p { margin: 0 0 8px; }
+  footer code { font-size: 0.82rem; word-break: break-all; color: var(--ink); }
+
+  @media (max-width: 820px) {
+    header { padding-top: 40px; }
+    .brand { margin-bottom: 36px; }
+    .views, ol.steps, .pair { grid-template-columns: 1fr; gap: 28px; }
+    .pair { gap: 72px; }
+    .facts { grid-template-columns: 1fr; }
+    section { padding-top: 72px; }
+    figure.shot { margin-top: 44px; }
+    .wrap { padding: 0 16px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>MikeDirStat</h1>
-  <p class="lede">See what is taking up space on your Mac. A folder tree, a treemap and a file type list, side by side.</p>
-
-  <div class="shot" role="img" aria-label="MikeDirStat window">{{SCREENSHOT}}</div>
-
-  <div class="download">
-    <a class="button" id="download" href="{{DMG_FILE}}" data-bytes="{{DMG_BYTES}}">Download MikeDirStat {{VERSION}}</a>
-    <p class="meta">Version {{VERSION}} &middot; {{DMG_SIZE_HUMAN}} &middot; macOS {{MIN_MACOS}} or later &middot; Apple silicon and Intel</p>
-    <p class="meta">SHA-256 <code id="sha256">{{DMG_SHA256}}</code></p>
+<header>
+  <div class="wrap">
+    <p class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>MikeDirStat</p>
+    <h1>See where your disk space went.</h1>
+    <p class="lede">MikeDirStat scans a folder or a whole drive and shows the result three ways at once: a folder tree sorted by size, a treemap where every file is a block, and a list of file types.</p>
+    <div class="diskbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="download">
+      <a class="button" id="download" href="{{DMG_FILE}}" data-bytes="{{DMG_BYTES}}">Download MikeDirStat {{VERSION}}</a>
+      <p class="reqs">{{DMG_SIZE_HUMAN}} disk image for macOS {{MIN_MACOS}} or later, Apple silicon and Intel.</p>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame">{{SCREENSHOT}}</div>
+    </figure>
   </div>
+</header>
 
-  <ul>
-    <li>Open the disk image and drag MikeDirStat to Applications.</li>
-    <li>For a complete scan, grant it Full Disk Access in System Settings, Privacy and Security.</li>
-    <li>Intel builds are lightly tested.</li>
-  </ul>
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Three views of one scan</h2>
+      <p class="prose">Select something in any view and the other two follow, so a big block in the treemap is one click from its folder and its file type.</p>
+      <div class="views">
+        <div style="--c: var(--t1)">
+          <h3>Folder tree</h3>
+          <p>Every folder with its size, item count and share of its parent, largest first. It fills in while the scan is still running.</p>
+        </div>
+        <div style="--c: var(--t2)">
+          <h3>Treemap</h3>
+          <p>Each file is a shaded block sized by what it takes on disk. Double-click a folder to zoom in, and use the breadcrumb to come back out.</p>
+        </div>
+        <div style="--c: var(--t3)">
+          <h3>File types</h3>
+          <p>Totals by extension, with the treemap's colors. Pick one to light up every file of that type.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Sizes that match the disk</h2>
+      <p class="prose">The numbers are what files really take up, so the totals agree with <code>du</code> and with what you get back when you delete something.</p>
+      <ul class="facts">
+        <li><strong>Space on disk, not file length</strong><span>Sparse and compressed files count what they actually use.</span></li>
+        <li><strong>Hard links counted once</strong><span>A file with three names is not counted three times.</span></li>
+        <li><strong>Symbolic links not followed</strong><span>A link to another drive never inflates this one.</span></li>
+        <li><strong>iCloud files left in the cloud</strong><span>Scanning never downloads anything. Cloud-only files are marked.</span></li>
+        <li><strong>Clones flagged</strong><span>APFS copies that share storage are marked, so you know deleting one may free less.</span></li>
+        <li><strong>Gaps shown, not hidden</strong><span>Folders it could not read and stopped scans are marked as incomplete.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pair">
+      <div>
+        <h2>Fast on big folders</h2>
+        <div class="figure-num">25 seconds</div>
+        <p>That is a full scan of a 7-million-file home folder on an M3 Ultra, about five times faster than <code>du</code>. Stop a scan at any point and keep what it has found.</p>
+      </div>
+      <div>
+        <h2>Clean up with an undo</h2>
+        <p>Move to Trash removes the item and updates every total right away. Command-Z puts it back.</p>
+        <p>Quick Look, Reveal in Finder and Copy Path work from the tree and the treemap, with the same shortcuts as Finder.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Install</h2>
+      <ol class="steps">
+        <li><strong>Drag it to Applications</strong><span>Open the disk image and drag MikeDirStat into the Applications folder.</span></li>
+        <li><strong>Allow Full Disk Access</strong><span>On first launch it shows you where to turn this on in System Settings, so a scan can read every folder.</span></li>
+        <li><strong>Updates come to you</strong><span>New versions are offered inside the app. You can also choose Check for Updates in the MikeDirStat menu.</span></li>
+      </ol>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <p>MikeDirStat {{VERSION}} for macOS {{MIN_MACOS}} or later. Intel Macs are supported but less tested.</p>
+    <p>SHA-256 of the disk image: <code id="sha256">{{DMG_SHA256}}</code></p>
+    <p>&copy; Interapp Development, Inc.</p>
+  </div>
+</footer>
 </body>
 </html>
