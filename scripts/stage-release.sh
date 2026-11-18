@@ -5,6 +5,7 @@
 #   index.html                                   website/index.html with version, filename, size, SHA-256 stamped
 #   web.config                                   deploy/web.config, unchanged
 #   screenshot.png                               only if website/screenshot.png exists
+#   favicon.png, apple-touch-icon.png            required (scripts/make-favicons.swift draws them)
 #
 # Then verifies the staged folder: the page's download link points at the staged
 # DMG, and the size and SHA-256 on the page match the DMG's bytes. Also refuses
@@ -72,6 +73,10 @@ cp "$SRC_DMG" "$UPLOAD_DIR/$DMG_FILE"
 cp deploy/web.config "$UPLOAD_DIR/web.config"
 HAS_SHOT=0
 if [[ -f website/screenshot.png ]]; then cp website/screenshot.png "$UPLOAD_DIR/screenshot.png"; HAS_SHOT=1; fi
+for ICON in favicon.png apple-touch-icon.png; do
+    [[ -f "website/$ICON" ]] || die "website/$ICON not found (swift scripts/make-favicons.swift <1024px app icon png> website)."
+    cp "website/$ICON" "$UPLOAD_DIR/$ICON"
+done
 
 STAGED_DMG="$UPLOAD_DIR/$DMG_FILE"
 DMG_BYTES="$(size_of "$STAGED_DMG")"
@@ -124,7 +129,7 @@ up, dmg_file, version = e['UPLOAD'], e['DMG_FILE'], e['VERSION']
 fail = lambda m: sys.exit('ERROR: ' + m)
 
 names = sorted(os.listdir(up))
-allowed = {dmg_file, 'appcast.xml', 'index.html', 'web.config', 'screenshot.png'}
+allowed = {dmg_file, 'appcast.xml', 'index.html', 'web.config', 'screenshot.png', 'favicon.png', 'apple-touch-icon.png'}
 if not {dmg_file, 'appcast.xml', 'index.html', 'web.config'} <= set(names) or set(names) - allowed:
     fail(f'staged folder has {names}; expected {sorted(allowed)} (screenshot.png optional)')
 

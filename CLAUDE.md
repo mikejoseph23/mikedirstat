@@ -106,7 +106,8 @@ There is no hosted CI: building, testing, signing, notarizing and publishing all
 - Public path assumed: `https://www.iadev.net/mikedirstat/`. One value in `scripts/release-common.sh` (`PUBLIC_BASE_URL`, `APEX_BASE_URL`) plus the URLs in `deploy/deploy.yaml`.
 - `website/index.html` is the single source for the page (placeholders stamped by `stage-release.sh`). `deploy/web.config` stays comment-free with no `mimeMap` (`.dmg` is mapped at the site level; a duplicate returns 500 for the whole folder).
 - **Published:** 1.0.0 (build 2) on 2026-11-18 (0.1.0 build 1 earlier the same day). The next release must be 1.0.1 (build 3) or later.
-- `screenshot.png` is cached by Cloudflare for 4 hours (page and appcast are `DYNAMIC`); replacing the screenshot needs a purge or a new file name.
+- Page-only update for an already published version: re-run `stage-release.sh`, then `pack-for-lymedeploy.sh --package-version <v>-site.<N>` (the feed refuses a changed package under a version it already has). Favicons come from the app icon: `swift scripts/make-favicons.swift <icon_512x512@2x.png from iconutil -c iconset> website`.
+- Images (`screenshot.png`, `favicon.png`, `apple-touch-icon.png`) are cached by Cloudflare for 4 hours (page and appcast are `DYNAMIC`); replacing one needs a purge or a new file name.
 - The Cloudflare purge step in `deploy.yaml` is disabled. After the first publish run `curl -sI https://www.iadev.net/mikedirstat/ | grep -i -E 'cf-cache-status|cache-control'`: `DYNAMIC` means no purge needed; `HIT` or a stale page means enable it (steps are in the `deploy.yaml` comments).
 
 **One-time server setup before the first publish** (admin steps for the user; the server has no inbound SSH):

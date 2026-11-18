@@ -20,7 +20,11 @@
 #   --out DIR            Where the .nupkg goes (default: dist)
 #   --project SLUG       LymeDeploy project (default: mikedirstat-downloads)
 #   --environment ENV    Environment (default: Production)
-#   --release-version V  LymeDeploy release version (default: <v>). Use e.g.
+#   --package-version P  Package version (default: <v>). To republish the page or
+#                        its images for an already published app version, use
+#                        <v>-site.<N>: the feed never takes a changed package
+#                        under a version it already has.
+#   --release-version V  LymeDeploy release version (default: the package version). Use e.g.
 #                        0.1.0-r2 to cut a new release of the same package, the
 #                        only way a deployment picks up variables added later.
 #   --from-pack | --from-push | --from-release | --from-deploy
@@ -39,7 +43,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/release-common.sh"
 
 VERSION=""; UPLOAD=""; OUT_DIR=""; PROJECT="$LYMEDEPLOY_PROJECT"; ENVIRONMENT="Production"
-RELEASE_VERSION=""; START_AT="pack"; DRY_RUN=0; WAIT_MIN=15
+PKG_VERSION=""; RELEASE_VERSION=""; START_AT="pack"; DRY_RUN=0; WAIT_MIN=15
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --version) VERSION="$2"; shift 2 ;;
@@ -47,6 +51,7 @@ while [[ $# -gt 0 ]]; do
         --out) OUT_DIR="$2"; shift 2 ;;
         --project) PROJECT="$2"; shift 2 ;;
         --environment) ENVIRONMENT="$2"; shift 2 ;;
+        --package-version) PKG_VERSION="$2"; shift 2 ;;
         --release-version) RELEASE_VERSION="$2"; shift 2 ;;
         --from-pack) START_AT="pack"; shift ;;
         --from-push) START_AT="push"; shift ;;
@@ -63,8 +68,10 @@ done
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version '$VERSION' is not x.y.z."
 [[ -z "$UPLOAD" ]] && UPLOAD="$UPLOAD_DIR"
 [[ -z "$OUT_DIR" ]] && OUT_DIR="$DIST_DIR"
-[[ -z "$RELEASE_VERSION" ]] && RELEASE_VERSION="$VERSION"
-NUPKG="$OUT_DIR/$PACKAGE_ID.$VERSION.nupkg"
+[[ -z "$PKG_VERSION" ]] && PKG_VERSION="$VERSION"
+[[ "$PKG_VERSION" =~ ^${VERSION//./\\.}(-[0-9A-Za-z.]+)?$ ]] || die "package version '$PKG_VERSION' must be $VERSION or $VERSION-<suffix> (e.g. $VERSION-site.1)."
+[[ -z "$RELEASE_VERSION" ]] && RELEASE_VERSION="$PKG_VERSION"
+NUPKG="$OUT_DIR/$PACKAGE_ID.$PKG_VERSION.nupkg"
 DMG_FILE="$(dmg_filename "$VERSION")"
 
 step_index() { case "$1" in pack) echo 1 ;; push) echo 2 ;; release) echo 3 ;; deploy) echo 4 ;; esac; }
@@ -72,7 +79,7 @@ should_run() { [[ "$(step_index "$1")" -ge "$(step_index "$START_AT")" ]]; }
 resume_hint() {
     echo "" >&2
     echo "  Resume from this step once it is fixed:" >&2
-    echo "    $0 --version $VERSION${RELEASE_VERSION:+ --release-version $RELEASE_VERSION} --from-$1" >&2
+    echo "    $0 --version $VERSION --package-version $PKG_VERSION --release-version $RELEASE_VERSION --from-$1" >&2
     echo "" >&2
 }
 
@@ -111,7 +118,7 @@ hr
 echo "  Publishing $PRODUCT $VERSION through LymeDeploy"
 hr
 say "staged     $UPLOAD"
-say "package    $PACKAGE_ID $VERSION  ->  $NUPKG"
+say "package    $PACKAGE_ID $PKG_VERSION  ->  $NUPKG"
 say "project    $PROJECT  ->  $ENVIRONMENT   (release $RELEASE_VERSION)"
 say "public     $PUBLIC_BASE_URL"
 say "CLI        $CLI"
@@ -127,11 +134,12 @@ if should_run pack; then
     # A .nupkg is a zip with a .nuspec; LymeDeploy reads the identity from the
     # .nuspec and publishes the archive root into the target folder. Stored, not
     # deflated: the DMG is already compressed.
-    PACKAGE_ID="$PACKAGE_ID" VERSION="$VERSION" SRC="$UPLOAD" NUPKG="$NUPKG" DMG_FILE="$DMG_FILE" \
+    PACKAGE_ID="$PACKAGE_ID" VERSION="$VERSION" PKG_VERSION="$PKG_VERSION" SRC="$UPLOAD" NUPKG="$NUPKG" DMG_FILE="$DMG_FILE" \
     BASE_URL="$PUBLIC_BASE_URL" python3 -I - <<'PYEOF' || { resume_hint pack; exit 1; }
 import hashlib, os, re, sys, zipfile
 e = os.environ
 pid, ver, src, out, dmg = e['PACKAGE_ID'], e['VERSION'], e['SRC'], e['NUPKG'], e['DMG_FILE']
+pkgver = e['PKG_VERSION']
 
 # The staged folder must be complete and flat.
 names = sorted(n for n in os.listdir(src) if n != '.DS_Store')
@@ -139,7 +147,7 @@ for n in names:
     if os.path.isdir(os.path.join(src, n)):
         raise SystemExit(f'ERROR: {src} has subfolder {n}; the staged folder is flat.')
 required = {dmg, 'appcast.xml', 'index.html', 'web.config'}
-allowed = required | {'screenshot.png'}
+allowed = required | {'screenshot.png', 'favicon.png', 'apple-touch-icon.png'}
 if not required <= set(names):
     raise SystemExit(f'ERROR: {src} is missing {sorted(required - set(names))}. Run stage-release.sh.')
 if set(names) - allowed:
@@ -183,7 +191,7 @@ nuspec = f'''<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>{pid}</id>
-    <version>{ver}</version>
+    <version>{pkgver}</version>
     <authors>Interapp Development, Inc.</authors>
     <description>MikeDirStat {ver}, published to {e['BASE_URL']} by LymeDeploy.</description>
   </metadata>
@@ -215,7 +223,7 @@ with zipfile.ZipFile(out) as z:
         raise SystemExit(f'ERROR: package contents differ from {src}.')
     if hashlib.sha256(z.read(dmg)).hexdigest() != sha:
         raise SystemExit('ERROR: the DMG inside the package differs from the staged DMG.')
-    if not re.search(rf'<id>{re.escape(pid)}</id>\s*<version>{re.escape(ver)}</version>', z.read(f'{pid}.nuspec').decode()):
+    if not re.search(rf'<id>{re.escape(pid)}</id>\s*<version>{re.escape(pkgver)}</version>', z.read(f'{pid}.nuspec').decode()):
         raise SystemExit('ERROR: nuspec id/version wrong.')
     print(f'  packed {len(infos)} files, {sum(want.values())/1048576:.1f} MB, verified:')
     for n in sorted(infos):
@@ -226,7 +234,7 @@ fi
 
 # ---- 2. Push ----------------------------------------------------------------------
 if should_run push; then
-    step "2. Push $PACKAGE_ID $VERSION to the LymeDeploy feed"
+    step "2. Push $PACKAGE_ID $PKG_VERSION to the LymeDeploy feed"
     [[ "$DRY_RUN" == 1 || -f "$NUPKG" ]] || { echo "ERROR: $NUPKG not found (run from --from-pack)." >&2; exit 1; }
     set +e
     run "$CLI" push-package "$NUPKG"
@@ -234,7 +242,7 @@ if should_run push; then
     set -e
     if [[ "$RC" != 0 ]]; then
         echo "  push failed (exit $RC); NOT creating a release." >&2
-        [[ "$RC" == 4 ]] && echo "  Exit 4 is Conflict: $PACKAGE_ID $VERSION is already on the feed. If it is this exact package, resume with --from-release; if not, ship a new version." >&2
+        [[ "$RC" == 4 ]] && echo "  Exit 4 is Conflict: $PACKAGE_ID $PKG_VERSION is already on the feed. If it is this exact package, resume with --from-release; if only the page or images changed, use --package-version $VERSION-site.<N>; otherwise ship a new version." >&2
         [[ "$RC" == 5 ]] && echo "  Exit 5 is Unauthorized: the API key was rejected (lymedeploy login / apikey create)." >&2
         resume_hint push; exit 1
     fi
@@ -245,7 +253,7 @@ if should_run release; then
     step "3. Create release $RELEASE_VERSION in $PROJECT"
     set +e
     run "$CLI" create-release --project "$PROJECT" --version "$RELEASE_VERSION" \
-        --package "$PACKAGE_ID=$VERSION" --notes "$PRODUCT $VERSION"
+        --package "$PACKAGE_ID=$PKG_VERSION" --notes "$PRODUCT $VERSION (package $PKG_VERSION)"
     RC=$?
     set -e
     if [[ "$RC" == 4 ]]; then
