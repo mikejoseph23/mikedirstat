@@ -14,7 +14,9 @@
 #   4. Rosetta smoke run: the x86_64 slice of `mds scan` on a small folder (P1-61).
 #   5. Notarize and staple the APP, so the ticket travels with it when it is
 #      copied out of the DMG.
-#   6. DMG (app + /Applications link, compressed), signed, notarized, stapled.
+#   6. DMG laid out like the MikeDown and LymeScribe installers (make-dmg-layout.sh:
+#      background art from assets/dmg, app icon, arrow, /Applications link),
+#      compressed, signed, notarized, stapled. Needs a logged-in GUI session.
 #   7. Final verification of the shipped bytes: stapler validate (app and DMG),
 #      spctl --assess on both, and the app inside the mounted DMG is re-checked.
 #
@@ -219,12 +221,9 @@ fi
 
 # ---- 6. DMG ----------------------------------------------------------------------
 step "DMG"
-STAGE="$(mktemp -d)"
-RW_CLEAN() { rm -rf "$STAGE"; }
-ditto "$APP" "$STAGE/$PRODUCT.app"
-ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "$PRODUCT" -srcfolder "$STAGE" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG" >/dev/null
-RW_CLEAN
+rm -f "$DMG"
+"$SCRIPT_DIR/make-dmg-layout.sh" --app "$APP" --output "$DMG" --volname "$PRODUCT" \
+    || die "DMG layout failed (Finder must be scriptable from a logged-in session)."
 codesign --force --sign "$IDENTITY" --timestamp "$DMG"
 codesign --verify --strict "$DMG"
 say "built and signed $DMG_NAME"
@@ -248,6 +247,7 @@ hdiutil attach "$DMG" -readonly -nobrowse -noautoopen -mountpoint "$MNT" >/dev/n
 verify_mounted() {
     codesign --verify --deep --strict "$MNT/$PRODUCT.app"
     [[ -L "$MNT/Applications" ]] || die "DMG has no /Applications link."
+    [[ -f "$MNT/.background/background.tiff" && -f "$MNT/.DS_Store" ]] || die "DMG lost its Finder layout."
     [[ "$(lipo -archs "$MNT/$PRODUCT.app/Contents/MacOS/$PRODUCT")" == *x86_64* ]] || die "app inside the DMG lost its x86_64 slice."
     if [[ "$SKIP_NOTARIZE" == 0 ]]; then
         xcrun stapler validate "$MNT/$PRODUCT.app"

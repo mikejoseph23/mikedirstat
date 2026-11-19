@@ -35,7 +35,8 @@ Tests/
   DirStatUITests/
   DirStatReleaseTests/
 release-notes/           <version>.md per published release (shown in Sparkle's update window)
-scripts/                 make-app.sh, run.sh, draw-app-icon.swift, make-fixtures.sh, make-dmg.sh, stage-release.sh,
+assets/dmg/              DMG window art: make-background.py, background.png, background@2x.png
+scripts/                 make-app.sh, run.sh, draw-app-icon.swift, make-fixtures.sh, make-dmg.sh, make-dmg-layout.sh, stage-release.sh,
                          pack-for-lymedeploy.sh, verify-published.sh, release-common.sh
 deploy/                  deploy.yaml (LymeDeploy project), web.config
 website/                 index.html (download page)
@@ -97,7 +98,7 @@ There is no hosted CI: building, testing, signing, notarizing and publishing all
 - Identity: `SIGN_ID`, else the first Developer ID Application identity. A release never falls back to ad hoc. Notary profile: `NOTARIZE_PROFILE`, else the first working of `mikedown-notary`, `lymescribe-notary`. `--skip-notarize` writes a `-NOT-SHIPPABLE.dmg` that `stage-release.sh` refuses.
 - `make-dmg.sh` checks lipo (arm64 + x86_64), `codesign --verify --deep --strict`, hardened runtime, `spctl`, `stapler validate`, and runs the x86_64 slice of `mds scan` under Rosetta. Intel builds are lightly tested.
 - Full Disk Access is keyed on bundle ID plus the designated requirement. The script verifies the requirement has no cdhash (a same-identity update keeps the grant) and equals the dev build's. The grant itself is a hands-on check (M17): grant it to the installed release, rebuild with the same identity, confirm it stays granted, and confirm `build/MikeDirStat.app` shares it.
-- The DMG is plain (app plus Applications link, no Finder background art).
+- The DMG window matches the MikeDown and LymeScribe installers: `make-dmg-layout.sh` (copied from mikedown) lays it out in Finder over art from `assets/dmg/make-background.py` (rerun it and commit the PNGs after changing it). Icon centers live in both files. `make-dmg.sh` needs a logged-in GUI session, and the first run asks to let the terminal control Finder.
 - **Sparkle:** the EdDSA key lives only in the login keychain, account `mikedirstat` (`generate_keys --account mikedirstat`; LymeScribe's key is the default account and is never used). Back it up with `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account mikedirstat -x <file>`, store it in the password manager, delete the file. Losing it strands every installed copy. `make-dmg.sh` checks that `SUPublicEDKey` matches it.
 - Every published version needs `release-notes/<version>.md` (or `.html`); `stage-release.sh` refuses to stage without it.
 - `dist/upload/appcast.xml` lists the latest release only. It ships in the same package; `deploy.yaml` publishes it, then `index.html`, last. `verify-published.sh` checks the live appcast and its enclosure.
