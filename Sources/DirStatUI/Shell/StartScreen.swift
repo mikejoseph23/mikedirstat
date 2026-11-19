@@ -330,6 +330,7 @@ private struct FailureCard: View {
         case .rootMissing: return "questionmark.folder"
         case .notAFolder: return "doc"
         case .cannotRead: return "lock"
+        case .otherUsersMount: return "person.2"
         case .empty: return "folder"
         }
     }

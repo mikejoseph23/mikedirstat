@@ -45,6 +45,8 @@ public enum ScanFailure: Sendable, Equatable {
     case notAFolder(String)
     /// The root folder itself could not be opened or listed.
     case cannotRead(String, errno: Int32)
+    /// The root is on a network share another macOS user mounted; only they can read it.
+    case otherUsersMount(String, OtherUsersMount)
     /// The root was listed but holds nothing.
     case empty(String)
 
@@ -53,6 +55,7 @@ public enum ScanFailure: Sendable, Equatable {
         case .rootMissing: return "That folder no longer exists"
         case .notAFolder: return "Drop a folder or volume"
         case .cannotRead: return "MikeDirStat can't read this folder"
+        case .otherUsersMount: return "Another user mounted this share"
         case .empty: return "This folder is empty"
         }
     }
@@ -67,14 +70,25 @@ public enum ScanFailure: Sendable, Equatable {
             }
             if e == EACCES { return "\(p) belongs to another user or the system." }
             return "\(p) could not be opened (\(String(cString: strerror(e))))."
+        case .otherUsersMount(_, let m):
+            let owner = m.ownerName.map { "the macOS user \($0)" } ?? "another macOS user"
+            return "\(m.volumeName) was mounted by \(owner), and macOS lets only that user read it. "
+                + "Eject it in their account or connect to it from this one, then try again."
         case .empty(let p): return "\(p) has no files or folders to show."
         }
     }
 
     public var path: String {
         switch self {
-        case .rootMissing(let p), .notAFolder(let p), .cannotRead(let p, _), .empty(let p): return p
+        case .rootMissing(let p), .notAFolder(let p), .cannotRead(let p, _), .otherUsersMount(let p, _), .empty(let p):
+            return p
         }
+    }
+
+    /// The root could not be read: a share another user mounted gets its own message.
+    static func unreadable(_ path: String, errno e: Int32) -> ScanFailure {
+        if e == EACCES, let m = OtherUsersMount.containing(path) { return .otherUsersMount(path, m) }
+        return .cannotRead(path, errno: e)
     }
 
     init(_ error: ScanRootError) {
@@ -84,12 +98,12 @@ public enum ScanFailure: Sendable, Equatable {
             // refuses `lstat` (a share mounted by another user) is unreadable, not missing.
             var st = stat()
             if lstat(p, &st) != 0, errno != ENOENT, errno != ENOTDIR {
-                self = .cannotRead(p, errno: errno)
+                self = .unreadable(p, errno: errno)
             } else {
                 self = .rootMissing(p)
             }
         case .notADirectory(let p): self = .notAFolder(p)
-        case .inaccessible(let p, let e): self = e == ENOENT ? .rootMissing(p) : .cannotRead(p, errno: e)
+        case .inaccessible(let p, let e): self = e == ENOENT ? .rootMissing(p) : .unreadable(p, errno: e)
         }
     }
 }

@@ -394,8 +394,8 @@ public final class AppState {
         if let cause = tree.inaccessibleCause(0) {
             switch cause {
             case .privacy: return .cannotRead(r.root.path, errno: EPERM)
-            case .permissions: return .cannotRead(r.root.path, errno: EACCES)
-            case .other(let e): return e == ENOENT ? .rootMissing(r.root.path) : .cannotRead(r.root.path, errno: e)
+            case .permissions: return .unreadable(r.root.path, errno: EACCES)
+            case .other(let e): return e == ENOENT ? .rootMissing(r.root.path) : .unreadable(r.root.path, errno: e)
             }
         }
         if r.itemCount == 0 && r.isComplete { return .empty(r.root.path) }
