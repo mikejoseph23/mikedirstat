@@ -14,7 +14,7 @@
 #   4. Rosetta smoke run: the x86_64 slice of `mds scan` on a small folder (P1-61).
 #   5. Notarize and staple the APP, so the ticket travels with it when it is
 #      copied out of the DMG.
-#   6. DMG laid out like the MikeDown and LymeScribe installers (make-dmg-layout.sh:
+#   6. DMG laid out like the MikeDown and VidVault installers (make-dmg-layout.sh:
 #      background art from assets/dmg, app icon, arrow, /Applications link),
 #      compressed, signed, notarized, stapled. Needs a logged-in GUI session.
 #   7. Final verification of the shipped bytes: stapler validate (app and DMG),
@@ -223,6 +223,7 @@ fi
 step "DMG"
 rm -f "$DMG"
 "$SCRIPT_DIR/make-dmg-layout.sh" --app "$APP" --output "$DMG" --volname "$PRODUCT" \
+    --background "$REPO_ROOT/assets/dmg/background.png" \
     || die "DMG layout failed (Finder must be scriptable from a logged-in session)."
 codesign --force --sign "$IDENTITY" --timestamp "$DMG"
 codesign --verify --strict "$DMG"

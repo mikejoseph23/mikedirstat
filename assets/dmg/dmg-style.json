@@ -1,0 +1,11 @@
+{
+  "name": "MikeDirStat",
+  "subtitle": "See what fills your disk",
+  "colors": {
+    "bg_top": [249, 251, 254], "bg_bottom": [231, 236, 246],
+    "title": [28, 33, 41], "subtitle": [94, 104, 124], "caption": [56, 70, 100],
+    "arrow_from": [64, 120, 250], "arrow_to": [51, 191, 217], "glyph": [64, 96, 176]
+  },
+  "glyphs": {"style": "shape", "items": ["folder", "treemap", "disk", "pie", "bars", "folder", "treemap", "disk", "pie"],
+             "unit": 10, "line": 1.4, "y": 368, "alphas": [34, 24]}
+}

@@ -1,66 +1,48 @@
 #!/usr/bin/env bash
-# scripts/make-dmg-layout.sh
-# Build a laid-out, drag-to-install DMG from a (signed) .app bundle.
-# make-dmg.sh calls it; it signs, notarizes and staples the output afterwards.
+# Build the laid-out, drag-to-install DMG around a signed (and normally stapled) app.
+# From the macos-dmg-style skill; copy it into the product repo (scripts/make-dmg-layout.sh)
+# and call it from the product's DMG step.
 #
-# Produces the classic install window: app icon on the left, an alias to
-# /Applications on the right, a brand background with an arrow + "Drag to
-# Applications to install" between them, hidden toolbar/sidebar, fixed window
-# size, and a larger icon size.
+#   make-dmg-layout.sh --app <App.app> --output <out.dmg> --background <art/background.png> [options]
 #
-# Method: manual hdiutil + an AppleScript Finder pass (no create-dmg
-# dependency). The layout (.DS_Store + .background/) is baked into a read-write
-# image, which is then converted to a compressed read-only UDZO DMG. Callers
-# that sign/notarize must do so on the OUTPUT of this script - the layout is
-# already inside it, so the bytes are final.
+# The install window: the app icon on the left, an Applications link on the right, the art
+# (heading, arrow, "Drag <App> to Applications to install") behind them, no toolbar, sidebar or
+# status bar, a fixed 600x400 pt content area. Sign and notarize the OUTPUT: the layout is
+# already inside it, so its bytes are final.
 #
-# Copied from mikedown/packages/desktop/deploy/make-dmg.sh (itself adapted from
-# lymescribe/deploy/make-dmg.sh), so the three installers look alike. The art
-# comes from assets/dmg/make-background.py.
-#
-# Needs a logged-in GUI session: Finder does the layout. The first run asks to
-# let the terminal control Finder (System Settings > Privacy & Security > Automation).
-#
-# The layout pass runs under a unique temporary volume name and the volume is
-# renamed to --volname just before detaching. That keeps Finder from confusing
-# the image with a same-named volume that is already mounted (an older release
-# DMG, say) and from touching it.
-#
-# Usage:
-#   ./scripts/make-dmg-layout.sh --app <App.app> --output <out.dmg> [options]
+# Method: hdiutil and an AppleScript Finder pass (no create-dmg dependency); the layout
+# (.DS_Store and .background/) is baked into a read-write image, then converted to compressed
+# UDZO. It runs under a unique temporary volume name and renames the volume just before
+# detaching, so Finder never confuses it with an already mounted DMG of the same name. The
+# layout is retried three times and the icon positions are read back. Finder needs a logged-in
+# GUI session (not a bare SSH one) and, the first time, Automation access for the terminal.
 #
 # Required:
-#   --app <path>          The .app bundle (already signed by the caller).
-#   --output <path>       Destination .dmg (overwritten if present).
-#
-# Options (sensible defaults baked for a 600x400 window):
-#   --volname <name>      Volume name. Default: basename of app sans .app.
-#   --background <png>    1x background image (e.g. 600x400). If a sibling
-#                         "<name>@2x.png" exists, it is fused with this 1x art
-#                         into a HiDPI TIFF (tiffutil -cathidpicheck) so Finder
-#                         renders it at the right point size on Retina. Default:
-#                         assets/dmg/background.png
-#   --icon-size <px>      Finder icon size. Default: 128.
-#   --window <WxH>        Content (background) size in pt. Default: 600x400.
-#                         The title bar is added on top, so the whole art shows.
-#   --app-pos <x,y>       App icon center. Default: 150,196.
-#   --apps-pos <x,y>      /Applications alias center. Default: 450,196.
-#   -h | --help           Show this header.
+#   --app <path>          the .app bundle (already signed)
+#   --output <path>       destination .dmg (replaced if present)
+#   --background <png>    1x art; a sibling "<name>@2x.png" is fused into a HiDPI TIFF
+# Options:
+#   --volname <name>      volume name (default: the app's name)
+#   --icon-size <px>      Finder icon size (default 128)
+#   --text-size <pt>      Finder label size (default 13)
+#   --window <WxH>        content size in pt (default 600x400; the title bar is added on top)
+#   --app-pos <x,y>       app icon centre (default 150,196)
+#   --apps-pos <x,y>      Applications link centre (default 450,196)
+# The sizes and centres must match the art's config ("layout" in dmg-style.json).
 
 set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # -- Defaults -----------------------------------------------------------------
 APP=""
 OUTPUT=""
 VOLNAME=""
-BACKGROUND="$SCRIPT_DIR/../assets/dmg/background.png"
+BACKGROUND=""
+TEXT_SIZE=13
 ICON_SIZE=128
 WIN_W=600
 WIN_H=400
-APP_POS="150,196"     # must match APP_ICON_CENTER in assets/dmg/make-background.py
-APPS_POS="450,196"    # must match APPS_ICON_CENTER in assets/dmg/make-background.py
+APP_POS="150,196"     # must match "layout.app" in the art config
+APPS_POS="450,196"    # must match "layout.apps" in the art config
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -69,16 +51,18 @@ while [[ $# -gt 0 ]]; do
         --volname)    VOLNAME="$2"; shift 2 ;;
         --background) BACKGROUND="$2"; shift 2 ;;
         --icon-size)  ICON_SIZE="$2"; shift 2 ;;
+        --text-size)  TEXT_SIZE="$2"; shift 2 ;;
         --window)     WIN_W="${2%x*}"; WIN_H="${2#*x}"; shift 2 ;;
         --app-pos)    APP_POS="$2"; shift 2 ;;
         --apps-pos)   APPS_POS="$2"; shift 2 ;;
-        -h|--help)    sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)    awk 'NR==1&&/^#!/{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0 ;;
         *) echo "make-dmg: unknown option: $1 (try --help)" >&2; exit 1 ;;
     esac
 done
 
 [[ -z "$APP"    ]] && { echo "make-dmg: --app is required" >&2; exit 1; }
 [[ -z "$OUTPUT" ]] && { echo "make-dmg: --output is required" >&2; exit 1; }
+[[ -z "$BACKGROUND" ]] && { echo "make-dmg: --background is required" >&2; exit 1; }
 [[ -d "$APP"    ]] || { echo "make-dmg: app not found: $APP" >&2; exit 1; }
 [[ -f "$BACKGROUND" ]] || { echo "make-dmg: background not found: $BACKGROUND" >&2; exit 1; }
 
@@ -102,7 +86,7 @@ LAYOUT_NAME="$VOLNAME-layout-$$"
 STAGING=""
 RW_DMG=""
 DEVICE=""
-AS_ERR="$(mktemp /tmp/make-dmg-aserr.XXXXXX)"
+AS_ERR="$(mktemp "${TMPDIR:-/tmp}/make-dmg-aserr.XXXXXX")"
 
 cleanup() {
     [[ -n "$AS_ERR" && -f "$AS_ERR" ]] && rm -f "$AS_ERR"
@@ -118,8 +102,8 @@ trap cleanup EXIT
 
 # -- 1. Stage contents (app + Applications symlink + .background) --------------
 echo "  make-dmg: staging '$VOLNAME'"
-STAGING="$(mktemp -d /tmp/make-dmg.XXXXXX)"
-cp -R "$APP" "$STAGING/$APP_NAME"
+STAGING="$(mktemp -d "${TMPDIR:-/tmp}/make-dmg.XXXXXX")"
+ditto "$APP" "$STAGING/$APP_NAME"   # ditto keeps the signature and stapled ticket intact
 ln -s /Applications "$STAGING/Applications"
 mkdir "$STAGING/.background"
 
@@ -133,7 +117,7 @@ BG_AT2X="$BG_DIR/${BG_BASE%.png}@2x.png"
 if [[ "$BG_BASE" != *@2x.png && -f "$BG_AT2X" ]]; then
     BG_NAME="background.tiff"
     tiffutil -cathidpicheck "$BACKGROUND" "$BG_AT2X" \
-        -out "$STAGING/.background/$BG_NAME" >/dev/null
+        -out "$STAGING/.background/$BG_NAME" >/dev/null 2>&1
     echo "  make-dmg: built HiDPI background.tiff (1x + @2x)"
 else
     BG_NAME="background.png"
@@ -142,7 +126,7 @@ fi
 
 # -- 2. Create a read-write image sized to the staged contents (+ slack) ------
 SIZE_MB=$(( $(du -sm "$STAGING" | cut -f1) + 40 ))
-RW_DMG="$(mktemp -u /tmp/make-dmg-rw.XXXXXX).dmg"
+RW_DMG="$(mktemp -u "${TMPDIR:-/tmp}/make-dmg-rw.XXXXXX").dmg"
 echo "  make-dmg: creating ${SIZE_MB}M read-write image"
 hdiutil create -srcfolder "$STAGING" -volname "$LAYOUT_NAME" \
     -fs HFS+ -fsargs "-c c=64,a=16,e=16" \
@@ -176,7 +160,7 @@ tell application "Finder"
         set theViewOptions to the icon view options of container window
         set arrangement of theViewOptions to not arranged
         set icon size of theViewOptions to $ICON_SIZE
-        set text size of theViewOptions to 13
+        set text size of theViewOptions to $TEXT_SIZE
         set background picture of theViewOptions to file ".background:$BG_NAME"
         set position of item "$APP_NAME" of container window to {$APP_X, $APP_Y}
         set position of item "Applications" of container window to {$APPS_X, $APPS_Y}
