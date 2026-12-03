@@ -1,0 +1,62 @@
+{
+  "_readme": [
+    "Localization manifest read by /iadev:localize. Edit by hand; the skill only adds a language (add) and never marks anything shipped.",
+    "surfaces: one source file each. adapter: resx | json | vscode | xcstrings. target: path template for a locale's file ({dir} {parent} {file} {stem} {ext} {locale} {source}); default per adapter. Optional: placeholders (printf | dotnet | brace | vscode | none), locale_map {\"zh-Hans\": \"zh-CN\"}, group (a name several surfaces share for state and gates), pseudo (false to skip), markup (false when <words> in the strings are never tags).",
+    "languages.<locale>.state: per surface or group: shipped, in progress, parked or none.",
+    "gates: a surface or group may be shipped only when every name listed for it is shipped."
+  ],
+  "source": "en",
+  "surfaces": {
+    "app": {
+      "adapter": "xcstrings",
+      "source": "Sources/DirStatUI/Resources/Localizable.xcstrings",
+      "notes": "Every string the app shows: windows, menus, tooltips, alerts, VoiceOver text. Keys are synced from the code by scripts/sync-strings.sh."
+    },
+    "infoplist": {
+      "adapter": "xcstrings",
+      "source": "Sources/DirStatUI/Resources/InfoPlist.xcstrings",
+      "group": "app",
+      "notes": "The folder access prompts macOS shows on the app's behalf (Info.plist usage descriptions). Maintained by hand."
+    }
+  },
+  "gates": {},
+  "languages": {
+    "en": {
+      "name": "English",
+      "source": true
+    },
+    "fr": {
+      "name": "French",
+      "state": {
+        "app": "none"
+      }
+    },
+    "de": {
+      "name": "German",
+      "state": {
+        "app": "none"
+      }
+    },
+    "es": {
+      "name": "Spanish",
+      "state": {
+        "app": "none"
+      }
+    },
+    "ja": {
+      "name": "Japanese",
+      "state": {
+        "app": "none"
+      }
+    },
+    "zh-Hans": {
+      "name": "Chinese (Simplified)",
+      "state": {
+        "app": "none"
+      }
+    }
+  },
+  "review_dir": "localization/review",
+  "state_dir": "localization/state",
+  "pseudo_locale": "qps-ploc"
+}
