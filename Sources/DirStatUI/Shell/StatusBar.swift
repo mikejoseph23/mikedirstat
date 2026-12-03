@@ -45,7 +45,10 @@ struct StatusBar: View {
 
     private var rootHelp: String {
         guard let root = app.root else { return "" }
-        if root.wasSymlink { return "\(root.requestedPath) is a link to \(root.path)" }
+        if root.wasSymlink {
+            return String(localized: "\(root.requestedPath) is a link to \(root.path)", bundle: .l10n,
+                          comment: "Status bar tooltip of a scanned symbolic link. The first %@ is the link's path, the second the folder it points to.")
+        }
         return root.path
     }
 
@@ -53,8 +56,10 @@ struct StatusBar: View {
         let fmt = app.formatter
         return HStack(spacing: 12) {
             Sep()
-            Text(app.state.isFinalizing ? "Finishing…" : "Scanning…")
-            Text("\(fmt.string(app.progress.bytes)) · \(fmt.items(app.progress.items))")
+            app.state.isFinalizing
+                ? Text("Finishing…", comment: "Status bar while the scan is being finalized.")
+                : Text("Scanning…", comment: "Status bar while scanning.")
+            Text(verbatim: "\(fmt.string(app.progress.bytes)) · \(fmt.items(app.progress.items))")
                 .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
@@ -71,7 +76,8 @@ struct StatusBar: View {
                 .foregroundStyle(.primary.opacity(0.8))
             Text(fmt.items(Int(app.tree?.itemCount[0] ?? UInt32(r.itemCount))))
                 .monospacedDigit()
-            Text("in \(StatusWording.duration(r.scanSeconds))")
+            Text("in \(StatusWording.duration(r.scanSeconds))",
+                 comment: "Status bar, after the size and item count of a finished scan: how long it took. %@ is a duration such as 4.2 s.")
                 .monospacedDigit()
             if let started = app.scanStartedAt {
                 Sep()
@@ -81,7 +87,7 @@ struct StatusBar: View {
                 }
             }
             if app.state.completeness?.isPartial == true {
-                Text("Incomplete")
+                Text("Incomplete", comment: "Status bar label after a scan that ended early.")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.orange)
                     .padding(.horizontal, 6)
@@ -95,16 +101,35 @@ struct StatusBar: View {
     }
 
     private func summaryHelp(_ r: ScanResult, _ fmt: SizeFormatter) -> String {
+        // One line per fact, each its own string; the item count is formatted text, so the
+        // folder count is the line's only plural count.
+        let items = fmt.items(r.itemCount)
         var lines = [
-            "\(fmt.items(r.itemCount)) in \(fmt.count(r.directoriesListed)) folders listed",
-            "Allocated \(fmt.string(r.totalAllocated)), logical \(fmt.string(r.totalLogical))",
-            "Scan took \(StatusWording.duration(r.scanSeconds))",
-            "Changed during scan: \(fmt.count(r.changedDuringScan))",
+            String(localized: "\(items) in \(r.directoriesListed) folders listed", bundle: .l10n,
+                   comment: "Status bar tooltip line. %@ is an item count with its noun, such as 1,234 items; %lld is the number of folders listed."),
+            String(localized: "Allocated \(fmt.string(r.totalAllocated)), logical \(fmt.string(r.totalLogical))", bundle: .l10n,
+                   comment: "Status bar tooltip line. The first %@ is the size on disk, the second the logical size."),
+            String(localized: "Scan took \(StatusWording.duration(r.scanSeconds))", bundle: .l10n,
+                   comment: "Status bar tooltip line. %@ is a duration such as 4.2 s."),
+            String(localized: "Changed during scan: \(r.changedDuringScan)", bundle: .l10n,
+                   comment: "Status bar tooltip line. %lld is the number of items that changed or vanished while scanning."),
         ]
-        if r.cloudOnlyFolders > 0 { lines.append("Cloud-only folders (not downloaded): \(fmt.count(r.cloudOnlyFolders))") }
-        if r.otherVolumes > 0 { lines.append("Other volumes, not scanned: \(fmt.count(r.otherVolumes))") }
-        if r.hardLinkGroups > 0 { lines.append("Hard-linked files: \(fmt.count(r.hardLinkGroups)), counted once") }
-        if r.incompleteFolders > 0 { lines.append("Folders not scanned: \(fmt.count(r.incompleteFolders))") }
+        if r.cloudOnlyFolders > 0 {
+            lines.append(String(localized: "Cloud-only folders (not downloaded): \(r.cloudOnlyFolders)", bundle: .l10n,
+                                comment: "Status bar tooltip line. %lld is a number of folders."))
+        }
+        if r.otherVolumes > 0 {
+            lines.append(String(localized: "Other volumes, not scanned: \(r.otherVolumes)", bundle: .l10n,
+                                comment: "Status bar tooltip line. %lld is the number of other volumes mounted inside the scanned folder."))
+        }
+        if r.hardLinkGroups > 0 {
+            lines.append(String(localized: "Hard-linked files: \(r.hardLinkGroups), counted once", bundle: .l10n,
+                                comment: "Status bar tooltip line. %lld is the number of hard-linked files, each counted once in the totals."))
+        }
+        if r.incompleteFolders > 0 {
+            lines.append(String(localized: "Folders not scanned: \(r.incompleteFolders)", bundle: .l10n,
+                                comment: "Status bar tooltip line. %lld is a number of folders."))
+        }
         return lines.joined(separator: "\n")
     }
 
@@ -167,7 +192,7 @@ struct StatusBar: View {
 
 private struct Sep: View {
     var body: some View {
-        Text("·").foregroundStyle(.quaternary).accessibilityHidden(true)
+        Text(verbatim: "·").foregroundStyle(.quaternary).accessibilityHidden(true)
     }
 }
 

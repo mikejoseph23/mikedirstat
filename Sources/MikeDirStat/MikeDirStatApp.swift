@@ -7,7 +7,7 @@ struct MikeDirStatApp: App {
     @StateObject private var updater = AppUpdater()
 
     var body: some Scene {
-        Window("MikeDirStat", id: "main") {
+        Window(Text(verbatim: "MikeDirStat"), id: "main") {
             MainWindowView()
                 .environment(app)
         }

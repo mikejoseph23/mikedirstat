@@ -10,13 +10,15 @@ struct BannerStack: View {
         VStack(spacing: 0) {
             if app.state.isLoaded && !app.isRootVolumeConnected {
                 Banner(icon: "externaldrive.badge.xmark", tint: .red,
-                       text: "The volume is no longer connected. The results stay on screen; actions work again once it is reconnected.",
+                       text: String(localized: "The volume is no longer connected. The results stay on screen; actions work again once it is reconnected.",
+                                    bundle: .l10n, comment: "Banner above the panes after the scanned volume was ejected or disconnected."),
                        action: nil)
             }
             if case .loaded(.partial(let reason)) = app.state {
                 Banner(icon: reason == .stopped ? "stop.circle" : "exclamationmark.triangle",
                        tint: .orange, text: reason.bannerText,
-                       action: ("Rescan", { app.rescan() }))
+                       action: (String(localized: "Rescan", bundle: .l10n,
+                                       comment: "Verb. Button in the banner about a scan that ended early."), { app.rescan() }))
             }
         }
         .animation(Motion.fade(0.2, reduceMotion), value: app.state)
@@ -53,7 +55,7 @@ private struct Banner: View {
         .background(tint.opacity(contrast == .increased ? 0.2 : 0.09))
         .overlay(alignment: .bottom) { Divider() }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Notice")
+        .accessibilityLabel(Text("Notice", comment: "VoiceOver label of a banner above the panes."))
         .transition(Motion.slide(.top, reduceMotion))
     }
 }

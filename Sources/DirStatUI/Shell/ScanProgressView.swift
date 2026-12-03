@@ -14,7 +14,8 @@ struct ScanProgressView: View {
         VStack(spacing: 14) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(finalizing ? "Finishing up…" : "Scanning \(app.rootDisplayName)")
+                    (finalizing ? Text("Finishing up…", comment: "Scan progress title while the scan is being finalized.")
+                                : Text("Scanning \(app.rootDisplayName)", comment: "Scan progress title. %@ is the name of the folder or volume."))
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
                     Text(statusLine(p))
@@ -26,7 +27,8 @@ struct ScanProgressView: View {
                 Button {
                     app.stop()
                 } label: {
-                    Label("Stop", systemImage: "stop.fill")
+                    Label(String(localized: "Stop", bundle: .l10n, comment: "Verb. Toolbar button that stops the scan."),
+                          systemImage: "stop.fill")
                 }
                 .disabled(!app.canStop)
                 .help("Stop the scan and keep what was found (⌘.)")
@@ -43,11 +45,14 @@ struct ScanProgressView: View {
             .controlSize(.small)
 
             HStack(spacing: 0) {
-                Counter(value: fmt.count(p.items), caption: "Items")
+                Counter(value: fmt.count(p.items),
+                        caption: String(localized: "Items", bundle: .l10n, comment: "Scan progress, caption under the number of items found."))
                 Divider().frame(height: 28)
-                Counter(value: fmt.string(p.bytes), caption: "Size")
+                Counter(value: fmt.string(p.bytes),
+                        caption: String(localized: "Size", bundle: .l10n, comment: "Scan progress, caption under the total size found so far."))
                 Divider().frame(height: 28)
-                Counter(value: fmt.count(p.directories), caption: "Folders")
+                Counter(value: fmt.count(p.directories),
+                        caption: String(localized: "Folders", bundle: .l10n, comment: "Scan progress, caption under the number of folders found."))
             }
             .padding(.vertical, 9)
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.quaternary.opacity(0.45)))
@@ -73,7 +78,9 @@ struct ScanProgressView: View {
                     .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.orange.opacity(0.11)))
                     .transition(.opacity)
                 } else {
-                    Text(finalizing ? "Settling hard links and building the color legend" : currentPath(p))
+                    Text(finalizing ? String(localized: "Settling hard links and building the color legend", bundle: .l10n,
+                                             comment: "Scan progress, while the scan is being finalized.")
+                                    : currentPath(p))
                         .font(.system(size: 10.5).monospaced())
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
@@ -93,7 +100,12 @@ struct ScanProgressView: View {
 
     private func statusLine(_ p: ProgressSnapshot) -> String {
         var parts: [String] = []
-        if let f = app.progressFraction { parts.append("\(Int((f * 100).rounded(.down)))% of used space") }
+        if let f = app.progressFraction {
+            // Whole percent, rounded down, formatted for the user's locale.
+            let percent = (Double(Int((f * 100).rounded(.down))) / 100).formatted(.percent.precision(.fractionLength(0)))
+            parts.append(String(localized: "\(percent) of used space", bundle: .l10n,
+                                comment: "Scan progress of a volume. %@ is a percentage such as 42%: how much of the volume's used space was scanned."))
+        }
         parts.append(StatusWording.duration(p.elapsed))
         return parts.joined(separator: " · ")
     }

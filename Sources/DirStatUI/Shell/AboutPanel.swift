@@ -40,8 +40,10 @@ public enum AboutPanel {
         return s
     }
 
-    static let creditsText = """
-        See what takes up the space: a live directory tree, a cushion-shaded treemap and a file type list.
-        Cushion treemaps after van Wijk and van de Wetering, in the style of WinDirStat.
-        """
+    static let creditsText = [
+        String(localized: "See what takes up the space: a live directory tree, a cushion-shaded treemap and a file type list.",
+               bundle: .l10n, comment: "About panel, first credits line: what the app does."),
+        String(localized: "Cushion treemaps after van Wijk and van de Wetering, in the style of WinDirStat.",
+               bundle: .l10n, comment: "About panel, second credits line. Van Wijk and van de Wetering are the authors of the cushion treemap paper; WinDirStat is a Windows app."),
+    ].joined(separator: "\n")
 }

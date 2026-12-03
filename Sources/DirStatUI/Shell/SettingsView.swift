@@ -21,10 +21,12 @@ public struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.radioGroup)
-                LabeledContent("Example") {
+                LabeledContent {
                     Text(example)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                } label: {
+                    Text("Example", comment: "Settings, Sizes: label of a sample size shown in the chosen units.")
                 }
                 Toggle(isOn: $prefs.showsLogicalSizeTooltip) {
                     Text("Show sizes in the Size column’s tooltip")
@@ -32,22 +34,26 @@ public struct SettingsView: View {
                 }
             }
             Section("Treemap") {
-                LabeledContent("Lighting") {
+                LabeledContent {
                     VStack(alignment: .trailing, spacing: 8) {
                         LightingPreview(lighting: prefs.treemapLighting)
                         HStack(spacing: 8) {
-                            Text("Flat").font(.caption).foregroundStyle(.secondary)
+                            Text("Flat", comment: "Settings, left end of the treemap lighting slider: no shading.")
+                                .font(.caption).foregroundStyle(.secondary)
                             Slider(value: $prefs.treemapLighting, in: CushionParams.lightingRange)
                                 .labelsHidden()
                                 .accessibilityLabel("Treemap lighting")
                                 .accessibilityValue(lightingDescription(prefs.treemapLighting))
-                            Text("Strong").font(.caption).foregroundStyle(.secondary)
+                            Text("Strong", comment: "Settings, right end of the treemap lighting slider: strongest shading.")
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                         Button("Restore Default") { prefs.treemapLighting = Preferences.defaultLighting }
                             .controlSize(.small)
                             .disabled(prefs.treemapLighting == Preferences.defaultLighting)
                     }
                     .frame(width: 250)
+                } label: {
+                    Text("Lighting", comment: "Settings, Treemap: label of the cushion shading slider.")
                 }
             }
         }
@@ -59,11 +65,15 @@ public struct SettingsView: View {
 
     private var example: String {
         let f = app.formatter
-        return "1,500,000,000 bytes = \(f.string(1_500_000_000))"
+        let bytes = 1_500_000_000
+        return String(localized: "\(bytes) bytes = \(f.string(UInt64(bytes)))", bundle: .l10n,
+                      comment: "Settings, Sizes: a sample size. %lld is a byte count; %@ is the same size in the chosen units, such as 1.5 GB.")
     }
 
     private func lightingDescription(_ v: Double) -> String {
-        "\(Int((v * 100).rounded())) percent of the default"
+        let percent = Int((v * 100).rounded())
+        return String(localized: "\(percent) percent of the default", bundle: .l10n,
+                      comment: "VoiceOver value of the treemap lighting slider. %lld is a whole number, 100 being the default lighting.")
     }
 }
 

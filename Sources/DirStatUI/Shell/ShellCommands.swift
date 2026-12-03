@@ -19,7 +19,7 @@ public struct ShellCommands: Commands {
             Button("Choose Folder…") { app.chooseFolder() }
                 .keyboardShortcut("o", modifiers: .command)
         }
-        CommandMenu("Scan") {
+        CommandMenu(Text("Scan", comment: "Title of the Scan menu in the menu bar (noun).")) {
             Button("Rescan") { app.rescan() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(!app.canRescan)

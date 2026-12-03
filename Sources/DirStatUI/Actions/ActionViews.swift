@@ -17,14 +17,15 @@ public struct FileActionToolbarItems: ToolbarContent {
     public var body: some ToolbarContent {
         let a = app.actions
         ToolbarItemGroup(placement: .primaryAction) {
-            ActionToolbarButton(actions: a, action: .zoomOut, title: "Zoom Out", symbol: "minus.magnifyingglass", shortcut: "⌘−")
-            ActionToolbarButton(actions: a, action: .zoomIn, title: "Zoom In", symbol: "plus.magnifyingglass", shortcut: "⌘+")
+            ActionToolbarButton(actions: a, action: .zoomOut, title: ActionTitle.zoomOut, symbol: "minus.magnifyingglass", shortcut: "⌘−")
+            ActionToolbarButton(actions: a, action: .zoomIn, title: ActionTitle.zoomIn, symbol: "plus.magnifyingglass", shortcut: "⌘+")
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            ActionToolbarButton(actions: a, action: .revealInFinder, title: "Reveal in Finder", symbol: "folder", shortcut: "⌘R")
-            ActionToolbarButton(actions: a, action: .quickLook, title: "Quick Look", symbol: "eye", shortcut: "Space")
-            ActionToolbarButton(actions: a, action: .copyPath, title: "Copy Path", symbol: "doc.on.clipboard", shortcut: "⌥⌘C")
-            ActionToolbarButton(actions: a, action: .moveToTrash, title: "Move to Trash", symbol: "trash", shortcut: "⌘⌫")
+            ActionToolbarButton(actions: a, action: .revealInFinder, title: ActionTitle.revealInFinder, symbol: "folder", shortcut: "⌘R")
+            ActionToolbarButton(actions: a, action: .quickLook, title: ActionTitle.quickLook, symbol: "eye",
+                                shortcut: String(localized: "Space", bundle: .l10n, comment: "Name of the Space bar key, shown in a tooltip as the shortcut."))
+            ActionToolbarButton(actions: a, action: .copyPath, title: ActionTitle.copyPath, symbol: "doc.on.clipboard", shortcut: "⌥⌘C")
+            ActionToolbarButton(actions: a, action: .moveToTrash, title: ActionTitle.moveToTrash, symbol: "trash", shortcut: "⌘⌫")
         }
     }
 }
@@ -44,7 +45,13 @@ struct ActionToolbarButton: View {
             Label(title, systemImage: symbol)
         }
         .disabled(!availability.isEnabled)
-        .help(availability.reason.map { "\(title): \($0)" } ?? "\(title) (\(shortcut))")
+        .help(help(reason: availability.reason))
+    }
+
+    /// "Title: why it is disabled", or "Title (shortcut)": compositions, not keys.
+    private func help(reason: String?) -> String {
+        if let reason { return "\(title): \(reason)" }
+        return "\(title) (\(shortcut))"
     }
 }
 
@@ -107,7 +114,7 @@ public struct ActionNoticeOverlay: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .help("Dismiss")
+                .help(Text("Dismiss", comment: "Tooltip of the close button of the note after an action."))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
@@ -123,7 +130,8 @@ public struct ActionNoticeOverlay: View {
 
     private func title(_ b: ActionNotice.Button) -> String {
         switch b {
-        case .showInTrash: return "Show in Trash"
+        case .showInTrash: return String(localized: "Show in Trash", bundle: .l10n,
+                                         comment: "Button in the note after a failed action: shows the item in the Trash.")
         }
     }
 }

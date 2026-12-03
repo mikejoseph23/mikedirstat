@@ -207,24 +207,39 @@ enum TreemapKeyboard {
 
 /// What VoiceOver reads for the treemap: what it shows and what is selected.
 enum TreemapAccessibility {
-    static let label = "Treemap"
-    static let help = "Click a tile to select it and double-click to zoom in. With the treemap focused, the arrow keys move the selection and Return zooms in."
+    static let label = String(localized: "Treemap", bundle: .l10n, comment: "VoiceOver label of the treemap view.")
+    static let help = String(localized: "Click a tile to select it and double-click to zoom in. With the treemap focused, the arrow keys move the selection and Return zooms in.",
+                             bundle: .l10n, comment: "VoiceOver help of the treemap view.")
 
     @MainActor
     static func value(selected: NodeID?, zoomRoot: NodeID, in tree: FileTree, rootName: String,
                       formatter: SizeFormatter) -> String {
         let showing = zoomRoot == 0 ? rootName : tree.name(zoomRoot)
-        var s = "Showing \(showing)"
-        guard let id = selected, Int(id) < tree.count, tree.isVisible(id) else { return s + ". Nothing selected." }
-        s += ". Selected: \(id == 0 ? rootName : tree.name(id))"
-        if tree.isDirectory(id) { s += ", folder" }
-        s += ", \(formatter.string(for: id, in: tree))"
+        guard let id = selected, Int(id) < tree.count, tree.isVisible(id) else {
+            return String(localized: "Showing \(showing). Nothing selected.", bundle: .l10n,
+                          comment: "VoiceOver value of the treemap. %@ is the name of the folder it shows.")
+        }
+        // The selection's details are standalone phrases joined by a localized separator.
+        var details = [id == 0 ? rootName : tree.name(id)]
+        if tree.isDirectory(id) {
+            details.append(String(localized: "folder", bundle: .l10n,
+                                  comment: "VoiceOver, treemap selection details, after the item's name: the item is a folder."))
+        }
+        details.append(formatter.string(for: id, in: tree))
         let p = tree.parent[Int(id)]
         if p != FileTree.noParent {
             let share = TreeRowFormat.percentString(TreeRowFormat.percentOfParent(child: tree.size[Int(id)], parent: tree.size[Int(p)]))
-            s += ", \(share) of \(p == 0 ? rootName : tree.name(p))"
+            let parentName = p == 0 ? rootName : tree.name(p)
+            details.append(String(localized: "\(share) of \(parentName)", bundle: .l10n,
+                                  comment: "VoiceOver, treemap selection details: the item's share of its folder. The first %@ is a percentage such as 60.0%, the second the folder's name."))
         }
-        if !SelectionModel.isInSubtree(id, of: zoomRoot, in: tree) { s += ", outside the zoomed folder" }
-        return s + "."
+        if !SelectionModel.isInSubtree(id, of: zoomRoot, in: tree) {
+            details.append(String(localized: "outside the zoomed folder", bundle: .l10n,
+                                  comment: "VoiceOver, treemap selection details: the selected item is not inside the folder the treemap shows."))
+        }
+        let separator = String(localized: ", ", bundle: .l10n,
+                               comment: "Separator between the phrases of a VoiceOver description (name, kind, size, share).")
+        return String(localized: "Showing \(showing). Selected: \(details.joined(separator: separator)).", bundle: .l10n,
+                      comment: "VoiceOver value of the treemap. The first %@ is the name of the folder it shows; the second is the selected item's name and details, separated by commas.")
     }
 }

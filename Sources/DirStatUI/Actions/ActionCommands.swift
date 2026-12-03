@@ -22,12 +22,12 @@ public struct ActionCommands: Commands {
         let actions = app.actions
         CommandGroup(after: .newItem) {
             Divider()
-            ActionMenuButton(actions: actions, action: .revealInFinder, title: "Reveal in Finder")
+            ActionMenuButton(actions: actions, action: .revealInFinder, title: ActionTitle.revealInFinder)
                 .keyboardShortcut("r", modifiers: .command)
             ActionMenuButton(actions: actions, action: .quickLook, title: actions.quickLookTitle)
                 .keyboardShortcut("y", modifiers: .command)
             Divider()
-            ActionMenuButton(actions: actions, action: .moveToTrash, title: "Move to Trash")
+            ActionMenuButton(actions: actions, action: .moveToTrash, title: ActionTitle.moveToTrash)
                 .keyboardShortcut(.delete, modifiers: .command)
         }
         CommandGroup(replacing: .undoRedo) {
@@ -37,15 +37,15 @@ public struct ActionCommands: Commands {
                 .keyboardShortcut("z", modifiers: [.command, .shift])
         }
         CommandGroup(after: .pasteboard) {
-            ActionMenuButton(actions: actions, action: .copyPath, title: "Copy Path")
+            ActionMenuButton(actions: actions, action: .copyPath, title: ActionTitle.copyPath)
                 .keyboardShortcut("c", modifiers: [.command, .option])
         }
         CommandGroup(after: .toolbar) {
-            ActionMenuButton(actions: actions, action: .zoomIn, title: "Zoom In")
+            ActionMenuButton(actions: actions, action: .zoomIn, title: ActionTitle.zoomIn)
                 .keyboardShortcut("+", modifiers: .command)
-            ActionMenuButton(actions: actions, action: .zoomOut, title: "Zoom Out")
+            ActionMenuButton(actions: actions, action: .zoomOut, title: ActionTitle.zoomOut)
                 .keyboardShortcut("-", modifiers: .command)
-            ActionMenuButton(actions: actions, action: .resetZoom, title: "Reset Zoom")
+            ActionMenuButton(actions: actions, action: .resetZoom, title: ActionTitle.resetZoom)
                 .keyboardShortcut("0", modifiers: .command)
             Divider()
             // Finder's Enclosing Folder (Command-Up Arrow), for the selection.
@@ -54,6 +54,24 @@ public struct ActionCommands: Commands {
                 .disabled(!app.canSelectEnclosingFolder)
         }
     }
+}
+
+/// Action names shared by the menu bar and the toolbar (Finder's wording).
+enum ActionTitle {
+    static let revealInFinder = String(localized: "Reveal in Finder", bundle: .l10n,
+                                       comment: "File action: menu item and toolbar button.")
+    static let moveToTrash = String(localized: "Move to Trash", bundle: .l10n,
+                                    comment: "File action: menu item and toolbar button.")
+    static let copyPath = String(localized: "Copy Path", bundle: .l10n,
+                                 comment: "File action: copies the selected item's path. Menu item and toolbar button.")
+    static let zoomIn = String(localized: "Zoom In", bundle: .l10n,
+                               comment: "Treemap action: menu item and toolbar button.")
+    static let zoomOut = String(localized: "Zoom Out", bundle: .l10n,
+                                comment: "Treemap action: menu item and toolbar button.")
+    static let resetZoom = String(localized: "Reset Zoom", bundle: .l10n,
+                                  comment: "Treemap action: menu item that shows the whole scan again.")
+    static let quickLook = String(localized: "Quick Look", bundle: .l10n,
+                                  comment: "Toolbar button that previews the selected item (macOS feature name).")
 }
 
 /// One menu bar item bound to an action.

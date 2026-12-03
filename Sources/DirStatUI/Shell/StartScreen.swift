@@ -54,10 +54,11 @@ struct StartScreen: View {
                 .padding(-5)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(isOverlay ? "New Scan" : "MikeDirStat")
+                (isOverlay ? Text("New Scan", comment: "Title of the start screen shown over the current results.")
+                           : Text(verbatim: "MikeDirStat"))
                     .font(.system(size: 22, weight: .semibold))
-                Text(isOverlay ? "The current results stay until the new scan starts."
-                               : "Pick a volume or folder to see what takes up the space.")
+                (isOverlay ? Text("The current results stay until the new scan starts.")
+                           : Text("Pick a volume or folder to see what takes up the space."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -75,7 +76,8 @@ struct StartScreen: View {
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
             .keyboardShortcut("o", modifiers: .command)
-            Text("or drop a folder anywhere in this window")
+            Text("or drop a folder anywhere in this window",
+                 comment: "Start screen, to the right of the Choose Folder… button.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
@@ -83,6 +85,14 @@ struct StartScreen: View {
 }
 
 // MARK: Sections
+
+enum StartScreenWording {
+    /// Tooltip of a volume or recent folder row.
+    static func scan(_ path: String) -> String {
+        String(localized: "Scan \(path)", bundle: .l10n,
+               comment: "Tooltip of a volume or recent folder on the start screen. Scan is a verb; %@ is a path.")
+    }
+}
 
 private struct SectionTitle: View {
     let text: String
@@ -101,7 +111,7 @@ private struct VolumesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionTitle(text: "Volumes")
+            SectionTitle(text: String(localized: "Volumes", bundle: .l10n, comment: "Start screen section title."))
             VStack(spacing: 2) {
                 ForEach(app.volumes.volumes) { v in
                     VolumeRow(volume: v)
@@ -148,7 +158,7 @@ private struct VolumeRow: View {
                             .font(.system(size: 13, weight: .medium))
                             .lineLimit(1)
                         if volume.isStartup {
-                            Text("Startup disk")
+                            Text("Startup disk", comment: "Start screen, next to the name of the volume macOS started from.")
                                 .font(.caption)
                                 .foregroundStyle(.tertiary)
                         }
@@ -172,14 +182,17 @@ private struct VolumeRow: View {
         }
         .buttonStyle(.plain)
         .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hovering = h } }
-        .help("Scan \(volume.path)")
+        .help(StartScreenWording.scan(volume.path))
     }
 
     private func detail(_ fmt: SizeFormatter) -> String {
         if let a = volume.availableBytes, let t = volume.totalBytes {
-            return "\(fmt.string(a)) available of \(fmt.string(t))"
+            return String(localized: "\(fmt.string(a)) available of \(fmt.string(t))", bundle: .l10n,
+                          comment: "Start screen, volume row. The first %@ is the free space, the second the capacity, such as 120 GB available of 500 GB.")
         }
-        return volume.isNetwork ? "Network volume" : "Capacity unknown"
+        return volume.isNetwork
+            ? String(localized: "Network volume", bundle: .l10n, comment: "Start screen, volume row, when the capacity of a network share is unknown.")
+            : String(localized: "Capacity unknown", bundle: .l10n, comment: "Start screen, volume row, when the volume does not report its size.")
     }
 }
 
@@ -214,7 +227,13 @@ struct CapacityBar: View {
             }
         }
         .frame(height: 5)
-        .accessibilityLabel("\(Int((fraction * 100).rounded()))% used")
+        .accessibilityLabel(String(localized: "\(percentText) used", bundle: .l10n,
+                                   comment: "VoiceOver label of a volume's capacity bar. %@ is a percentage such as 42%."))
+    }
+
+    /// Whole percent, rounded half up as before, formatted for the user's locale.
+    private var percentText: String {
+        (Double(Int((fraction * 100).rounded())) / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 
     private var tint: Color {
@@ -229,7 +248,8 @@ private struct RecentsSection: View {
         let entries = app.recents.entries
         if !entries.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                SectionTitle(text: "Recent")
+                SectionTitle(text: String(localized: "Recent", bundle: .l10n,
+                                          comment: "Start screen section title: recently scanned folders."))
                 VStack(spacing: 0) {
                     ForEach(entries) { e in
                         RecentRow(entry: e)
@@ -264,7 +284,7 @@ private struct RecentRow: View {
                     .truncationMode(.middle)
                 Spacer(minLength: 8)
                 if !entry.exists {
-                    Text("Not found")
+                    Text("Not found", comment: "Start screen, recent folder row: the folder no longer exists.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -278,7 +298,9 @@ private struct RecentRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(entry.exists ? "Scan \(entry.path)" : "\(entry.path) no longer exists. Click to remove it from the list.")
+        .help(entry.exists ? StartScreenWording.scan(entry.path)
+                           : String(localized: "\(entry.path) no longer exists. Click to remove it from the list.", bundle: .l10n,
+                                    comment: "Tooltip of a recent folder that no longer exists. %@ is its path."))
     }
 
     /// A volume root shows the volume's name ("Macintosh HD" rather than "/").

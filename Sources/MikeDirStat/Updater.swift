@@ -1,5 +1,6 @@
 import Combine
 import DirStatRelease
+import DirStatUI
 import Foundation
 import os
 import Sparkle
@@ -76,7 +77,9 @@ private struct CheckForUpdatesButton: View {
     @ObservedObject var updater: AppUpdater
 
     var body: some View {
-        Button("Check for Updates…") { updater.checkForUpdates() }
+        Button(String(localized: "Check for Updates…", bundle: .l10n, comment: "App menu item, after About MikeDirStat.")) {
+            updater.checkForUpdates()
+        }
             .disabled(!updater.canCheckForUpdates)
     }
 }

@@ -93,7 +93,8 @@ public struct MainWindowView: View {
             Button {
                 app.stop()
             } label: {
-                Label("Stop", systemImage: "stop.fill")
+                Label(String(localized: "Stop", bundle: .l10n, comment: "Verb. Toolbar button that stops the scan."),
+                      systemImage: "stop.fill")
             }
             .help("Stop the scan and keep what was found (⌘.)")
             .disabled(!app.canStop)
@@ -155,8 +156,11 @@ private struct ExtensionsPaneHost: View {
                 ExtensionsPane()
                     .transition(.opacity)
             } else {
-                PanePlaceholder(symbol: "list.bullet.rectangle", title: "File types",
-                                detail: "Every file type, its color in the treemap and its share appear here when the scan finishes.")
+                PanePlaceholder(symbol: "list.bullet.rectangle",
+                                title: String(localized: "File types", bundle: .l10n,
+                                              comment: "Title of the extension list's placeholder while scanning."),
+                                detail: String(localized: "Every file type, its color in the treemap and its share appear here when the scan finishes.",
+                                               bundle: .l10n, comment: "Extension list placeholder while scanning."))
                     .transition(.opacity)
             }
         }

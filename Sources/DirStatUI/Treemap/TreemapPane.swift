@@ -60,19 +60,35 @@ enum TreemapEmptyState: Equatable {
 
     var title: String {
         switch self {
-        case .zeroByteRoot: return "Nothing to draw"
-        case .emptyFolder(let name): return "\(name) is empty"
-        case .gone: return "This folder is no longer here"
-        case .unscanned(let name): return "\(name) was not scanned"
+        case .zeroByteRoot:
+            return String(localized: "Nothing to draw", bundle: .l10n,
+                          comment: "Treemap placeholder title: every item in the scan takes zero bytes.")
+        case .emptyFolder(let name):
+            return String(localized: "\(name) is empty", bundle: .l10n,
+                          comment: "Treemap placeholder title. %@ is the name of the zoomed folder.")
+        case .gone:
+            return String(localized: "This folder is no longer here", bundle: .l10n,
+                          comment: "Treemap placeholder title: the zoomed folder was moved to the Trash.")
+        case .unscanned(let name):
+            return String(localized: "\(name) was not scanned", bundle: .l10n,
+                          comment: "Treemap placeholder title after a scan that ended early. %@ is the name of the zoomed folder.")
         }
     }
 
     var detail: String {
         switch self {
-        case .zeroByteRoot: return "Everything in this folder takes zero bytes on disk."
-        case .emptyFolder: return "Nothing in this folder takes space. Use the path bar to zoom out."
-        case .gone: return "Use the path bar to zoom out."
-        case .unscanned: return "The scan stopped before this folder was read. Use the path bar to zoom out."
+        case .zeroByteRoot:
+            return String(localized: "Everything in this folder takes zero bytes on disk.", bundle: .l10n,
+                          comment: "Treemap placeholder detail.")
+        case .emptyFolder:
+            return String(localized: "Nothing in this folder takes space. Use the path bar to zoom out.", bundle: .l10n,
+                          comment: "Treemap placeholder detail. The path bar is the row of folder names above the treemap.")
+        case .gone:
+            return String(localized: "Use the path bar to zoom out.", bundle: .l10n,
+                          comment: "Treemap placeholder detail. The path bar is the row of folder names above the treemap.")
+        case .unscanned:
+            return String(localized: "The scan stopped before this folder was read. Use the path bar to zoom out.", bundle: .l10n,
+                          comment: "Treemap placeholder detail. The path bar is the row of folder names above the treemap.")
         }
     }
 }
@@ -132,7 +148,7 @@ struct TreemapBreadcrumbBar: View {
                 Spacer()
             }
             if app.state.completeness?.isPartial == true {
-                Text("Incomplete")
+                Text("Incomplete", comment: "Label above the treemap after a scan that ended early.")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.orange)
                     .padding(.horizontal, 6)
@@ -205,10 +221,13 @@ private struct BreadcrumbSegment: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(isCurrent ? title : "Zoom out to \(title)")
+        .help(isCurrent ? title : String(localized: "Zoom out to \(title)", bundle: .l10n,
+                                         comment: "Tooltip of a folder in the path bar above the treemap. %@ is the folder's name."))
         .accessibilityLabel(title)
-        .accessibilityValue(isCurrent ? "Current folder" : "")
-        .accessibilityHint(isCurrent ? "" : "Zooms the treemap out to this folder")
+        .accessibilityValue(isCurrent ? String(localized: "Current folder", bundle: .l10n,
+                                               comment: "VoiceOver value of the path bar segment for the folder the treemap shows.") : "")
+        .accessibilityHint(isCurrent ? "" : String(localized: "Zooms the treemap out to this folder", bundle: .l10n,
+                                                   comment: "VoiceOver hint of a folder in the path bar above the treemap."))
     }
 }
 
@@ -219,7 +238,9 @@ enum TreemapHoverText {
         let rel = relativePath(hover.node, in: tree)
         switch hover.kind {
         case .remainder:
-            return "\(rel.isEmpty ? tree.name(0) : rel)/ · smaller items"
+            let smaller = String(localized: "smaller items", bundle: .l10n,
+                                 comment: "Treemap hover line, after a folder's path: the tile stands for items too small to draw one by one.")
+            return "\(rel.isEmpty ? tree.name(0) : rel)/ · \(smaller)"
         case .culledFolder:
             return "\(rel)/ · \(formatter.string(for: hover.node, in: tree))"
         case .file, .emptyFolder:

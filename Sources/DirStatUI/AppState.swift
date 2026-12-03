@@ -454,11 +454,13 @@ public final class AppState {
     public func handleDrop(path: String) {
         var st = stat()
         guard stat(path, &st) == 0 else {
-            showToast("That item is no longer there")
+            showToast(String(localized: "That item is no longer there", bundle: .l10n,
+                                     comment: "Toast after a drop: the dropped item was removed before it could be scanned."))
             return
         }
         guard st.st_mode & S_IFMT == S_IFDIR else {
-            showToast("Drop a folder or volume")
+            showToast(String(localized: "Drop a folder or volume", bundle: .l10n,
+                                     comment: "Toast after a file (not a folder) was dropped on the window."))
             return
         }
         scan(path: path)
@@ -470,7 +472,8 @@ public final class AppState {
             scan(path: entry.path)
         } else {
             recents.remove(entry.path)
-            showToast("\(entry.name) is no longer available")
+            showToast(String(localized: "\(entry.name) is no longer available", bundle: .l10n,
+                             comment: "Toast after clicking a recent folder that no longer exists. %@ is its name."))
         }
     }
 
@@ -481,8 +484,9 @@ public final class AppState {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
-        panel.prompt = "Scan"
-        panel.message = "Choose a folder or volume to scan"
+        panel.prompt = String(localized: "Scan", bundle: .l10n, comment: "Verb. Default button of the Choose Folder panel.")
+        panel.message = String(localized: "Choose a folder or volume to scan", bundle: .l10n,
+                                 comment: "Message at the top of the Choose Folder panel.")
         if let last = recents.paths.first { panel.directoryURL = URL(fileURLWithPath: last).deletingLastPathComponent() }
         let handle: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             guard response == .OK, let url = panel.url else { return }
