@@ -2,7 +2,7 @@
 
 A native macOS disk usage visualizer: a live directory tree, a cushion-shaded treemap and a file type breakdown, for folders and whole volumes. Swift 6, macOS 15 and later, universal (Apple silicon and Intel).
 
-Download page: <https://www.iadev.net/mikedirstat/>. Plan and status: `mikedirstat-plan.md`.
+Download page: <https://www.iadev.net/mikedirstat/>. Open source under the [MIT license](LICENSE). Plan and status: `mikedirstat-plan.md`.
 
 ## What it does
 
