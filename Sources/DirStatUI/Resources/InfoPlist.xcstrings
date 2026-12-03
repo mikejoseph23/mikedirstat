@@ -1,0 +1,66 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSDesktopFolderUsageDescription" : {
+      "comment" : "macOS shows this when MikeDirStat first reads the Desktop folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MikeDirStat reads the names and sizes of the files on your Desktop to show what takes up space. It never opens or changes them."
+          }
+        }
+      }
+    },
+    "NSDocumentsFolderUsageDescription" : {
+      "comment" : "macOS shows this when MikeDirStat first reads the Documents folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MikeDirStat reads the names and sizes of the files in Documents to show what takes up space. It never opens or changes them."
+          }
+        }
+      }
+    },
+    "NSDownloadsFolderUsageDescription" : {
+      "comment" : "macOS shows this when MikeDirStat first reads the Downloads folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MikeDirStat reads the names and sizes of the files in Downloads to show what takes up space. It never opens or changes them."
+          }
+        }
+      }
+    },
+    "NSNetworkVolumesUsageDescription" : {
+      "comment" : "macOS shows this when MikeDirStat first reads a network volume.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them."
+          }
+        }
+      }
+    },
+    "NSRemovableVolumesUsageDescription" : {
+      "comment" : "macOS shows this when MikeDirStat first reads a removable volume.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

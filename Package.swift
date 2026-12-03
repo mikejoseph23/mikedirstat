@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "MikeDirStat",
+    defaultLocalization: "en",
     platforms: [.macOS(.v15)],
     products: [
         .executable(name: "MikeDirStat", targets: ["MikeDirStat"]),
@@ -17,7 +18,9 @@ let package = Package(
         // Scanner, tree store, extension stats, treemap layout, cushion renderer. No AppKit/SwiftUI.
         .target(name: "DirStatCore"),
         // SwiftUI shell, AppKit outline view, treemap view, view models, actions.
-        .target(name: "DirStatUI", dependencies: ["DirStatCore"]),
+        // Resources/ holds the String Catalogs (Localizable, InfoPlist). SwiftPM compiles them
+        // into <lang>.lproj folders, which make-app.sh installs in the app's Contents/Resources.
+        .target(name: "DirStatUI", dependencies: ["DirStatCore"], resources: [.process("Resources")]),
         // Release and update rules shared by the app and mds: the dev feed
         // override, appcast generation and checks. Foundation and CryptoKit only.
         .target(name: "DirStatRelease"),
