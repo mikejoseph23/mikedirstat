@@ -27,6 +27,7 @@ Package.swift            all targets declared up front (single-writer file)
 Sources/
   DirStatCore/           scanner, tree store, extension stats, treemap layout, cushion renderer (no AppKit/SwiftUI)
   DirStatUI/             SwiftUI shell, AppKit outline view, treemap view, view models, actions
+                         Resources/: Localizable.xcstrings, InfoPlist.xcstrings (String Catalogs)
   MikeDirStat/           thin executable: @main, Info.plist, entitlements, AppIcon.icns, Sparkle updater
   DirStatRelease/        update rules, appcast generation and checks (Foundation, CryptoKit; app and mds)
   mds/                   CLI harness: scan, bench, render, synth, release (one file per subcommand)
@@ -36,7 +37,7 @@ Tests/
   DirStatReleaseTests/
 release-notes/           <version>.md per published release (shown in Sparkle's update window)
 assets/dmg/              DMG window art: dmg-style.json, make-background.py, background.png, background@2x.png
-scripts/                 make-app.sh, run.sh, draw-app-icon.swift, make-fixtures.sh, make-dmg.sh, make-dmg-layout.sh, stage-release.sh,
+scripts/                 make-app.sh, run.sh, sync-strings.sh, draw-app-icon.swift, make-fixtures.sh, make-dmg.sh, make-dmg-layout.sh, stage-release.sh,
                          pack-for-lymedeploy.sh, verify-published.sh, release-common.sh
 deploy/                  deploy.yaml (LymeDeploy project), web.config
 website/                 index.html (download page)
@@ -52,6 +53,17 @@ website/                 index.html (download page)
 - Motion: SwiftUI transitions go through `Motion` (dissolves only under Reduce Motion); the treemap's zoom scale transition and first-frame fade are skipped under Reduce Motion.
 - Accessibility: tree and extension cells set their spoken text with `TreeStyle.setSpoken` (a text field's accessibility lives in its cell); decorative images are hidden. Large tables keep their accessibility children bounded (`AccessibleRows`), and pane-sized `NSViewRepresentable`s implement `sizeThatFits` (`FillingSize`) so SwiftUI never asks AppKit for a fitting size of a whole table.
 - Keyboard: Tab and Shift-Tab move between the tree, the extension list and the treemap (`PaneFocus`); in the treemap the arrow keys move the selection and Return zooms in.
+
+## Localization
+
+English source, plus French, German, Spanish, Japanese and Simplified Chinese (drafts until a native speaker reviews `localization/review/<locale>.csv`). Translations are made and checked with the `/iadev:localize` skill (`localization.json`, `localization-glossary.md`).
+
+- Every string the app shows goes through `Sources/DirStatUI/Resources/Localizable.xcstrings`. Keys are the English text. In code: `String(localized: "…", bundle: .l10n, comment: "…")`; SwiftUI literals (`Text("…")`, `Button("…")`) are keys already. Text with nothing to translate uses `Text(verbatim:)` or a plain `String`.
+- `Bundle.l10n` is the main bundle in the built app (`make-app.sh` installs the compiled `<lang>.lproj` folders in `Contents/Resources`) and SwiftPM's resource bundle in `swift test`.
+- After adding or changing a string run `./scripts/sync-strings.sh` (SwiftPM does not extract keys; `--check` only reports). Give a new plural key its English `one` form in the catalog. Then `/iadev:localize update`.
+- Never build a sentence from fragments; one count per string, with plural forms in the catalog. Sizes go through `SizeFormatter`, counts through `%lld` in a localized string, dates and percentages through the locale.
+- `InfoPlist.xcstrings` (the folder access prompts) is maintained by hand. The `mds` CLI and DirStatCore stay English.
+- Try a language: `open -n build/MikeDirStat.app --args -AppleLanguages "(de)" -MDSAutoScanPath <temp folder>`.
 
 ## Toolchain floor
 

@@ -28,31 +28,31 @@
     "fr": {
       "name": "French",
       "state": {
-        "app": "none"
+        "app": "in progress"
       }
     },
     "de": {
       "name": "German",
       "state": {
-        "app": "none"
+        "app": "in progress"
       }
     },
     "es": {
       "name": "Spanish",
       "state": {
-        "app": "none"
+        "app": "in progress"
       }
     },
     "ja": {
       "name": "Japanese",
       "state": {
-        "app": "none"
+        "app": "in progress"
       }
     },
     "zh-Hans": {
       "name": "Chinese (Simplified)",
       "state": {
-        "app": "none"
+        "app": "in progress"
       }
     }
   },

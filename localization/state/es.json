@@ -1,0 +1,945 @@
+{
+  "app": {
+    "% of Parent": {
+      "source": "% of Parent"
+    },
+    "% of Total": {
+      "source": "% of Total"
+    },
+    "%.1f s": {
+      "source": "%.1f s"
+    },
+    "%1$@ %2$@": {
+      "source": "%1$@ %2$@"
+    },
+    "%@ available of %@": {
+      "source": "%1$@ available of %2$@"
+    },
+    "%@ belongs to another user or the system.": {
+      "source": "%@ belongs to another user or the system."
+    },
+    "%@ could not be opened (%@).": {
+      "source": "%1$@ could not be opened (%2$@)."
+    },
+    "%@ file": {
+      "source": "%@ file"
+    },
+    "%@ has no files or folders to show.": {
+      "source": "%@ has no files or folders to show."
+    },
+    "%@ in %lld folders listed": {
+      "source": {
+        "one": "%@ in %lld folder listed",
+        "other": "%@ in %lld folders listed"
+      }
+    },
+    "%@ in iCloud, zero bytes on this Mac": {
+      "source": "%@ in iCloud, zero bytes on this Mac"
+    },
+    "%@ is a file. Choose a folder or a volume to scan.": {
+      "source": "%@ is a file. Choose a folder or a volume to scan."
+    },
+    "%@ is a link to %@": {
+      "source": "%1$@ is a link to %2$@"
+    },
+    "%@ is empty": {
+      "source": "%@ is empty"
+    },
+    "%@ is no longer available": {
+      "source": "%@ is no longer available"
+    },
+    "%@ logical size (%@)": {
+      "source": "%1$@ logical size (%2$@)"
+    },
+    "%@ no longer exists. Click to remove it from the list.": {
+      "source": "%@ no longer exists. Click to remove it from the list."
+    },
+    "%@ of %@": {
+      "source": "%1$@ of %2$@"
+    },
+    "%@ of the enclosing folder": {
+      "source": "%@ of the enclosing folder"
+    },
+    "%@ of the total": {
+      "source": "%@ of the total"
+    },
+    "%@ of used space": {
+      "source": "%@ of used space"
+    },
+    "%@ on disk (%@)": {
+      "source": "%1$@ on disk (%2$@)"
+    },
+    "%@ used": {
+      "source": "%@ used"
+    },
+    "%@ was mounted by another macOS user, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.": {
+      "source": "%@ was mounted by another macOS user, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again."
+    },
+    "%@ was mounted by the macOS user %@, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.": {
+      "source": "%1$@ was mounted by the macOS user %2$@, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again."
+    },
+    "%@ was not scanned": {
+      "source": "%@ was not scanned"
+    },
+    "%@%%": {
+      "source": "%@%%"
+    },
+    "%lld bytes": {
+      "source": {
+        "one": "%lld byte",
+        "other": "%lld bytes"
+      }
+    },
+    "%lld bytes = %@": {
+      "source": {
+        "one": "%lld byte = %@",
+        "other": "%lld bytes = %@"
+      }
+    },
+    "%lld days ago": {
+      "source": {
+        "one": "%lld day ago",
+        "other": "%lld days ago"
+      }
+    },
+    "%lld files": {
+      "source": {
+        "one": "%lld file",
+        "other": "%lld files"
+      }
+    },
+    "%lld folders": {
+      "source": {
+        "one": "%lld folder",
+        "other": "%lld folders"
+      }
+    },
+    "%lld folders belong to other users or the system": {
+      "source": {
+        "one": "%lld folder belongs to other users or the system",
+        "other": "%lld folders belong to other users or the system"
+      }
+    },
+    "%lld folders could not be read": {
+      "source": {
+        "one": "%lld folder could not be read",
+        "other": "%lld folders could not be read"
+      }
+    },
+    "%lld folders may need Full Disk Access": {
+      "source": {
+        "one": "%lld folder may need Full Disk Access",
+        "other": "%lld folders may need Full Disk Access"
+      }
+    },
+    "%lld folders need Full Disk Access": {
+      "source": {
+        "one": "%lld folder needs Full Disk Access",
+        "other": "%lld folders need Full Disk Access"
+      }
+    },
+    "%lld folders protected by macOS": {
+      "source": {
+        "one": "%lld folder protected by macOS",
+        "other": "%lld folders protected by macOS"
+      }
+    },
+    "%lld h %02lld min": {
+      "source": "%1$lld h %2$02lld min"
+    },
+    "%lld hr ago": {
+      "source": "%lld hr ago"
+    },
+    "%lld items": {
+      "source": {
+        "one": "%lld item",
+        "other": "%lld items"
+      }
+    },
+    "%lld links": {
+      "source": {
+        "one": "%lld link",
+        "other": "%lld links"
+      }
+    },
+    "%lld min %02lld s": {
+      "source": "%1$lld min %2$02lld s"
+    },
+    "%lld min ago": {
+      "source": "%lld min ago"
+    },
+    "%lld percent of the default": {
+      "source": {
+        "one": "%lld percent of the default",
+        "other": "%lld percent of the default"
+      }
+    },
+    "%lld s": {
+      "source": "%lld s"
+    },
+    "(no extension)": {
+      "source": "(no extension)"
+    },
+    ", ": {
+      "source": ", "
+    },
+    "<%@": {
+      "source": "<%@"
+    },
+    "APFS clone: may free less space than shown": {
+      "source": "APFS clone: may free less space than shown"
+    },
+    "APFS clones (copies that share their blocks with the original) are counted in full for every copy, the way du counts them, so the scanned total can be larger than the space the volume actually uses. Trashing a clone may free less space than its size.": {
+      "source": "APFS clones (copies that share their blocks with the original) are counted in full for every copy, the way du counts them, so the scanned total can be larger than the space the volume actually uses. Trashing a clone may free less space than its size."
+    },
+    "About MikeDirStat": {
+      "source": "About MikeDirStat"
+    },
+    "Allocated %@, logical %@": {
+      "source": "Allocated %1$@, logical %2$@"
+    },
+    "Another user mounted this share": {
+      "source": "Another user mounted this share"
+    },
+    "Another volume is mounted here. It was not scanned.": {
+      "source": "Another volume is mounted here. It was not scanned."
+    },
+    "Another volume, not scanned": {
+      "source": "Another volume, not scanned"
+    },
+    "Available when the scan finishes.": {
+      "source": "Available when the scan finishes."
+    },
+    "Back to the results (Esc)": {
+      "source": "Back to the results (Esc)"
+    },
+    "Binary (1 KiB = 1,024 bytes)": {
+      "source": "Binary (1 KiB = 1,024 bytes)"
+    },
+    "Bytes": {
+      "source": "Bytes"
+    },
+    "Capacity unknown": {
+      "source": "Capacity unknown"
+    },
+    "Changed during scan: %lld": {
+      "source": "Changed during scan: %lld"
+    },
+    "Check for Updates…": {
+      "source": "Check for Updates…"
+    },
+    "Choose Folder…": {
+      "source": "Choose Folder…"
+    },
+    "Choose a folder or volume to scan": {
+      "source": "Choose a folder or volume to scan"
+    },
+    "Click a tile to select it and double-click to zoom in. With the treemap focused, the arrow keys move the selection and Return zooms in.": {
+      "source": "Click a tile to select it and double-click to zoom in. With the treemap focused, the arrow keys move the selection and Return zooms in."
+    },
+    "Cloud-only folders (not downloaded): %lld": {
+      "source": "Cloud-only folders (not downloaded): %lld"
+    },
+    "Color in the treemap": {
+      "source": "Color in the treemap"
+    },
+    "Columns": {
+      "source": "Columns"
+    },
+    "Continue Anyway": {
+      "source": "Continue Anyway"
+    },
+    "Copy Path": {
+      "source": "Copy Path"
+    },
+    "Could not be read": {
+      "source": "Could not be read"
+    },
+    "Couldn’t put “%@” back: %@ It is still in the Trash.": {
+      "source": "Couldn’t put “%1$@” back: %2$@ It is still in the Trash."
+    },
+    "Couldn’t put “%@” back: an item with that name is already in “%@”. It is still in the Trash.": {
+      "source": "Couldn’t put “%1$@” back: an item with that name is already in “%2$@”. It is still in the Trash."
+    },
+    "Couldn’t put “%@” back: it is no longer in the Trash.": {
+      "source": "Couldn’t put “%@” back: it is no longer in the Trash."
+    },
+    "Couldn’t put “%@” back: its folder “%@” is gone. It is still in the Trash.": {
+      "source": "Couldn’t put “%1$@” back: its folder “%2$@” is gone. It is still in the Trash."
+    },
+    "Couldn’t put “%@” back: the volume is not available. It is still in that volume’s Trash.": {
+      "source": "Couldn’t put “%@” back: the volume is not available. It is still in that volume’s Trash."
+    },
+    "Current folder": {
+      "source": "Current folder"
+    },
+    "Cushion treemaps after van Wijk and van de Wetering, in the style of WinDirStat.": {
+      "source": "Cushion treemaps after van Wijk and van de Wetering, in the style of WinDirStat."
+    },
+    "Decimal (1 KB = 1,000 bytes)": {
+      "source": "Decimal (1 KB = 1,000 bytes)"
+    },
+    "Description": {
+      "source": "Description"
+    },
+    "Dismiss": {
+      "source": "Dismiss"
+    },
+    "Drop a folder or volume": {
+      "source": "Drop a folder or volume"
+    },
+    "Drop to scan": {
+      "source": "Drop to scan"
+    },
+    "EB": {
+      "source": "EB"
+    },
+    "EiB": {
+      "source": "EiB"
+    },
+    "Estimated from the logical size": {
+      "source": "Estimated from the logical size"
+    },
+    "Every file type, its color in the treemap and its share appear here when the scan finishes.": {
+      "source": "Every file type, its color in the treemap and its share appear here when the scan finishes."
+    },
+    "Everything in this folder takes zero bytes on disk.": {
+      "source": "Everything in this folder takes zero bytes on disk."
+    },
+    "Example": {
+      "source": "Example"
+    },
+    "Extension": {
+      "source": "Extension"
+    },
+    "File types": {
+      "source": "File types"
+    },
+    "Files": {
+      "source": "Files"
+    },
+    "Finishing up…": {
+      "source": "Finishing up…"
+    },
+    "Finishing…": {
+      "source": "Finishing…"
+    },
+    "Flat": {
+      "source": "Flat"
+    },
+    "Folders": {
+      "source": "Folders"
+    },
+    "Folders not scanned: %lld": {
+      "source": "Folders not scanned: %lld"
+    },
+    "Full Disk Access Settings…": {
+      "source": "Full Disk Access Settings…"
+    },
+    "Full Disk Access is off": {
+      "source": "Full Disk Access is off"
+    },
+    "GB": {
+      "source": "GB"
+    },
+    "GiB": {
+      "source": "GiB"
+    },
+    "Grant Access": {
+      "source": "Grant Access"
+    },
+    "Hard link": {
+      "source": "Hard link"
+    },
+    "Hard link (%@), counted at %@": {
+      "source": "Hard link (%1$@), counted at %2$@"
+    },
+    "Hard link (%@), counted here": {
+      "source": "Hard link (%@), counted here"
+    },
+    "Hard link, counted at %@": {
+      "source": "Hard link, counted at %@"
+    },
+    "Hard-linked files: %lld, counted once": {
+      "source": "Hard-linked files: %lld, counted once"
+    },
+    "In Trash this session: %@": {
+      "source": "In Trash this session: %@"
+    },
+    "In iCloud": {
+      "source": "In iCloud"
+    },
+    "In iCloud, not downloaded": {
+      "source": "In iCloud, not downloaded"
+    },
+    "In iCloud, not downloaded, zero bytes on this Mac": {
+      "source": "In iCloud, not downloaded, zero bytes on this Mac"
+    },
+    "In iCloud, zero bytes on this Mac": {
+      "source": "In iCloud, zero bytes on this Mac"
+    },
+    "Incomplete": {
+      "source": "Incomplete"
+    },
+    "Items": {
+      "source": "Items"
+    },
+    "KB": {
+      "source": "KB"
+    },
+    "KiB": {
+      "source": "KiB"
+    },
+    "Lighting": {
+      "source": "Lighting"
+    },
+    "Lower bound": {
+      "source": "Lower bound"
+    },
+    "MB": {
+      "source": "MB"
+    },
+    "May free less space than shown: this file shares blocks with copies.": {
+      "source": "May free less space than shown: this file shares blocks with copies."
+    },
+    "May need Full Disk Access": {
+      "source": "May need Full Disk Access"
+    },
+    "MiB": {
+      "source": "MiB"
+    },
+    "MikeDirStat Website": {
+      "source": "MikeDirStat Website"
+    },
+    "MikeDirStat can't read this folder": {
+      "source": "MikeDirStat can't read this folder"
+    },
+    "MikeDirStat couldn’t read this folder, so it won’t move it to the Trash.": {
+      "source": "MikeDirStat couldn’t read this folder, so it won’t move it to the Trash."
+    },
+    "MikeDirStat is running from a disk image or another read-only location. macOS forgets a Full Disk Access grant made to a copy running from there. Quit, drag MikeDirStat to the Applications folder, and open it from there.": {
+      "source": "MikeDirStat is running from a disk image or another read-only location. macOS forgets a Full Disk Access grant made to a copy running from there. Quit, drag MikeDirStat to the Applications folder, and open it from there."
+    },
+    "MikeDirStat only reads sizes and names. It never opens, uploads or changes your files, and it never downloads cloud-only files. After granting access, quit and reopen MikeDirStat.": {
+      "source": "MikeDirStat only reads sizes and names. It never opens, uploads or changes your files, and it never downloads cloud-only files. After granting access, quit and reopen MikeDirStat."
+    },
+    "Modified": {
+      "source": "Modified"
+    },
+    "Move MikeDirStat to Applications before granting Full Disk Access": {
+      "source": "Move MikeDirStat to Applications before granting Full Disk Access"
+    },
+    "Move to Trash": {
+      "source": "Move to Trash"
+    },
+    "Move to Trash of “%@”": {
+      "source": "Move to Trash of “%@”"
+    },
+    "Moved “%@” to the Trash.": {
+      "source": "Moved “%@” to the Trash."
+    },
+    "Moving items to the Trash frees no space until the Trash is emptied. Items that free nothing (hard links with other links, files that share blocks with copies) are not counted. If the scanned folder contains the Trash, its row updates only after a Rescan.": {
+      "source": "Moving items to the Trash frees no space until the Trash is emptied. Items that free nothing (hard links with other links, files that share blocks with copies) are not counted. If the scanned folder contains the Trash, its row updates only after a Rescan."
+    },
+    "Name": {
+      "source": "Name"
+    },
+    "Needs Full Disk Access": {
+      "source": "Needs Full Disk Access"
+    },
+    "Network volume": {
+      "source": "Network volume"
+    },
+    "New Scan": {
+      "source": "New Scan"
+    },
+    "New Scan (⌘N)": {
+      "source": "New Scan (⌘N)"
+    },
+    "New Scan…": {
+      "source": "New Scan…"
+    },
+    "No access": {
+      "source": "No access"
+    },
+    "No files": {
+      "source": "No files"
+    },
+    "No permission": {
+      "source": "No permission"
+    },
+    "No size": {
+      "source": "No size"
+    },
+    "No space freed: other links to this file remain.": {
+      "source": "No space freed: other links to this file remain."
+    },
+    "No volumes found": {
+      "source": "No volumes found"
+    },
+    "Not found": {
+      "source": "Not found"
+    },
+    "Not fully scanned, lower bound": {
+      "source": "Not fully scanned, lower bound"
+    },
+    "Not listed yet": {
+      "source": "Not listed yet"
+    },
+    "Not scanned": {
+      "source": "Not scanned"
+    },
+    "Nothing in this folder takes space. Use the path bar to zoom out.": {
+      "source": "Nothing in this folder takes space. Use the path bar to zoom out."
+    },
+    "Nothing to draw": {
+      "source": "Nothing to draw"
+    },
+    "Nothing was found at %@. It may have been moved, renamed or ejected.": {
+      "source": "Nothing was found at %@. It may have been moved, renamed or ejected."
+    },
+    "Notice": {
+      "source": "Notice"
+    },
+    "On-disk and logical size, to the byte": {
+      "source": "On-disk and logical size, to the byte"
+    },
+    "Only empty folders were found": {
+      "source": "Only empty folders were found"
+    },
+    "Open Full Disk Access Settings": {
+      "source": "Open Full Disk Access Settings"
+    },
+    "Open System Settings": {
+      "source": "Open System Settings"
+    },
+    "Open System Settings, Privacy & Security, Full Disk Access. The grant takes effect after relaunching MikeDirStat.": {
+      "source": "Open System Settings, Privacy & Security, Full Disk Access. The grant takes effect after relaunching MikeDirStat."
+    },
+    "Open Trash": {
+      "source": "Open Trash"
+    },
+    "Optional, and you can change it any time in System Settings.": {
+      "source": "Optional, and you can change it any time in System Settings."
+    },
+    "Other links to this file exist outside the scanned folder; emptying the Trash will not free its space.": {
+      "source": "Other links to this file exist outside the scanned folder; emptying the Trash will not free its space."
+    },
+    "Other volume, not scanned": {
+      "source": "Other volume, not scanned"
+    },
+    "Other volumes, not scanned: %lld": {
+      "source": "Other volumes, not scanned: %lld"
+    },
+    "PB": {
+      "source": "PB"
+    },
+    "PiB": {
+      "source": "PiB"
+    },
+    "Pick a volume or folder to see what takes up the space.": {
+      "source": "Pick a volume or folder to see what takes up the space."
+    },
+    "Protected by macOS": {
+      "source": "Protected by macOS"
+    },
+    "Put “%@” back.": {
+      "source": "Put “%@” back."
+    },
+    "Quick Look": {
+      "source": "Quick Look"
+    },
+    "Quick Look %@": {
+      "source": "Quick Look %@"
+    },
+    "Quit": {
+      "source": "Quit"
+    },
+    "Recent": {
+      "source": "Recent"
+    },
+    "Redo": {
+      "source": "Redo"
+    },
+    "Rescan": {
+      "source": "Rescan"
+    },
+    "Rescan from scratch (⇧⌘R)": {
+      "source": "Rescan from scratch (⇧⌘R)"
+    },
+    "Reset Zoom": {
+      "source": "Reset Zoom"
+    },
+    "Restore Default": {
+      "source": "Restore Default"
+    },
+    "Reveal in Finder": {
+      "source": "Reveal in Finder"
+    },
+    "Scan": {
+      "source": "Scan"
+    },
+    "Scan %@": {
+      "source": "Scan %@"
+    },
+    "Scan (menu title)": {
+      "source": "Scan"
+    },
+    "Scan Anyway": {
+      "source": "Scan Anyway"
+    },
+    "Scan stopped early. Marked sizes are lower bounds.": {
+      "source": "Scan stopped early. Marked sizes are lower bounds."
+    },
+    "Scan took %@": {
+      "source": "Scan took %@"
+    },
+    "Scanned %@ of %@ used": {
+      "source": "Scanned %1$@ of %2$@ used"
+    },
+    "Scanned %@, %@": {
+      "source": "Scanned %1$@, %2$@"
+    },
+    "Scanned %@, more than the %@ used": {
+      "source": "Scanned %1$@, more than the %2$@ used"
+    },
+    "Scanned folder": {
+      "source": "Scanned folder"
+    },
+    "Scanning %@": {
+      "source": "Scanning %@"
+    },
+    "Scanning…": {
+      "source": "Scanning…"
+    },
+    "See every folder with Full Disk Access": {
+      "source": "See every folder with Full Disk Access"
+    },
+    "See what takes up the space: a live directory tree, a cushion-shaded treemap and a file type list.": {
+      "source": "See what takes up the space: a live directory tree, a cushion-shaded treemap and a file type list."
+    },
+    "Select Enclosing Folder": {
+      "source": "Select Enclosing Folder"
+    },
+    "Select an item first.": {
+      "source": "Select an item first."
+    },
+    "Settling hard links and building the color legend": {
+      "source": "Settling hard links and building the color legend"
+    },
+    "Share of everything scanned": {
+      "source": "Share of everything scanned"
+    },
+    "Show in Trash": {
+      "source": "Show in Trash"
+    },
+    "Show sizes in the Size column’s tooltip": {
+      "source": "Show sizes in the Size column’s tooltip"
+    },
+    "Showing %@. Nothing selected.": {
+      "source": "Showing %@. Nothing selected."
+    },
+    "Showing %@. Selected: %@.": {
+      "source": "Showing %1$@. Selected: %2$@."
+    },
+    "Size": {
+      "source": "Size"
+    },
+    "Sizes": {
+      "source": "Sizes"
+    },
+    "Sizes approximate on this volume": {
+      "source": "Sizes approximate on this volume"
+    },
+    "Some links are outside this scan": {
+      "source": "Some links are outside this scan"
+    },
+    "Some protected folders may be missing from the results, and macOS will ask about each protected folder. Grant Full Disk Access in System Settings, then quit and reopen MikeDirStat.": {
+      "source": "Some protected folders may be missing from the results, and macOS will ask about each protected folder. Grant Full Disk Access in System Settings, then quit and reopen MikeDirStat."
+    },
+    "Space": {
+      "source": "Space"
+    },
+    "Startup disk": {
+      "source": "Startup disk"
+    },
+    "Stop": {
+      "source": "Stop"
+    },
+    "Stop Scan": {
+      "source": "Stop Scan"
+    },
+    "Stop the scan and keep what was found (⌘.)": {
+      "source": "Stop the scan and keep what was found (⌘.)"
+    },
+    "Strong": {
+      "source": "Strong"
+    },
+    "Symbolic link (not followed)": {
+      "source": "Symbolic link (not followed)"
+    },
+    "System data vaults and locations protected by System Integrity Protection. No app can read them.": {
+      "source": "System data vaults and locations protected by System Integrity Protection. No app can read them."
+    },
+    "TB": {
+      "source": "TB"
+    },
+    "That folder no longer exists": {
+      "source": "That folder no longer exists"
+    },
+    "That item is no longer there": {
+      "source": "That item is no longer there"
+    },
+    "The Trash did not report where the item went.": {
+      "source": "The Trash did not report where the item went."
+    },
+    "The current results stay until the new scan starts.": {
+      "source": "The current results stay until the new scan starts."
+    },
+    "The difference is normal. It is usually made of:\n• local Time Machine snapshots and purgeable space,\n• the other volumes in this container, including swap (System/Volumes/VM),\n• folders MikeDirStat could not read.": {
+      "source": "The difference is normal. It is usually made of:\n• local Time Machine snapshots and purgeable space,\n• the other volumes in this container, including swap (System/Volumes/VM),\n• folders MikeDirStat could not read."
+    },
+    "The kind of file, as macOS describes it": {
+      "source": "The kind of file, as macOS describes it"
+    },
+    "The operation could not be completed.": {
+      "source": "The operation could not be completed."
+    },
+    "The scan ended before this folder was listed.": {
+      "source": "The scan ended before this folder was listed."
+    },
+    "The scan ended early. Marked sizes are lower bounds.": {
+      "source": "The scan ended early. Marked sizes are lower bounds."
+    },
+    "The scan ended early. Sizes of marked folders are lower bounds.": {
+      "source": "The scan ended early. Sizes of marked folders are lower bounds."
+    },
+    "The scan stopped before this folder was read. Use the path bar to zoom out.": {
+      "source": "The scan stopped before this folder was read. Use the path bar to zoom out."
+    },
+    "The scanned folder is no longer there. Rescan or choose another folder.": {
+      "source": "The scanned folder is no longer there. Rescan or choose another folder."
+    },
+    "The scanned folder itself can’t be moved to the Trash. Rescan or choose another folder.": {
+      "source": "The scanned folder itself can’t be moved to the Trash. Rescan or choose another folder."
+    },
+    "The scanned folder was moved or deleted. Marked sizes are lower bounds.": {
+      "source": "The scanned folder was moved or deleted. Marked sizes are lower bounds."
+    },
+    "The treemap is zoomed to this folder": {
+      "source": "The treemap is zoomed to this folder"
+    },
+    "The volume is no longer connected. The results stay on screen; actions work again once it is reconnected.": {
+      "source": "The volume is no longer connected. The results stay on screen; actions work again once it is reconnected."
+    },
+    "The volume is not available.": {
+      "source": "The volume is not available."
+    },
+    "Their permissions only let their owner in. Full Disk Access does not change that.": {
+      "source": "Their permissions only let their owner in. Full Disk Access does not change that."
+    },
+    "These folders returned an error when opened, such as an I/O error.": {
+      "source": "These folders returned an error when opened, such as an I/O error."
+    },
+    "This file is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.": {
+      "source": "This file is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices."
+    },
+    "This file system did not report allocated sizes, so they were estimated from file lengths rounded up to the block size.": {
+      "source": "This file system did not report allocated sizes, so they were estimated from file lengths rounded up to the block size."
+    },
+    "This folder belongs to another user or the system.": {
+      "source": "This folder belongs to another user or the system."
+    },
+    "This folder could not be read: %@.": {
+      "source": "This folder could not be read: %@."
+    },
+    "This folder is empty": {
+      "source": "This folder is empty"
+    },
+    "This folder is no longer here": {
+      "source": "This folder is no longer here"
+    },
+    "This folder is only in iCloud. It was not downloaded or scanned.": {
+      "source": "This folder is only in iCloud. It was not downloaded or scanned."
+    },
+    "This folder is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.": {
+      "source": "This folder is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices."
+    },
+    "This is another volume. Eject it in Finder instead.": {
+      "source": "This is another volume. Eject it in Finder instead."
+    },
+    "This item is already in the Trash.": {
+      "source": "This item is already in the Trash."
+    },
+    "This item is only in iCloud. Quick Look would download it.": {
+      "source": "This item is only in iCloud. Quick Look would download it."
+    },
+    "This volume has no Trash. Delete the item in Finder.": {
+      "source": "This volume has no Trash. Delete the item in Finder."
+    },
+    "This volume is read-only.": {
+      "source": "This volume is read-only."
+    },
+    "TiB": {
+      "source": "TiB"
+    },
+    "Tree": {
+      "source": "Tree"
+    },
+    "Treemap": {
+      "source": "Treemap"
+    },
+    "Treemap lighting": {
+      "source": "Treemap lighting"
+    },
+    "Treemap path": {
+      "source": "Treemap path"
+    },
+    "Treemap zoomed here": {
+      "source": "Treemap zoomed here"
+    },
+    "Undo": {
+      "source": "Undo"
+    },
+    "Units": {
+      "source": "Units"
+    },
+    "Use the path bar to zoom out.": {
+      "source": "Use the path bar to zoom out."
+    },
+    "Volume was disconnected. Marked sizes are lower bounds.": {
+      "source": "Volume was disconnected. Marked sizes are lower bounds."
+    },
+    "Volumes": {
+      "source": "Volumes"
+    },
+    "Wait for the current Trash operation to finish.": {
+      "source": "Wait for the current Trash operation to finish."
+    },
+    "Waiting on a slow volume or a macOS permission prompt…": {
+      "source": "Waiting on a slow volume or a macOS permission prompt…"
+    },
+    "Without Full Disk Access, macOS will ask about each protected folder.": {
+      "source": "Without Full Disk Access, macOS will ask about each protected folder."
+    },
+    "Zero bytes": {
+      "source": "Zero bytes"
+    },
+    "Zoom In": {
+      "source": "Zoom In"
+    },
+    "Zoom Out": {
+      "source": "Zoom Out"
+    },
+    "Zoom Treemap to Folder": {
+      "source": "Zoom Treemap to Folder"
+    },
+    "Zoom out to %@": {
+      "source": "Zoom out to %@"
+    },
+    "Zooms the treemap out to this folder": {
+      "source": "Zooms the treemap out to this folder"
+    },
+    "folder": {
+      "source": "folder"
+    },
+    "hard link": {
+      "source": "hard link"
+    },
+    "hard link counted elsewhere": {
+      "source": "hard link counted elsewhere"
+    },
+    "in %@": {
+      "source": "in %@"
+    },
+    "in iCloud, not downloaded": {
+      "source": "in iCloud, not downloaded"
+    },
+    "just now": {
+      "source": "just now"
+    },
+    "lower bound, not fully scanned": {
+      "source": "lower bound, not fully scanned"
+    },
+    "macOS is protecting %@. Grant Full Disk Access in System Settings, then try again.": {
+      "source": "macOS is protecting %@. Grant Full Disk Access in System Settings, then try again."
+    },
+    "macOS keeps apps out of Mail, Messages, Safari, other apps' data and similar folders unless you grant Full Disk Access. Without it, those folders are counted as inaccessible and the totals come out low.": {
+      "source": "macOS keeps apps out of Mail, Messages, Safari, other apps' data and similar folders unless you grant Full Disk Access. Without it, those folders are counted as inaccessible and the totals come out low."
+    },
+    "macOS privacy protection blocked this folder. Full Disk Access would let MikeDirStat read it.": {
+      "source": "macOS privacy protection blocked this folder. Full Disk Access would let MikeDirStat read it."
+    },
+    "macOS privacy protection kept MikeDirStat out. Full Disk Access usually opens them.": {
+      "source": "macOS privacy protection kept MikeDirStat out. Full Disk Access usually opens them."
+    },
+    "macOS privacy protection kept MikeDirStat out. Grant Full Disk Access in System Settings, relaunch, and rescan.": {
+      "source": "macOS privacy protection kept MikeDirStat out. Grant Full Disk Access in System Settings, relaunch, and rescan."
+    },
+    "macOS protects this folder (privacy or System Integrity Protection).": {
+      "source": "macOS protects this folder (privacy or System Integrity Protection)."
+    },
+    "or drop a folder anywhere in this window": {
+      "source": "or drop a folder anywhere in this window"
+    },
+    "other volume, not scanned": {
+      "source": "other volume, not scanned"
+    },
+    "outside the zoomed folder": {
+      "source": "outside the zoomed folder"
+    },
+    "package": {
+      "source": "package"
+    },
+    "smaller items": {
+      "source": "smaller items"
+    },
+    "special file": {
+      "source": "special file"
+    },
+    "still scanning": {
+      "source": "still scanning"
+    },
+    "symbolic link, not followed": {
+      "source": "symbolic link, not followed"
+    },
+    "treemap zoomed here": {
+      "source": "treemap zoomed here"
+    },
+    "“%@”": {
+      "source": "“%@”"
+    },
+    "“%@” could not be moved to the Trash. %@": {
+      "source": "“%1$@” could not be moved to the Trash. %2$@"
+    },
+    "“%@” is no longer on disk.": {
+      "source": "“%@” is no longer on disk."
+    },
+    "“%@” is no longer on disk. It was removed from the list.": {
+      "source": "“%@” is no longer on disk. It was removed from the list."
+    },
+    "“%@” was not moved to the Trash: it is now a file. Rescan to update the list.": {
+      "source": "“%@” was not moved to the Trash: it is now a file. Rescan to update the list."
+    },
+    "“%@” was not moved to the Trash: it is now a folder. Rescan to update the list.": {
+      "source": "“%@” was not moved to the Trash: it is now a folder. Rescan to update the list."
+    }
+  },
+  "infoplist": {
+    "NSDesktopFolderUsageDescription": {
+      "source": "MikeDirStat reads the names and sizes of the files on your Desktop to show what takes up space. It never opens or changes them."
+    },
+    "NSDocumentsFolderUsageDescription": {
+      "source": "MikeDirStat reads the names and sizes of the files in Documents to show what takes up space. It never opens or changes them."
+    },
+    "NSDownloadsFolderUsageDescription": {
+      "source": "MikeDirStat reads the names and sizes of the files in Downloads to show what takes up space. It never opens or changes them."
+    },
+    "NSNetworkVolumesUsageDescription": {
+      "source": "MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them."
+    },
+    "NSRemovableVolumesUsageDescription": {
+      "source": "MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them."
+    }
+  }
+}

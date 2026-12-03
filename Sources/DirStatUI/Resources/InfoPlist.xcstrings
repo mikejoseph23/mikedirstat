@@ -5,10 +5,40 @@
       "comment" : "macOS shows this when MikeDirStat first reads the Desktop folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat liest die Namen und Größen der Dateien auf Ihrem Schreibtisch, um zu zeigen, was Speicherplatz belegt. Es öffnet oder ändert sie nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MikeDirStat reads the names and sizes of the files on your Desktop to show what takes up space. It never opens or changes them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lee los nombres y tamaños de los archivos del Escritorio para mostrar qué ocupa espacio. Nunca los abre ni los modifica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lit les noms et les tailles des fichiers de votre Bureau pour montrer ce qui occupe de l’espace. Il ne les ouvre ni ne les modifie jamais."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStatは、何が容量を使っているかを表示するために、デスクトップ上のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat 会读取桌面上文件的名称和大小，以显示空间被什么占用。它从不打开或更改这些文件。"
           }
         }
       }
@@ -17,10 +47,40 @@
       "comment" : "macOS shows this when MikeDirStat first reads the Documents folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat liest die Namen und Größen der Dateien in „Dokumente“, um zu zeigen, was Speicherplatz belegt. Es öffnet oder ändert sie nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MikeDirStat reads the names and sizes of the files in Documents to show what takes up space. It never opens or changes them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lee los nombres y tamaños de los archivos de Documentos para mostrar qué ocupa espacio. Nunca los abre ni los modifica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lit les noms et les tailles des fichiers de Documents pour montrer ce qui occupe de l’espace. Il ne les ouvre ni ne les modifie jamais."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStatは、何が容量を使っているかを表示するために、「書類」フォルダ内のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat 会读取“文稿”中文件的名称和大小，以显示空间被什么占用。它从不打开或更改这些文件。"
           }
         }
       }
@@ -29,10 +89,40 @@
       "comment" : "macOS shows this when MikeDirStat first reads the Downloads folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat liest die Namen und Größen der Dateien in „Downloads“, um zu zeigen, was Speicherplatz belegt. Es öffnet oder ändert sie nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MikeDirStat reads the names and sizes of the files in Downloads to show what takes up space. It never opens or changes them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lee los nombres y tamaños de los archivos de Descargas para mostrar qué ocupa espacio. Nunca los abre ni los modifica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lit les noms et les tailles des fichiers de Téléchargements pour montrer ce qui occupe de l’espace. Il ne les ouvre ni ne les modifie jamais."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStatは、何が容量を使っているかを表示するために、「ダウンロード」フォルダ内のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat 会读取“下载”中文件的名称和大小，以显示空间被什么占用。它从不打开或更改这些文件。"
           }
         }
       }
@@ -41,10 +131,40 @@
       "comment" : "macOS shows this when MikeDirStat first reads a network volume.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat liest die Namen und Größen der Dateien auf diesem Netzwerkvolume, um zu zeigen, was Speicherplatz belegt. Es öffnet oder ändert sie nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lee los nombres y tamaños de los archivos de este volumen de red para mostrar qué ocupa espacio. Nunca los abre ni los modifica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lit les noms et les tailles des fichiers de ce volume réseau pour montrer ce qui occupe de l’espace. Il ne les ouvre ni ne les modifie jamais."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStatは、何が容量を使っているかを表示するために、このネットワークボリューム上のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat 会读取此网络宗卷上文件的名称和大小，以显示空间被什么占用。它从不打开或更改这些文件。"
           }
         }
       }
@@ -53,10 +173,40 @@
       "comment" : "macOS shows this when MikeDirStat first reads a removable volume.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat liest die Namen und Größen der Dateien auf diesem externen Volume, um zu zeigen, was Speicherplatz belegt. Es öffnet oder ändert sie nie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lee los nombres y tamaños de los archivos de este volumen extraíble para mostrar qué ocupa espacio. Nunca los abre ni los modifica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat lit les noms et les tailles des fichiers de ce volume amovible pour montrer ce qui occupe de l’espace. Il ne les ouvre ni ne les modifie jamais."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStatは、何が容量を使っているかを表示するために、このリムーバブルボリューム上のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MikeDirStat 会读取此可移除宗卷上文件的名称和大小，以显示空间被什么占用。它从不打开或更改这些文件。"
           }
         }
       }

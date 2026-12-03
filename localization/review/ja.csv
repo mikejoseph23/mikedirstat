@@ -1,0 +1,340 @@
+﻿surface,key,form,context,source,translation,status,comment,fingerprint
+app,% of Parent,,"Tree column title: share of the enclosing folder's size, in percent.",% of Parent,親フォルダ比,needs_review,,aa2f55946a05-e5378b46
+app,% of Total,,"Extension list column title: share of everything scanned, in percent.",% of Total,全体比,needs_review,,a2a13a38a6be-b9f3a619
+app,%.1f s,,"Scan duration under 10 seconds, such as 0.8 s. s is the abbreviation for seconds.",%.1f s,%.1f秒,needs_review,,0b92a3f1dbc7-1020b001
+app,%1$@ %2$@,,"File size such as 1.50 KB. %1$@ is the number, %2$@ the unit (KB, MiB, ...). Reorder or change the space if needed.",%1$@ %2$@,%1$@ %2$@,needs_review,,7242a960e228-0fd7ca00
+app,%@ available of %@,,"Start screen, volume row. The first %@ is the free space, the second the capacity, such as 120 GB available of 500 GB.",%1$@ available of %2$@,%2$@中%1$@が使用可能,needs_review,,230274ea505e-ac664b7e
+app,%@ belongs to another user or the system.,,Message when POSIX permissions refused the chosen folder. %@ is its path.,%@ belongs to another user or the system.,%@は別のユーザまたはシステムが所有しています。,needs_review,,1185c8f6fa3c-4752a25d
+app,%@ could not be opened (%@).,,"Message when the chosen folder could not be opened. First %@ is its path, second the system's error text.",%1$@ could not be opened (%2$@).,%1$@を開けませんでした（%2$@）。,needs_review,,d7adecd68c58-f4eec068
+app,%@ file,,"Description column for an extension macOS does not know. %@ is the extension in capitals, such as XYZ.",%@ file,%@ファイル,needs_review,,0ae42b0bcd67-fd0a24d5
+app,%@ has no files or folders to show.,,Message when the chosen folder is empty. %@ is its path.,%@ has no files or folders to show.,%@には表示するファイルやフォルダがありません。,needs_review,,41ce3ec245ee-25dfa38f
+app,%@ in %lld folders listed,one,"Status bar tooltip line. %@ is an item count with its noun, such as 1,234 items; %lld is the number of folders listed.",%@ in %lld folder listed,,needs_review,,d1c688c8dcb1-e3b0c442
+app,%@ in %lld folders listed,other,"Status bar tooltip line. %@ is an item count with its noun, such as 1,234 items; %lld is the number of folders listed.",%@ in %lld folders listed,%1$@（%2$lld個のフォルダ内）,needs_review,,9653013e7c67-f3fd7691
+app,"%@ in iCloud, zero bytes on this Mac",,"Size cell tooltip of a cloud-only item. %@ is its size in iCloud, such as 1.20 GB.","%@ in iCloud, zero bytes on this Mac",iCloud上に%@、このMac上は0バイト,needs_review,,1fb9f1913a4f-7142285b
+app,%@ is a file. Choose a folder or a volume to scan.,,Message when a file was dropped or chosen. %@ is the file name.,%@ is a file. Choose a folder or a volume to scan.,%@はファイルです。スキャンするフォルダまたはボリュームを選択してください。,needs_review,,64cdaed1f680-200ced65
+app,%@ is a link to %@,,"Status bar tooltip of a scanned symbolic link. The first %@ is the link's path, the second the folder it points to.",%1$@ is a link to %2$@,%1$@は%2$@へのリンクです,needs_review,,94c436c195f4-e201a6d8
+app,%@ is empty,,Treemap placeholder title. %@ is the name of the zoomed folder.,%@ is empty,%@は空です,needs_review,,cfeb93871308-c659b779
+app,%@ is no longer available,,Toast after clicking a recent folder that no longer exists. %@ is its name.,%@ is no longer available,%@は利用できなくなりました,needs_review,,35eec3164776-5e46f489
+app,%@ logical size (%@),,"Size cell tooltip line. %1$@ is the logical (content) size, such as 2.00 MB; %2$@ is the same size in bytes, such as 1,999,000 bytes.",%1$@ logical size (%2$@),論理サイズ：%1$@（%2$@）,needs_review,,d90a3c9771f7-81ab55dc
+app,%@ no longer exists. Click to remove it from the list.,,Tooltip of a recent folder that no longer exists. %@ is its path.,%@ no longer exists. Click to remove it from the list.,%@は存在しません。クリックするとリストから削除します。,needs_review,,4df8993c4c01-be7f6264
+app,%@ of %@,,"VoiceOver, treemap selection details: the item's share of its folder. The first %@ is a percentage such as 60.0%, the second the folder's name.",%1$@ of %2$@,%2$@の%1$@,needs_review,,58afe0047f96-8835d863
+app,%@ of the enclosing folder,,"Tooltip and VoiceOver text of a % of Parent cell. %@ is a percentage, such as 42.1%.",%@ of the enclosing folder,親フォルダの%@,needs_review,,5d4af3a3e273-e09150cb
+app,%@ of the total,,"VoiceOver text of a % of Total cell. %@ is a percentage, such as 12.3%.",%@ of the total,全体の%@,needs_review,,b56647d77eae-8bc13202
+app,%@ of used space,,Scan progress of a volume. %@ is a percentage such as 42%: how much of the volume's used space was scanned.,%@ of used space,使用済み領域の%@,needs_review,,4ddf9b2d7634-b2f1fdd1
+app,%@ on disk (%@),,"Size cell tooltip line. %1$@ is the size on disk, such as 2.00 MB; %2$@ is the same size in bytes, such as 1,999,000 bytes.",%1$@ on disk (%2$@),ディスク上のサイズ：%1$@（%2$@）,needs_review,,c44d06a150ab-4621f1e1
+app,%@ used,,VoiceOver label of a volume's capacity bar. %@ is a percentage such as 42%.,%@ used,%@使用済み,needs_review,,ee1406f59a79-972f889f
+app,"%@ was mounted by another macOS user, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.",,Message for a network share another user mounted. %@ is the volume name.,"%@ was mounted by another macOS user, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.",%@は別のmacOSユーザがマウントしたため、macOSではそのユーザしか読み取れません。そのユーザのアカウントで取り出すか、このアカウントから接続してから、もう一度お試しください。,needs_review,,575648acdb42-a3f8912e
+app,"%@ was mounted by the macOS user %@, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.",,"Message for a network share another user mounted. First %@ is the volume name, second that user's account name.","%1$@ was mounted by the macOS user %2$@, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.",%1$@はmacOSユーザ「%2$@」がマウントしたため、macOSではそのユーザしか読み取れません。そのユーザのアカウントで取り出すか、このアカウントから接続してから、もう一度お試しください。,needs_review,,6743598f9551-585e7780
+app,%@ was not scanned,,Treemap placeholder title after a scan that ended early. %@ is the name of the zoomed folder.,%@ was not scanned,%@はスキャンされていません,needs_review,,775df1d77c78-dc141989
+app,%@%%,,"A percentage in the tree and the extension list. %@ is the number, already formatted, such as 42.1.",%@%%,%@%%,needs_review,,f456d1037348-4d67a6c4
+app,%lld bytes,one,"An exact size in bytes, in tooltips. %lld is the number of bytes.
+File size below 1 KB. %lld is the number of bytes (plural).",%lld byte,,needs_review,,7ecf86af27f0-e3b0c442
+app,%lld bytes,other,"An exact size in bytes, in tooltips. %lld is the number of bytes.
+File size below 1 KB. %lld is the number of bytes (plural).",%lld bytes,%lldバイト,needs_review,,29e1795f69f6-8cef6bac
+app,%lld bytes = %@,one,"Settings, Sizes: a sample size. %lld is a byte count; %@ is the same size in the chosen units, such as 1.5 GB.",%lld byte = %@,,needs_review,,2502ceb3330b-e3b0c442
+app,%lld bytes = %@,other,"Settings, Sizes: a sample size. %lld is a byte count; %@ is the same size in the chosen units, such as 1.5 GB.",%lld bytes = %@,%1$lldバイト = %2$@,needs_review,,7a760fb431be-83819bda
+app,%lld days ago,one,Scan age. %lld is the number of days (plural).,%lld day ago,,needs_review,,c9b1a512da6c-e3b0c442
+app,%lld days ago,other,Scan age. %lld is the number of days (plural).,%lld days ago,%lld日前,needs_review,,3b240a168c90-7379f465
+app,%lld files,one,VoiceOver text of a Files cell in the extension list. %lld is the number of files.,%lld file,,needs_review,,a577bfd17849-e3b0c442
+app,%lld files,other,VoiceOver text of a Files cell in the extension list. %lld is the number of files.,%lld files,%lld個のファイル,needs_review,,4994a862e52e-11dc3256
+app,%lld folders,one,Number of folders. %lld is the count (plural).,%lld folder,,needs_review,,fab05c1a89e2-e3b0c442
+app,%lld folders,other,Number of folders. %lld is the count (plural).,%lld folders,%lld個のフォルダ,needs_review,,34cec592acf0-51c8ed6b
+app,%lld folders belong to other users or the system,one,Status bar note. %lld is the number of folders (plural) whose permissions keep this user out.,%lld folder belongs to other users or the system,,needs_review,,7edd32c314ee-e3b0c442
+app,%lld folders belong to other users or the system,other,Status bar note. %lld is the number of folders (plural) whose permissions keep this user out.,%lld folders belong to other users or the system,%lld個のフォルダは他のユーザまたはシステムの所有,needs_review,,f759f7bffb41-2ea1b15c
+app,%lld folders could not be read,one,Status bar note. %lld is the number of folders (plural) that returned an error when opened.,%lld folder could not be read,,needs_review,,38eab746bca4-e3b0c442
+app,%lld folders could not be read,other,Status bar note. %lld is the number of folders (plural) that returned an error when opened.,%lld folders could not be read,%lld個のフォルダを読み込めませんでした,needs_review,,9888e5446ab8-0dc93c01
+app,%lld folders may need Full Disk Access,one,Status bar note when the app cannot tell whether it has Full Disk Access. %lld is the number of folders (plural).,%lld folder may need Full Disk Access,,needs_review,,189e09e61a99-e3b0c442
+app,%lld folders may need Full Disk Access,other,Status bar note when the app cannot tell whether it has Full Disk Access. %lld is the number of folders (plural).,%lld folders may need Full Disk Access,%lld個のフォルダにフルディスクアクセスが必要な可能性,needs_review,,725f0b6b1e90-c6b340a6
+app,%lld folders need Full Disk Access,one,Status bar note. %lld is the number of folders (plural) that could not be read without Full Disk Access.,%lld folder needs Full Disk Access,,needs_review,,27b45c4388a8-e3b0c442
+app,%lld folders need Full Disk Access,other,Status bar note. %lld is the number of folders (plural) that could not be read without Full Disk Access.,%lld folders need Full Disk Access,%lld個のフォルダにフルディスクアクセスが必要,needs_review,,393aba81583c-e9db05e3
+app,%lld folders protected by macOS,one,Status bar note. %lld is the number of folders (plural) macOS keeps every app out of.,%lld folder protected by macOS,,needs_review,,1a93091d7ca7-e3b0c442
+app,%lld folders protected by macOS,other,Status bar note. %lld is the number of folders (plural) macOS keeps every app out of.,%lld folders protected by macOS,%lld個のフォルダはmacOSで保護,needs_review,,5aa7cbb840e8-06411610
+app,%lld h %02lld min,,"Scan duration, such as 1 h 02 min. First number hours, second minutes (two digits).",%1$lld h %2$02lld min,%1$lld時間%2$02lld分,needs_review,,d9acc2b1908a-d97195b0
+app,%lld hr ago,,Scan age. %lld is hours (abbreviated unit).,%lld hr ago,%lld時間前,needs_review,,61ab86e65f17-c2520ed2
+app,%lld items,one,Number of files and folders. %lld is the count (plural).,%lld item,,needs_review,,c55514f1011b-e3b0c442
+app,%lld items,other,Number of files and folders. %lld is the count (plural).,%lld items,%lld項目,needs_review,,bf2e4c4ca960-260b3dfa
+app,%lld links,one,"Number of hard links to a file, inside the hard link tooltip. %lld is the count.",%lld link,,needs_review,,15f7096ace7a-e3b0c442
+app,%lld links,other,"Number of hard links to a file, inside the hard link tooltip. %lld is the count.",%lld links,%lld個のリンク,needs_review,,23824a3c09fa-fbb03e2a
+app,%lld min %02lld s,,"Scan duration, such as 3 min 05 s. First number minutes, second seconds (two digits).",%1$lld min %2$02lld s,%1$lld分%2$02lld秒,needs_review,,50dfec40f295-59e6589d
+app,%lld min ago,,Scan age. %lld is minutes (abbreviated unit).,%lld min ago,%lld分前,needs_review,,4899e06f90b9-e9a4dd4f
+app,%lld percent of the default,one,"VoiceOver value of the treemap lighting slider. %lld is a whole number, 100 being the default lighting.",%lld percent of the default,,needs_review,,5063462e99df-e3b0c442
+app,%lld percent of the default,other,"VoiceOver value of the treemap lighting slider. %lld is a whole number, 100 being the default lighting.",%lld percent of the default,デフォルトの%lldパーセント,needs_review,,020fea5f3c8b-06ceb876
+app,%lld s,,"Scan duration in seconds, such as 42 s. s is the abbreviation for seconds.",%lld s,%lld秒,needs_review,,8ebce3f75a7b-b9f518f8
+app,(no extension),,Extension list row for files whose name has no extension.,(no extension),（拡張子なし）,needs_review,,f15293d550dc-ba0ca51e
+app,", ",,"Separator between the phrases VoiceOver reads for one tree cell, as in “Photos, folder, needs Full Disk Access”.
+Separator between the phrases of a VoiceOver description (name, kind, size, share).",", ",、,needs_review,,5b18ce856cc1-c4a40ea8
+app,<%@,,"A share too small to show, as in “<0.1%”. %@ is the smallest percentage shown.",<%@,<%@,needs_review,,2e32d21c18de-5fb4a39a
+app,APFS clone: may free less space than shown,,Size cell tooltip line for a file that shares storage with a copy (APFS clone).,APFS clone: may free less space than shown,APFSクローン：解放される容量が表示より少ない場合があります,needs_review,,2e3b49d14846-f456fa92
+app,"APFS clones (copies that share their blocks with the original) are counted in full for every copy, the way du counts them, so the scanned total can be larger than the space the volume actually uses. Trashing a clone may free less space than its size.",,"Tooltip for the Scanned X, more than the Y used status bar text. du is the Unix command; do not translate it.","APFS clones (copies that share their blocks with the original) are counted in full for every copy, the way du counts them, so the scanned total can be larger than the space the volume actually uses. Trashing a clone may free less space than its size.",APFSクローン（元のファイルとブロックを共有するコピー）は、duと同様にコピーごとに全体をカウントするため、スキャンした合計がボリュームの実際の使用量より大きくなることがあります。クローンをゴミ箱に入れても、解放される容量はそのサイズより少ない場合があります。,needs_review,,085ad0769e33-b0afb3e6
+app,About MikeDirStat,,App menu item that opens the About panel.,About MikeDirStat,MikeDirStatについて,needs_review,,6323f2edf398-b5149947
+app,"Allocated %@, logical %@",,"Status bar tooltip line. The first %@ is the size on disk, the second the logical size.","Allocated %1$@, logical %2$@",割り当て：%1$@、論理：%2$@,needs_review,,4c9912add720-58d0cf93
+app,Another user mounted this share,,Title of the message shown when the chosen network share was mounted by another macOS user.,Another user mounted this share,別のユーザがこの共有ボリュームをマウントしました,needs_review,,540b91c292ed-e5bd730d
+app,Another volume is mounted here. It was not scanned.,,Tooltip on a tree row that is a mount point of another disk.,Another volume is mounted here. It was not scanned.,ここには別のボリュームがマウントされています。スキャンされていません。,needs_review,,bc4ab4664423-f9bef946
+app,"Another volume, not scanned",,Tooltip on the Size cell of a mount point of another disk.,"Another volume, not scanned",別のボリューム（未スキャン）,needs_review,,247981694894-b0f240dd
+app,Available when the scan finishes.,,Tooltip on a disabled file action while a scan is running.,Available when the scan finishes.,スキャンの完了後に使用できます。,needs_review,,5073b6a50866-1f0a081f
+app,Back to the results (Esc),,Tooltip of the close button on the New Scan screen shown over existing results. Esc is the Escape key.,Back to the results (Esc),結果に戻る(Esc),needs_review,,00eacb65de39-3d84bf02
+app,"Binary (1 KiB = 1,024 bytes)",,"Settings, size units choice: powers of 1,024 with KiB, MiB, GiB.","Binary (1 KiB = 1,024 bytes)","2進（1 KiB = 1,024バイト）",needs_review,,8ad94f92aa68-f0b4f2cc
+app,Bytes,,Extension list column title: total size of the files.,Bytes,バイト,needs_review,,4fe20e2ffdf1-a8afd918
+app,Capacity unknown,,"Start screen, volume row, when the volume does not report its size.",Capacity unknown,容量不明,needs_review,,39629e6fffe9-4f8ebbea
+app,Changed during scan: %lld,,Status bar tooltip line. %lld is the number of items that changed or vanished while scanning.,Changed during scan: %lld,スキャン中に変更：%lld,needs_review,,5dd528b89a2c-3665cd4a
+app,Check for Updates…,,"App menu item, after About MikeDirStat.",Check for Updates…,アップデートを確認…,needs_review,,5a5f96e89181-992cc3aa
+app,Choose Folder…,,Button on the start screen and File menu item: opens the folder picker.,Choose Folder…,フォルダを選択…,needs_review,,b9485c8f0af7-e444f608
+app,Choose a folder or volume to scan,,Message at the top of the Choose Folder panel.,Choose a folder or volume to scan,スキャンするフォルダまたはボリュームを選択してください,needs_review,,f04965d92fac-1c1044d8
+app,"Click a tile to select it and double-click to zoom in. With the treemap focused, the arrow keys move the selection and Return zooms in.",,VoiceOver help of the treemap view.,"Click a tile to select it and double-click to zoom in. With the treemap focused, the arrow keys move the selection and Return zooms in.",タイルをクリックすると選択、ダブルクリックすると拡大します。ツリーマップにフォーカスがあるときは、矢印キーで選択を移動し、returnキーで拡大します。,needs_review,,e6e0656d5f1d-70a21ac8
+app,Cloud-only folders (not downloaded): %lld,,Status bar tooltip line. %lld is a number of folders.,Cloud-only folders (not downloaded): %lld,クラウドのみのフォルダ（未ダウンロード）：%lld,needs_review,,c52539978d27-9d0543e8
+app,Color in the treemap,,Header tooltip of the extension list's color swatch column.,Color in the treemap,ツリーマップでの色,needs_review,,7fd4fab00398-463ea792
+app,Columns,,Title of the tree header's menu that shows and hides columns.,Columns,列,needs_review,,ac0a2df65aa2-c06d2140
+app,Continue Anyway,,Button in the launch alert asking to move the app to Applications: keeps running from where it is.,Continue Anyway,このまま続ける,needs_review,,09a0e73c0b26-37b04912
+app,Copy Path,,"Context menu item: copies the item's file path to the clipboard.
+File action: copies the selected item's path. Menu item and toolbar button.",Copy Path,パスをコピー,needs_review,,d6d42e448c08-64ebc3bb
+app,Could not be read,,Grey note after a folder name: reading it failed.,Could not be read,読み込めませんでした,needs_review,,427278a93c45-ba97b262
+app,Couldn’t put “%@” back: %@ It is still in the Trash.,,"Note when Undo of a Move to Trash failed. First %@ is the item's name, second the system's error message (a full sentence).",Couldn’t put “%1$@” back: %2$@ It is still in the Trash.,「%1$@」を戻せませんでした：%2$@項目はゴミ箱に残っています。,needs_review,,d9549a2dcd88-3fd120b7
+app,Couldn’t put “%@” back: an item with that name is already in “%@”. It is still in the Trash.,,"Note when Undo of a Move to Trash failed. First %@ is the item's name, second its folder's name.",Couldn’t put “%1$@” back: an item with that name is already in “%2$@”. It is still in the Trash.,「%1$@」を戻せませんでした：同じ名前の項目がすでに「%2$@」にあります。項目はゴミ箱に残っています。,needs_review,,9f821653915d-3eddefe2
+app,Couldn’t put “%@” back: it is no longer in the Trash.,,Note when Undo of a Move to Trash failed because the item left the Trash. %@ is the item's name.,Couldn’t put “%@” back: it is no longer in the Trash.,「%@」を戻せませんでした：ゴミ箱にありません。,needs_review,,226d904f0f21-e81fcecb
+app,Couldn’t put “%@” back: its folder “%@” is gone. It is still in the Trash.,,"Note when Undo of a Move to Trash failed. First %@ is the item's name, second its folder's name.",Couldn’t put “%1$@” back: its folder “%2$@” is gone. It is still in the Trash.,「%1$@」を戻せませんでした：元のフォルダ「%2$@」がありません。項目はゴミ箱に残っています。,needs_review,,9a8479cf7415-075b3f15
+app,Couldn’t put “%@” back: the volume is not available. It is still in that volume’s Trash.,,Note when Undo of a Move to Trash failed because the volume was ejected. %@ is the item's name.,Couldn’t put “%@” back: the volume is not available. It is still in that volume’s Trash.,「%@」を戻せませんでした：ボリュームが利用できません。項目はそのボリュームのゴミ箱に残っています。,needs_review,,35c94a21d167-81c01953
+app,Current folder,,VoiceOver value of the path bar segment for the folder the treemap shows.,Current folder,現在のフォルダ,needs_review,,1aed51dadd5e-8019c4c9
+app,"Cushion treemaps after van Wijk and van de Wetering, in the style of WinDirStat.",,"About panel, second credits line. Van Wijk and van de Wetering are the authors of the cushion treemap paper; WinDirStat is a Windows app.","Cushion treemaps after van Wijk and van de Wetering, in the style of WinDirStat.",van Wijkとvan de Weteringの手法によるクッションツリーマップ（WinDirStat風）。,needs_review,,f2258b106a4d-47b64e62
+app,"Decimal (1 KB = 1,000 bytes)",,"Settings, size units choice: powers of 1,000 with KB, MB, GB.","Decimal (1 KB = 1,000 bytes)","10進（1 KB = 1,000バイト）",needs_review,,cdc24571148a-792ee279
+app,Description,,Extension list column title: the kind of file.,Description,説明,needs_review,,09f82aa6fadf-9683551a
+app,Dismiss,,Tooltip of the close button of the note after an action.,Dismiss,閉じる,needs_review,,e777630b0720-f6c244f9
+app,Drop a folder or volume,,"Title of the message shown when a file was dropped or chosen instead of a folder.
+Toast after a file (not a folder) was dropped on the window.",Drop a folder or volume,フォルダまたはボリュームをドロップしてください,needs_review,,f7ce60a38e8a-8897438b
+app,Drop to scan,,Label shown over the window while a folder is dragged onto it.,Drop to scan,ドロップしてスキャン,needs_review,,0dbb47b0c660-75d45e77
+app,EB,,"Size unit: exabyte (1,000 PB).",EB,EB,needs_review,,e90f26a3a3a5-cfba9de3
+app,EiB,,"Size unit: exbibyte (1,024 PiB, IEC label).",EiB,EiB,needs_review,,2035882b5dd3-881c83a4
+app,Estimated from the logical size,,Size cell tooltip line: the on-disk size is an estimate.,Estimated from the logical size,論理サイズからの推定値,needs_review,,e79fd13ee3ea-64b7cbca
+app,"Every file type, its color in the treemap and its share appear here when the scan finishes.",,Extension list placeholder while scanning.,"Every file type, its color in the treemap and its share appear here when the scan finishes.",スキャンが完了すると、すべてのファイルの種類と、そのツリーマップでの色と割合がここに表示されます。,needs_review,,9899112520f6-5e163121
+app,Everything in this folder takes zero bytes on disk.,,Treemap placeholder detail.,Everything in this folder takes zero bytes on disk.,このフォルダ内のすべての項目はディスク上で0バイトです。,needs_review,,79633bc488e9-a1d53f78
+app,Example,,"Settings, Sizes: label of a sample size shown in the chosen units.",Example,例,needs_review,,88613b438636-9a463234
+app,Extension,,Extension list column title: the file name extension.,Extension,拡張子,needs_review,,7bb9ffd3ef67-50a87326
+app,File types,,"Title of the extension list's placeholder while scanning.
+VoiceOver label of the extension list table.",File types,ファイルの種類,needs_review,,95626753d885-a252d7c0
+app,Files,,Extension list column title: number of files.,Files,ファイル数,needs_review,,5c8b3f790752-fd45bc52
+app,Finishing up…,,Scan progress title while the scan is being finalized.,Finishing up…,完了処理中…,needs_review,,9b33edd5ca9c-f1824e98
+app,Finishing…,,Status bar while the scan is being finalized.,Finishing…,完了処理中…,needs_review,,2dcd8e21ab58-f1824e98
+app,Flat,,"Settings, left end of the treemap lighting slider: no shading.",Flat,フラット,needs_review,,51046bd0f834-f1f2d407
+app,Folders,,"Scan progress, caption under the number of folders found.",Folders,フォルダ数,needs_review,,6c563d234bc1-a52939df
+app,Folders not scanned: %lld,,Status bar tooltip line. %lld is a number of folders.,Folders not scanned: %lld,未スキャンのフォルダ：%lld,needs_review,,26940801e1ba-d8d167c4
+app,Full Disk Access Settings…,,Help menu item: opens the Full Disk Access page of System Settings. Use Apple’s name for Full Disk Access.,Full Disk Access Settings…,フルディスクアクセス設定…,needs_review,,9770ca8826bd-3f7519f2
+app,Full Disk Access is off,,Status bar item shown when the app lacks Full Disk Access.,Full Disk Access is off,フルディスクアクセスがオフ,needs_review,,cdc1d277c633-e0cc39bd
+app,GB,,"Size unit: gigabyte (1,000 MB).",GB,GB,needs_review,,e89ed8e23455-b4043b0b
+app,GiB,,"Size unit: gibibyte (1,024 MiB, IEC label).",GiB,GiB,needs_review,,212657207d7c-66a1561b
+app,Grant Access,,Status bar link button: opens System Settings so the user can grant Full Disk Access.,Grant Access,アクセスを許可,needs_review,,9a472c84c1a7-e3428a30
+app,Hard link,,VoiceOver description of the hard link glyph after a name.,Hard link,ハードリンク,needs_review,,f9b57533df0a-6571cca5
+app,"Hard link (%@), counted at %@",,"Tooltip on a hard link's name. %1$@ is the number of links, such as “3 links”; %2$@ is the path of the link whose size is counted.","Hard link (%1$@), counted at %2$@",ハードリンク（%1$@）、%2$@でカウント,needs_review,,027afa5e709d-e5bbbb5a
+app,"Hard link (%@), counted here",,"Tooltip on a hard link's name. %@ is the number of links, such as “3 links”; the file's size is counted at this link.","Hard link (%@), counted here",ハードリンク（%@）、ここでカウント,needs_review,,da7ec6e85ad3-cdeb640f
+app,"Hard link, counted at %@",,Size cell tooltip line. %@ is the path of the hard link whose size is counted.,"Hard link, counted at %@",ハードリンク、%@でカウント,needs_review,,65e319a42c17-1291f935
+app,"Hard-linked files: %lld, counted once",,"Status bar tooltip line. %lld is the number of hard-linked files, each counted once in the totals.","Hard-linked files: %lld, counted once",ハードリンクされたファイル：%lld（1回のみカウント）,needs_review,,574f058c0ec4-6661bc5a
+app,In Trash this session: %@,,Status chip. %@ is a size such as 1.20 GB: what was moved to the Trash since launch.,In Trash this session: %@,このセッションでゴミ箱へ：%@,needs_review,,373b4a41bb67-ad679e41
+app,In iCloud,,VoiceOver description of the cloud badge beside a size.,In iCloud,iCloud内,needs_review,,26d367628d1d-db2aa76c
+app,"In iCloud, not downloaded",,Grey note after a folder name in the tree: the folder is only in iCloud.,"In iCloud, not downloaded",iCloud内、未ダウンロード,needs_review,,80bea131aadf-2974d051
+app,"In iCloud, not downloaded, zero bytes on this Mac",,Size cell tooltip of a cloud-only folder.,"In iCloud, not downloaded, zero bytes on this Mac",iCloud内、未ダウンロード、このMac上は0バイト,needs_review,,8d798c6f9c11-c6ff2d85
+app,"In iCloud, zero bytes on this Mac",,Size cell tooltip of a cloud-only file.,"In iCloud, zero bytes on this Mac",iCloud内、このMac上は0バイト,needs_review,,1e81ff2d5408-7b7ba5ef
+app,Incomplete,,"Label above the treemap after a scan that ended early.
+Status bar label after a scan that ended early.",Incomplete,未完了,needs_review,,fb29c790702b-cd65fd51
+app,Items,,"Scan progress, caption under the number of items found.
+Tree column title: number of files and folders inside a folder.",Items,項目数,needs_review,,84863688104f-e58f1d9a
+app,KB,,"Size unit: kilobyte (1,000 bytes).",KB,KB,needs_review,,518dffd9fd50-59281a6b
+app,KiB,,"Size unit: kibibyte (1,024 bytes, IEC label).",KiB,KiB,needs_review,,f2456365297b-97ee1b8d
+app,Lighting,,"Settings, Treemap: label of the cushion shading slider.",Lighting,陰影,needs_review,,50c03358ae84-698a46ed
+app,Lower bound,,VoiceOver description of the half-circle badge beside a size that is a minimum.,Lower bound,下限,needs_review,,9ef34b0ff4e3-2c3f8d6c
+app,MB,,"Size unit: megabyte (1,000 KB).",MB,MB,needs_review,,2ced044a1424-1d09f6fa
+app,May free less space than shown: this file shares blocks with copies.,,Note after trashing an APFS clone.,May free less space than shown: this file shares blocks with copies.,解放される容量が表示より少ない場合があります：このファイルはコピーとブロックを共有しています。,needs_review,,effb563eba60-641872a5
+app,May need Full Disk Access,,Grey note after a folder name: the app may need Full Disk Access to read it.,May need Full Disk Access,フルディスクアクセスが必要な可能性,needs_review,,00a6ae0ad599-4f5866da
+app,MiB,,"Size unit: mebibyte (1,024 KiB, IEC label).",MiB,MiB,needs_review,,f5a2c4ad4c42-dea6cb8d
+app,MikeDirStat Website,,Help menu item: opens the app’s web page.,MikeDirStat Website,MikeDirStat Webサイト,needs_review,,72737396c063-177b5961
+app,MikeDirStat can't read this folder,,Title of the message shown when the chosen folder could not be opened.,MikeDirStat can't read this folder,MikeDirStatはこのフォルダを読み込めません,needs_review,,04ad72ebca89-c9c13114
+app,"MikeDirStat couldn’t read this folder, so it won’t move it to the Trash.",,Tooltip on a disabled Move to Trash for a folder the scan could not read.,"MikeDirStat couldn’t read this folder, so it won’t move it to the Trash.",MikeDirStatはこのフォルダを読み込めなかったため、ゴミ箱に入れません。,needs_review,,ee4a858f6a64-05718cc7
+app,"MikeDirStat is running from a disk image or another read-only location. macOS forgets a Full Disk Access grant made to a copy running from there. Quit, drag MikeDirStat to the Applications folder, and open it from there.",,Launch alert text when the app runs from a disk image or another read-only location.,"MikeDirStat is running from a disk image or another read-only location. macOS forgets a Full Disk Access grant made to a copy running from there. Quit, drag MikeDirStat to the Applications folder, and open it from there.",MikeDirStatはディスクイメージまたはその他の読み出し専用の場所から実行されています。そこから実行しているコピーに許可したフルディスクアクセスは、macOSに記憶されません。終了してMikeDirStatを「アプリケーション」フォルダにドラッグし、そこから開いてください。,needs_review,,2285bc9d1e13-0785ca14
+app,"MikeDirStat only reads sizes and names. It never opens, uploads or changes your files, and it never downloads cloud-only files. After granting access, quit and reopen MikeDirStat.",,First-run Full Disk Access sheet: privacy reassurance paragraph.,"MikeDirStat only reads sizes and names. It never opens, uploads or changes your files, and it never downloads cloud-only files. After granting access, quit and reopen MikeDirStat.",MikeDirStatが読み取るのはサイズと名前だけです。ファイルを開いたり、アップロードしたり、変更したりすることはなく、クラウドのみのファイルをダウンロードすることもありません。アクセスを許可したら、MikeDirStatを終了してから開き直してください。,needs_review,,e53de76f4cb3-bf9f0f29
+app,Modified,,Tree column title: date the item was last modified.,Modified,変更日,needs_review,,88f6c193e2d7-4f749b27
+app,Move MikeDirStat to Applications before granting Full Disk Access,,Launch alert title when the app runs from a disk image or another read-only location.,Move MikeDirStat to Applications before granting Full Disk Access,フルディスクアクセスを許可する前にMikeDirStatを「アプリケーション」フォルダに移動してください,needs_review,,0db57982ec66-9a455108
+app,Move to Trash,,"Context menu item.
+File action: menu item and toolbar button.",Move to Trash,ゴミ箱に入れる,needs_review,,6ac126a3c343-e04acdf1
+app,Move to Trash of “%@”,,"Undo action name, shown as Undo Move to Trash of “name” in the Edit menu. %@ is a file or folder name.",Move to Trash of “%@”,「%@」をゴミ箱に入れる,needs_review,,fc8eb0e09fa5-d66e75ea
+app,Moved “%@” to the Trash.,,Note after Move to Trash. %@ is a file or folder name.,Moved “%@” to the Trash.,「%@」をゴミ箱に入れました。,needs_review,,72b1bd0a87b2-48143740
+app,"Moving items to the Trash frees no space until the Trash is emptied. Items that free nothing (hard links with other links, files that share blocks with copies) are not counted. If the scanned folder contains the Trash, its row updates only after a Rescan.",,Tooltip for the In Trash this session status chip.,"Moving items to the Trash frees no space until the Trash is emptied. Items that free nothing (hard links with other links, files that share blocks with copies) are not counted. If the scanned folder contains the Trash, its row updates only after a Rescan.",項目をゴミ箱に入れても、ゴミ箱を空にするまで容量は解放されません。何も解放しない項目（ほかのリンクがあるハードリンク、コピーとブロックを共有するファイル）はカウントされません。スキャンしたフォルダにゴミ箱が含まれている場合、その行は再スキャン後にのみ更新されます。,needs_review,,30003c0cf610-ea2f0ccf
+app,Name,,Tree column title (noun).,Name,名前,needs_review,,8abd11854b89-7ec26292
+app,Needs Full Disk Access,,Grey note after a folder name: the app needs Full Disk Access to read it.,Needs Full Disk Access,フルディスクアクセスが必要,needs_review,,b5f4bb5b385b-b9f366bd
+app,Network volume,,"Start screen, volume row, when the capacity of a network share is unknown.",Network volume,ネットワークボリューム,needs_review,,fc3c741a8c6a-9ebf3fda
+app,New Scan,,Title of the start screen shown over the current results.,New Scan,新規スキャン,needs_review,,2efa59a06f8b-b493edf8
+app,New Scan (⌘N),,Toolbar button tooltip with its keyboard shortcut. Keep (⌘N) as it is.,New Scan (⌘N),新規スキャン(⌘N),needs_review,,489a9bbd7d4e-825d8279
+app,New Scan…,,File menu item and toolbar button: shows the start screen to choose what to scan.,New Scan…,新規スキャン…,needs_review,,65af0bfdf33a-2bdec599
+app,No access,,VoiceOver description of the lock glyph after a folder name the app could not read.,No access,アクセス不可,needs_review,,f451eec51e21-0e10a4c3
+app,No files,,Extension list empty state title: the scan found no files.,No files,ファイルなし,needs_review,,a6bd5d1f2bc5-49c02876
+app,No permission,,Grey note after a folder name: file permissions do not allow reading it.,No permission,アクセス権なし,needs_review,,fe3819d993a8-c5940c13
+app,No size,,Size cell tooltip and VoiceOver text when the item has no size.,No size,サイズなし,needs_review,,052100064e3c-a197f4b3
+app,No space freed: other links to this file remain.,,Note after trashing a hard-linked file whose other links are still in the scanned folder.,No space freed: other links to this file remain.,容量は解放されていません：このファイルへのほかのリンクが残っています。,needs_review,,602913c8366a-c92bb922
+app,No volumes found,,"Start screen, Volumes section, when no disk is listed.",No volumes found,ボリュームが見つかりません,needs_review,,03a8c987a36d-d428e313
+app,Not found,,"Start screen, recent folder row: the folder no longer exists.",Not found,見つかりません,needs_review,,87bbe01579f7-c911a6fe
+app,"Not fully scanned, lower bound",,"Tooltip on a folder's size: the scan did not finish inside it, so the size is a minimum.","Not fully scanned, lower bound",スキャン未完了、下限値,needs_review,,cc48705d7103-3da49af7
+app,Not listed yet,,Size cell tooltip and VoiceOver text: the scan has not listed this folder yet.,Not listed yet,まだ一覧にありません,needs_review,,7553cabf318d-6f2f7c10
+app,Not scanned,,Grey note after a folder name in the tree: the scan ended before the folder was listed.,Not scanned,未スキャン,needs_review,,209d6f7d6f87-134e39db
+app,Nothing in this folder takes space. Use the path bar to zoom out.,,Treemap placeholder detail. The path bar is the row of folder names above the treemap.,Nothing in this folder takes space. Use the path bar to zoom out.,このフォルダ内に容量を使用している項目はありません。パスバーを使って縮小してください。,needs_review,,bea3e29b7f0c-fa5c32f0
+app,Nothing to draw,,Treemap placeholder title: every item in the scan takes zero bytes.,Nothing to draw,描画する項目がありません,needs_review,,ec2cd489d2cf-554b9b30
+app,"Nothing was found at %@. It may have been moved, renamed or ejected.",,Message when the chosen folder is missing. %@ is its path.,"Nothing was found at %@. It may have been moved, renamed or ejected.",%@には何も見つかりませんでした。移動、名前の変更、または取り出しが行われた可能性があります。,needs_review,,25bb8cf8803a-3fc717f4
+app,Notice,,VoiceOver label of a banner above the panes.,Notice,お知らせ,needs_review,,eb982eaec021-897af799
+app,"On-disk and logical size, to the byte",,Settings: explanation under the “Show sizes in the Size column’s tooltip” checkbox.,"On-disk and logical size, to the byte",ディスク上のサイズと論理サイズ（バイト単位）,needs_review,,4d7647f44b3f-126f4b6f
+app,Only empty folders were found,,"Extension list empty state, below “No files”.",Only empty folders were found,空のフォルダしか見つかりませんでした,needs_review,,4a86a805fb20-ea6076ac
+app,Open Full Disk Access Settings,,Button on the start screen card about Full Disk Access: opens that page of System Settings.,Open Full Disk Access Settings,フルディスクアクセスの設定を開く,needs_review,,599757a0eeef-0fe4b69c
+app,Open System Settings,,Default button of the first-run Full Disk Access sheet. Use Apple’s name for System Settings.,Open System Settings,システム設定を開く,needs_review,,cabde98b4e6b-f7512853
+app,"Open System Settings, Privacy & Security, Full Disk Access. The grant takes effect after relaunching MikeDirStat.",,"Tooltip of the Grant Access link. System Settings, Privacy & Security and Full Disk Access are the names macOS shows: use Apple’s translations.","Open System Settings, Privacy & Security, Full Disk Access. The grant takes effect after relaunching MikeDirStat.",「システム設定」>「プライバシーとセキュリティ」>「フルディスクアクセス」を開きます。許可はMikeDirStatを再起動すると有効になります。,needs_review,,b57867b7f2fb-3025e6c0
+app,Open Trash,,Button in the “In Trash this session” popover: opens the Trash in Finder.,Open Trash,ゴミ箱を開く,needs_review,,30a38de9cf09-b5e503b4
+app,"Optional, and you can change it any time in System Settings.",,First-run Full Disk Access sheet: subtitle under the title.,"Optional, and you can change it any time in System Settings.",任意です。システム設定でいつでも変更できます。,needs_review,,6410982cf4d3-467c69d8
+app,Other links to this file exist outside the scanned folder; emptying the Trash will not free its space.,,Note after trashing a hard-linked file with links outside the scanned folder.,Other links to this file exist outside the scanned folder; emptying the Trash will not free its space.,このファイルへのほかのリンクがスキャンしたフォルダの外にあるため、ゴミ箱を空にしても容量は解放されません。,needs_review,,a634d7f0d102-e570db41
+app,"Other volume, not scanned",,Grey note after a name in the tree: another disk is mounted at this folder.,"Other volume, not scanned",別のボリューム（未スキャン）,needs_review,,5b63f3a0ce77-b0f240dd
+app,"Other volumes, not scanned: %lld",,Status bar tooltip line. %lld is the number of other volumes mounted inside the scanned folder.,"Other volumes, not scanned: %lld",未スキャンの別のボリューム：%lld,needs_review,,e5f1ba768aee-8920d5a6
+app,PB,,"Size unit: petabyte (1,000 TB).",PB,PB,needs_review,,f3fff8450bf5-f9085bf3
+app,PiB,,"Size unit: pebibyte (1,024 TiB, IEC label).",PiB,PiB,needs_review,,57fc13002199-38ca5a15
+app,Pick a volume or folder to see what takes up the space.,,Start screen subtitle under the app name.,Pick a volume or folder to see what takes up the space.,ボリュームまたはフォルダを選んで、何が容量を使っているかを確認しましょう。,needs_review,,54eca40140b4-075979bf
+app,Protected by macOS,,Grey note after a folder name: macOS privacy protection blocks it.,Protected by macOS,macOSにより保護,needs_review,,cdbc5d4732af-9a7d00de
+app,Put “%@” back.,,Note after Undo of a Move to Trash. %@ is a file or folder name.,Put “%@” back.,「%@」を戻しました。,needs_review,,913358627861-e3a0d538
+app,Quick Look,,"Menu item with nothing selected (the macOS feature name).
+Toolbar button that previews the selected item (macOS feature name).",Quick Look,クイックルック,needs_review,,f3c931a97aee-0a55ace2
+app,Quick Look %@,,"Menu item, as in Finder. %@ is the selected item's name in quotation marks, such as “Photos”.",Quick Look %@,%@をクイックルック,needs_review,,ced524f68bb2-f6eaef65
+app,Quit,,Button in the launch alert asking to move the app to Applications: quits the app.,Quit,終了,needs_review,,42f34ab83678-8f26d438
+app,Recent,,Start screen section title: recently scanned folders.,Recent,最近使った項目,needs_review,,7e40c046b109-5419b15b
+app,Redo,,Edit menu item when there is nothing to redo (verb).,Redo,やり直す,needs_review,,374ef1c61db8-bb9965ee
+app,Rescan,,Verb. Button in the banner about a scan that ended early.,Rescan,再スキャン,needs_review,,960849699e92-d589d8ec
+app,Rescan from scratch (⇧⌘R),,Toolbar button tooltip with its keyboard shortcut. Keep (⇧⌘R) as it is.,Rescan from scratch (⇧⌘R),最初から再スキャン(⇧⌘R),needs_review,,1b7ba0fb9217-eec73d84
+app,Reset Zoom,,"Treemap action: menu item that shows the whole scan again.
+Treemap context menu item: shows the whole scan again.",Reset Zoom,ズームをリセット,needs_review,,dda1ffaa5e92-ceeffc78
+app,Restore Default,,Settings button under the treemap lighting slider: puts the slider back to its default.,Restore Default,デフォルトに戻す,needs_review,,2323aed9d026-e9dd36f7
+app,Reveal in Finder,,"Context menu item.
+File action: menu item and toolbar button.",Reveal in Finder,Finderに表示,needs_review,,f701fb35d3a2-1049beaa
+app,Scan,,Verb. Default button of the Choose Folder panel.,Scan,スキャン,needs_review,,3da8e54e729f-19f295af
+app,Scan %@,,Tooltip of a volume or recent folder on the start screen. Scan is a verb; %@ is a path.,Scan %@,%@をスキャン,needs_review,,3aeccd5dfd8c-b9947eac
+app,Scan (menu title),,Title of the Scan menu in the menu bar (noun): the menu with Rescan and Stop Scan.,Scan,スキャン,needs_review,,7b578cbc59ce-19f295af
+app,Scan Anyway,,Button of the first-run Full Disk Access sheet: scan without granting access.,Scan Anyway,このままスキャン,needs_review,,52a2ee6f4363-3a0c973f
+app,Scan stopped early. Marked sizes are lower bounds.,,Banner over partial results after the user pressed Stop.,Scan stopped early. Marked sizes are lower bounds.,スキャンが途中で停止しました。マークの付いたサイズは下限値です。,needs_review,,babbdd971603-9b06d5e1
+app,Scan took %@,,Status bar tooltip line. %@ is a duration such as 4.2 s.,Scan took %@,スキャン時間：%@,needs_review,,c3195c9046f1-78cb0769
+app,Scanned %@ of %@ used,,"Status bar, volume scan. First %@ is the size scanned, second the volume's used space.",Scanned %1$@ of %2$@ used,使用済み%2$@中%1$@をスキャン,needs_review,,525dcd16c229-ff3eb5cd
+app,"Scanned %@, %@",,"Status bar. First %@ is the scan time (or date and time), second how long ago, such as 25 min ago.","Scanned %1$@, %2$@",スキャン日時：%1$@（%2$@）,needs_review,,9178242a4cdf-4bb681d6
+app,"Scanned %@, more than the %@ used",,"Status bar, volume scan. First %@ is the size scanned, second the volume's used space.","Scanned %1$@, more than the %2$@ used",%1$@をスキャン（使用済み%2$@より多い）,needs_review,,5a1a5725e20b-eb031096
+app,Scanned folder,,VoiceOver label of the status bar item that shows the scanned folder’s path.,Scanned folder,スキャンしたフォルダ,needs_review,,961b5c6fbf67-d94f26dc
+app,Scanning %@,,Scan progress title. %@ is the name of the folder or volume.,Scanning %@,%@をスキャン中,needs_review,,951a46dfb331-a5a8ae13
+app,Scanning…,,Status bar while scanning.,Scanning…,スキャン中…,needs_review,,d9464cd7894d-2ab09882
+app,See every folder with Full Disk Access,,Title of the first-run Full Disk Access sheet and of the start screen card about it.,See every folder with Full Disk Access,フルディスクアクセスですべてのフォルダを表示,needs_review,,97e0064d6f50-b45ccf75
+app,"See what takes up the space: a live directory tree, a cushion-shaded treemap and a file type list.",,"About panel, first credits line: what the app does.","See what takes up the space: a live directory tree, a cushion-shaded treemap and a file type list.",何が容量を使っているかを確認：リアルタイムに更新されるディレクトリツリー、クッション陰影のツリーマップ、ファイルの種類のリスト。,needs_review,,31d20f88b0a6-25ed47de
+app,Select Enclosing Folder,,Menu item: selects the folder that contains the selected item.,Select Enclosing Folder,親フォルダを選択,needs_review,,3b77c44369ee-68dbdece
+app,Select an item first.,,Tooltip on a disabled file action when nothing is selected.,Select an item first.,先に項目を選択してください。,needs_review,,7effa4c31849-c204b7c7
+app,Settling hard links and building the color legend,,"Scan progress, while the scan is being finalized.",Settling hard links and building the color legend,ハードリンクを整理し、色の凡例を作成しています,needs_review,,83cf316c26ec-7df913a6
+app,Share of everything scanned,,Header tooltip of the extension list's % of Total column.,Share of everything scanned,スキャンしたすべての項目に対する割合,needs_review,,9c985dd1280c-90eb216e
+app,Show in Trash,,Button in the note after a failed action: shows the item in the Trash.,Show in Trash,ゴミ箱で表示,needs_review,,f014f0851c4e-16a4b296
+app,Show sizes in the Size column’s tooltip,,Settings checkbox. Size is the tree column title.,Show sizes in the Size column’s tooltip,「サイズ」列のツールチップにサイズを表示,needs_review,,238e3f9fd424-dc145771
+app,Showing %@. Nothing selected.,,VoiceOver value of the treemap. %@ is the name of the folder it shows.,Showing %@. Nothing selected.,%@を表示中。選択項目なし。,needs_review,,098cc085d761-8c757ee3
+app,Showing %@. Selected: %@.,,"VoiceOver value of the treemap. The first %@ is the name of the folder it shows; the second is the selected item's name and details, separated by commas.",Showing %1$@. Selected: %2$@.,%1$@を表示中。選択項目：%2$@。,needs_review,,9dd74e33771a-8e2da38a
+app,Size,,"Scan progress, caption under the total size found so far.
+Tree column title (noun).",Size,サイズ,needs_review,,67f7ac8f1013-4c14fd47
+app,Sizes,,Settings section title: how file sizes are shown.,Sizes,サイズ,needs_review,,e4cce6dc78be-4c14fd47
+app,Sizes approximate on this volume,,Status bar note for file systems that do not report allocated sizes.,Sizes approximate on this volume,このボリュームのサイズは概算,needs_review,,1ec8d4b7a69b-f5b61cc6
+app,Some links are outside this scan,,Second line of a hard link's tooltip: other links to the file are outside the scanned folder.,Some links are outside this scan,一部のリンクはこのスキャンの対象外,needs_review,,14ac360973bf-1c728023
+app,"Some protected folders may be missing from the results, and macOS will ask about each protected folder. Grant Full Disk Access in System Settings, then quit and reopen MikeDirStat.",,Tooltip for the Full Disk Access is off status bar item.,"Some protected folders may be missing from the results, and macOS will ask about each protected folder. Grant Full Disk Access in System Settings, then quit and reopen MikeDirStat.",保護されたフォルダの一部が結果に含まれない場合があり、保護されたフォルダごとにmacOSから確認を求められます。システム設定でフルディスクアクセスを許可してから、MikeDirStatを終了して開き直してください。,needs_review,,c4f78c78269c-12558ea4
+app,Space,,"Name of the Space bar key, shown in a tooltip as the shortcut.",Space,スペース,needs_review,,d5971e18dcbf-e2b93052
+app,Startup disk,,"Start screen, next to the name of the volume macOS started from.",Startup disk,起動ディスク,needs_review,,0d2a2341a657-4a26f605
+app,Stop,,Verb. Toolbar button that stops the scan.,Stop,停止,needs_review,,db99a00413d5-ca4d973c
+app,Stop Scan,,Scan menu item (verb): stops the running scan.,Stop Scan,スキャンを停止,needs_review,,f72199f55ec6-ae14645f
+app,Stop the scan and keep what was found (⌘.),,Toolbar Stop button tooltip with its keyboard shortcut. Keep (⌘.) as it is.,Stop the scan and keep what was found (⌘.),スキャンを停止し、見つかった項目を保持(⌘.),needs_review,,9055e47dfb00-bb7b5e2a
+app,Strong,,"Settings, right end of the treemap lighting slider: strongest shading.",Strong,強,needs_review,,4da18896a51c-935d53cd
+app,Symbolic link (not followed),,Tooltip on the name of a symbolic link in the tree.,Symbolic link (not followed),シンボリックリンク（リンク先は未スキャン）,needs_review,,a9a69e4fbbdb-499b1f33
+app,System data vaults and locations protected by System Integrity Protection. No app can read them.,,Tooltip for the status bar note about folders protected by macOS.,System data vaults and locations protected by System Integrity Protection. No app can read them.,システムデータ保管庫と、システム整合性保護で保護された場所です。どのアプリも読み取れません。,needs_review,,72e9230d0231-7763707c
+app,TB,,"Size unit: terabyte (1,000 GB).",TB,TB,needs_review,,bc3e36fbba79-791b0ac3
+app,That folder no longer exists,,Title of the message shown instead of results when the chosen folder is missing.,That folder no longer exists,そのフォルダはもう存在しません,needs_review,,74f37c179f49-679d4be0
+app,That item is no longer there,,Toast after a drop: the dropped item was removed before it could be scanned.,That item is no longer there,その項目はもう存在しません,needs_review,,bc8683a07473-a18a6684
+app,The Trash did not report where the item went.,,Error after Move to Trash when the system did not say where the item went.,The Trash did not report where the item went.,ゴミ箱から項目の移動先が返されませんでした。,needs_review,,bd2e1a5a83db-780078ce
+app,The current results stay until the new scan starts.,,New Scan screen shown over existing results: subtitle.,The current results stay until the new scan starts.,新しいスキャンが始まるまで、現在の結果はそのまま残ります。,needs_review,,119066541232-0c4dfc3f
+app,"The difference is normal. It is usually made of:
+• local Time Machine snapshots and purgeable space,
+• the other volumes in this container, including swap (System/Volumes/VM),
+• folders MikeDirStat could not read.",,Tooltip for the Scanned X of Y used status bar text. Keep the line breaks and bullets.,"The difference is normal. It is usually made of:
+• local Time Machine snapshots and purgeable space,
+• the other volumes in this container, including swap (System/Volumes/VM),
+• folders MikeDirStat could not read.","この差は正常です。通常、次のものが含まれます：
+• ローカルのTime Machineスナップショットとパージ可能な領域
+• スワップ（System/Volumes/VM）を含む、このコンテナ内のほかのボリューム
+• MikeDirStatが読み込めなかったフォルダ",needs_review,,d52e43c3beb2-003b50ff
+app,"The kind of file, as macOS describes it",,Header tooltip of the extension list's Description column.,"The kind of file, as macOS describes it",macOSが表示するファイルの種類,needs_review,,bee1594f1793-1658676e
+app,The operation could not be completed.,,Error text when a Move to Trash or Undo failed for an unknown reason.,The operation could not be completed.,操作を完了できませんでした。,needs_review,,c6e15dc90fca-52deb0e0
+app,The scan ended before this folder was listed.,,Tooltip on the name of a folder the scan never listed.,The scan ended before this folder was listed.,このフォルダが読み込まれる前にスキャンが終了しました。,needs_review,,e408f8a12b66-070f63a6
+app,The scan ended early. Marked sizes are lower bounds.,,Tooltip of the Incomplete label in the status bar. Marked sizes carry a half-circle badge.,The scan ended early. Marked sizes are lower bounds.,スキャンが途中で終了しました。マークの付いたサイズは下限値です。,needs_review,,5a37d318e065-c367d814
+app,The scan ended early. Sizes of marked folders are lower bounds.,,Tooltip of the Incomplete label above the treemap.,The scan ended early. Sizes of marked folders are lower bounds.,スキャンが途中で終了しました。マークの付いたフォルダのサイズは下限値です。,needs_review,,3caa7f0f5548-a9117c28
+app,The scan stopped before this folder was read. Use the path bar to zoom out.,,Treemap placeholder detail. The path bar is the row of folder names above the treemap.,The scan stopped before this folder was read. Use the path bar to zoom out.,このフォルダが読み込まれる前にスキャンが停止しました。パスバーを使って縮小してください。,needs_review,,c427bc2f3db5-92a99488
+app,The scanned folder is no longer there. Rescan or choose another folder.,,Note when the scanned folder itself was deleted or moved.,The scanned folder is no longer there. Rescan or choose another folder.,スキャンしたフォルダはもう存在しません。再スキャンするか、別のフォルダを選択してください。,needs_review,,34a9a4e36d78-c591761b
+app,The scanned folder itself can’t be moved to the Trash. Rescan or choose another folder.,,Tooltip on a disabled Move to Trash when the scanned folder itself is selected.,The scanned folder itself can’t be moved to the Trash. Rescan or choose another folder.,スキャンしたフォルダ自体はゴミ箱に入れられません。再スキャンするか、別のフォルダを選択してください。,needs_review,,54057165a43c-6756b547
+app,The scanned folder was moved or deleted. Marked sizes are lower bounds.,,Banner over partial results after the scanned folder vanished mid-scan.,The scanned folder was moved or deleted. Marked sizes are lower bounds.,スキャンしたフォルダが移動または削除されました。マークの付いたサイズは下限値です。,needs_review,,f806238a3600-0180c5fd
+app,The treemap is zoomed to this folder,,Tooltip on the glyph after the folder the treemap is zoomed to.,The treemap is zoomed to this folder,ツリーマップはこのフォルダを拡大表示しています,needs_review,,a2ee909f50f4-8ec43cf9
+app,The volume is no longer connected. The results stay on screen; actions work again once it is reconnected.,,Banner above the panes after the scanned volume was ejected or disconnected.,The volume is no longer connected. The results stay on screen; actions work again once it is reconnected.,ボリュームの接続が解除されました。結果は画面に残ります。再接続すると、操作が再び使えるようになります。,needs_review,,7fe09d6726b6-32a3cc8a
+app,The volume is not available.,,"Tooltip on a disabled file action, or a note, when the scanned volume was ejected.",The volume is not available.,ボリュームが利用できません。,needs_review,,99217badffbf-f71f3aa1
+app,Their permissions only let their owner in. Full Disk Access does not change that.,,Tooltip for the status bar note about folders that belong to other users.,Their permissions only let their owner in. Full Disk Access does not change that.,これらのフォルダのアクセス権では、所有者しかアクセスできません。フルディスクアクセスでも変わりません。,needs_review,,ab623be4c71b-0d6881b6
+app,"These folders returned an error when opened, such as an I/O error.",,Tooltip for the status bar note about folders that could not be read.,"These folders returned an error when opened, such as an I/O error.",これらのフォルダを開くときに、I/Oエラーなどのエラーが返されました。,needs_review,,42ef1848ceff-88ee1635
+app,This file is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.,,Tooltip on a disabled Move to Trash for a cloud-only file.,This file is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.,このファイルはiCloudにのみ保存されています。ゴミ箱に入れてもこのMacの容量は解放されず、ほかのデバイスからも削除されます。,needs_review,,543a2c78e3fd-b2a7e445
+app,"This file system did not report allocated sizes, so they were estimated from file lengths rounded up to the block size.",,Tooltip for the Sizes approximate on this volume status bar note.,"This file system did not report allocated sizes, so they were estimated from file lengths rounded up to the block size.",このファイルシステムは割り当てサイズを返さないため、ファイルの長さをブロックサイズに切り上げて推定しました。,needs_review,,e7bebbc32aa1-adc277bc
+app,This folder belongs to another user or the system.,,Tooltip on a folder whose permissions do not allow reading it.,This folder belongs to another user or the system.,このフォルダは別のユーザまたはシステムが所有しています。,needs_review,,4f11a09de00c-2cdede94
+app,This folder could not be read: %@.,,Tooltip on a folder that failed to read. %@ is the system's error message (English).,This folder could not be read: %@.,このフォルダを読み込めませんでした：%@。,needs_review,,21c15c1dcdf7-d7a76e9e
+app,This folder is empty,,Title of the message shown when the chosen folder holds nothing.,This folder is empty,このフォルダは空です,needs_review,,f04fb7811dad-df97f084
+app,This folder is no longer here,,Treemap placeholder title: the zoomed folder was moved to the Trash.,This folder is no longer here,このフォルダはもうありません,needs_review,,9d041ffd69a5-04cf9989
+app,This folder is only in iCloud. It was not downloaded or scanned.,,Tooltip on the name of a folder that is only in iCloud.,This folder is only in iCloud. It was not downloaded or scanned.,このフォルダはiCloudにのみ保存されています。ダウンロードもスキャンもされていません。,needs_review,,7c6bad465cf2-68d2056d
+app,This folder is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.,,Tooltip on a disabled Move to Trash for a cloud-only folder.,This folder is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.,このフォルダはiCloudにのみ保存されています。ゴミ箱に入れてもこのMacの容量は解放されず、ほかのデバイスからも削除されます。,needs_review,,072ff984de32-d1458de0
+app,This is another volume. Eject it in Finder instead.,,Tooltip on a disabled Move to Trash for a mounted volume inside the scan.,This is another volume. Eject it in Finder instead.,これは別のボリュームです。代わりにFinderで取り出してください。,needs_review,,53cdc5bf94ff-e4e0843a
+app,This item is already in the Trash.,,Tooltip on a disabled Move to Trash for an item inside a Trash folder.,This item is already in the Trash.,この項目はすでにゴミ箱にあります。,needs_review,,7d767a175222-52c189d2
+app,This item is only in iCloud. Quick Look would download it.,,Tooltip on a disabled Quick Look for a cloud-only item.,This item is only in iCloud. Quick Look would download it.,この項目はiCloudにのみ保存されています。クイックルックするとダウンロードされます。,needs_review,,4bbb46c02171-c40d8fd0
+app,This volume has no Trash. Delete the item in Finder.,,Note after Move to Trash failed on a volume without a Trash (often a network share).,This volume has no Trash. Delete the item in Finder.,このボリュームにはゴミ箱がありません。Finderで項目を削除してください。,needs_review,,d2875a646951-21825651
+app,This volume is read-only.,,Tooltip on a disabled Move to Trash on a read-only volume.,This volume is read-only.,このボリュームは読み出し専用です。,needs_review,,f0f955ee3fa9-8323eb7a
+app,TiB,,"Size unit: tebibyte (1,024 GiB, IEC label).",TiB,TiB,needs_review,,9920e59140cf-15c1ec43
+app,Tree,,Title of the tree's context menu (the folder tree pane).,Tree,ツリー,needs_review,,a6d6e0b589d3-95d08bd6
+app,Treemap,,"Title of the treemap's context menu.
+VoiceOver label of the treemap view.",Treemap,ツリーマップ,needs_review,,50526b01945f-a08532f9
+app,Treemap lighting,,VoiceOver label of the lighting slider in Settings.,Treemap lighting,ツリーマップの陰影,needs_review,,f652ae1651ea-43258c95
+app,Treemap path,,VoiceOver label of the path bar (row of folder names) above the treemap.,Treemap path,ツリーマップのパス,needs_review,,765206dbaa05-34166a2c
+app,Treemap zoomed here,,VoiceOver description of the glyph after the folder the treemap is zoomed to.,Treemap zoomed here,ツリーマップで拡大表示中,needs_review,,446d8cb538bb-00081fab
+app,Undo,,Edit menu item when there is nothing to undo (verb).,Undo,取り消す,needs_review,,ec72c1d25548-3804deb7
+app,Units,,"Settings, Sizes: label of the choice between decimal and binary size units.",Units,単位,needs_review,,71accc6f384b-c2c1bfe0
+app,Use the path bar to zoom out.,,Treemap placeholder detail. The path bar is the row of folder names above the treemap.,Use the path bar to zoom out.,パスバーを使って縮小してください。,needs_review,,c1523d2129c4-0d304427
+app,Volume was disconnected. Marked sizes are lower bounds.,,Banner over partial results after the scanned volume went away mid-scan.,Volume was disconnected. Marked sizes are lower bounds.,ボリュームの接続が解除されました。マークの付いたサイズは下限値です。,needs_review,,5b41d3c08747-ba95f03d
+app,Volumes,,Start screen section title.,Volumes,ボリューム,needs_review,,98edaedeb04d-94f574de
+app,Wait for the current Trash operation to finish.,,Tooltip on a disabled file action while a Move to Trash or Undo is in progress.,Wait for the current Trash operation to finish.,現在のゴミ箱の操作が終わるまでお待ちください。,needs_review,,ddf212a94546-dd40517c
+app,Waiting on a slow volume or a macOS permission prompt…,,Scan progress note when no new items have arrived for a while.,Waiting on a slow volume or a macOS permission prompt…,低速なボリュームまたはmacOSのアクセス許可の確認を待っています…,needs_review,,4862646e519f-505fcde4
+app,"Without Full Disk Access, macOS will ask about each protected folder.",,First-run Full Disk Access sheet: note above the buttons.,"Without Full Disk Access, macOS will ask about each protected folder.",フルディスクアクセスがない場合、保護されたフォルダごとにmacOSから確認を求められます。,needs_review,,d9bb414ed22d-8a620f83
+app,Zero bytes,,"File size of zero, shown in the Size column and elsewhere.",Zero bytes,0バイト,needs_review,,b595a2373dcb-9d314b85
+app,Zoom In,,"Treemap action: menu item and toolbar button.
+Treemap context menu item.",Zoom In,拡大,needs_review,,4fc74d2b739b-da39c794
+app,Zoom Out,,"Treemap action: menu item and toolbar button.
+Treemap context menu item.",Zoom Out,縮小,needs_review,,0e29923e01ee-092a4a0b
+app,Zoom Treemap to Folder,,Tree context menu item: zooms the treemap to the selected folder.,Zoom Treemap to Folder,ツリーマップをフォルダに拡大,needs_review,,ed7fbf741870-b9d72614
+app,Zoom out to %@,,Tooltip of a folder in the path bar above the treemap. %@ is the folder's name.,Zoom out to %@,%@まで縮小,needs_review,,f0cd1f9901b7-6fa25df8
+app,Zooms the treemap out to this folder,,VoiceOver hint of a folder in the path bar above the treemap.,Zooms the treemap out to this folder,ツリーマップをこのフォルダまで縮小します,needs_review,,804c4a406a20-2c222b59
+app,folder,,"VoiceOver kind after a name in the tree (noun).
+VoiceOver, treemap selection details, after the item's name: the item is a folder.",folder,フォルダ,needs_review,,3151e21a52e2-5e986125
+app,hard link,,VoiceOver phrase after a name in the tree: the item is a hard link.,hard link,ハードリンク,needs_review,,3cbd71b5db35-6571cca5
+app,hard link counted elsewhere,,VoiceOver phrase after a size: this hard link's size is counted at another link.,hard link counted elsewhere,別の場所でカウントされたハードリンク,needs_review,,175151e50f45-2ec1d92e
+app,in %@,,"Status bar, after the size and item count of a finished scan: how long it took. %@ is a duration such as 4.2 s.",in %@,所要時間：%@,needs_review,,443b0817ebe0-921b18a1
+app,"in iCloud, not downloaded",,VoiceOver phrase after a size: the item is only in iCloud.,"in iCloud, not downloaded",iCloud内、未ダウンロード,needs_review,,9772d4ab0583-2974d051
+app,just now,,"Scan age under a minute, as in Scanned 14:32, just now.",just now,たった今,needs_review,,900ca008b8c3-2a986985
+app,"lower bound, not fully scanned",,"VoiceOver phrase after a size: the folder was not fully scanned, so the size is a minimum.","lower bound, not fully scanned",下限値、スキャン未完了,needs_review,,e1990bbea9fa-1a9418b5
+app,"macOS is protecting %@. Grant Full Disk Access in System Settings, then try again.",,Message when macOS privacy protection refused the chosen folder. %@ is its path.,"macOS is protecting %@. Grant Full Disk Access in System Settings, then try again.",%@はmacOSによって保護されています。システム設定でフルディスクアクセスを許可してから、もう一度お試しください。,needs_review,,5fd9849b6d14-b5c26e37
+app,"macOS keeps apps out of Mail, Messages, Safari, other apps' data and similar folders unless you grant Full Disk Access. Without it, those folders are counted as inaccessible and the totals come out low.",,"First-run Full Disk Access sheet: main explanation. Mail, Messages and Safari are Apple app names: use the names macOS shows in your language.","macOS keeps apps out of Mail, Messages, Safari, other apps' data and similar folders unless you grant Full Disk Access. Without it, those folders are counted as inaccessible and the totals come out low.",フルディスクアクセスを許可しない限り、macOSはメール、メッセージ、Safari、ほかのアプリのデータなどのフォルダへのアプリのアクセスを制限します。許可がないと、それらのフォルダはアクセス不可としてカウントされ、合計が実際より少なくなります。,needs_review,,6ab948601f91-47bd8c57
+app,macOS privacy protection blocked this folder. Full Disk Access would let MikeDirStat read it.,,Tooltip on a folder macOS privacy protection blocks.,macOS privacy protection blocked this folder. Full Disk Access would let MikeDirStat read it.,macOSのプライバシー保護によってこのフォルダがブロックされました。フルディスクアクセスがあれば、MikeDirStatで読み取れます。,needs_review,,23e107bdea52-19bd8eab
+app,macOS privacy protection kept MikeDirStat out. Full Disk Access usually opens them.,,Tooltip for the status bar note about folders that may need Full Disk Access.,macOS privacy protection kept MikeDirStat out. Full Disk Access usually opens them.,macOSのプライバシー保護によってMikeDirStatのアクセスが拒否されました。通常、フルディスクアクセスがあれば読み取れます。,needs_review,,b2c56e95d64a-96c5ac0f
+app,"macOS privacy protection kept MikeDirStat out. Grant Full Disk Access in System Settings, relaunch, and rescan.",,Tooltip for the status bar note about folders that need Full Disk Access.,"macOS privacy protection kept MikeDirStat out. Grant Full Disk Access in System Settings, relaunch, and rescan.",macOSのプライバシー保護によってMikeDirStatのアクセスが拒否されました。システム設定でフルディスクアクセスを許可し、再起動してから再スキャンしてください。,needs_review,,344b342b8811-a328b702
+app,macOS protects this folder (privacy or System Integrity Protection).,,Tooltip on a folder macOS blocks even with Full Disk Access.,macOS protects this folder (privacy or System Integrity Protection).,このフォルダはmacOSによって保護されています（プライバシー保護またはシステム整合性保護）。,needs_review,,b265cc298b39-e4983085
+app,or drop a folder anywhere in this window,,"Start screen, to the right of the Choose Folder… button.",or drop a folder anywhere in this window,またはこのウインドウ内にフォルダをドロップ,needs_review,,ebf4c028eab5-8561e51c
+app,"other volume, not scanned",,VoiceOver kind after a name in the tree: another disk is mounted here.,"other volume, not scanned",別のボリューム、未スキャン,needs_review,,5c7c934b09ce-8e76c72e
+app,outside the zoomed folder,,"VoiceOver, treemap selection details: the selected item is not inside the folder the treemap shows.",outside the zoomed folder,拡大表示中のフォルダの外,needs_review,,4c9e07b39a28-666d0e7f
+app,package,,VoiceOver kind after a name in the tree (noun): an app or bundle shown as one file.,package,パッケージ,needs_review,,d7089c9db516-faca15b1
+app,smaller items,,"Treemap hover line, after a folder's path: the tile stands for items too small to draw one by one.",smaller items,小さな項目,needs_review,,85a25525e280-ad4cbd97
+app,special file,,"VoiceOver kind after a name in the tree (noun): a device, socket or pipe.",special file,特殊ファイル,needs_review,,8db0cbc59396-b013a247
+app,still scanning,,VoiceOver phrase after a folder name: the scan is still inside this folder.,still scanning,スキャン中,needs_review,,7b8790fbbe37-db32eed1
+app,"symbolic link, not followed",,VoiceOver kind after a name in the tree.,"symbolic link, not followed",シンボリックリンク、リンク先は未スキャン,needs_review,,460af92eaad9-97f3d60b
+app,treemap zoomed here,,VoiceOver phrase after a folder name: the treemap is zoomed to this folder.,treemap zoomed here,ツリーマップで拡大表示中,needs_review,,bfc75f43c69d-00081fab
+app,“%@”,,A file or folder name in quotation marks. Use your language's quotation marks.,“%@”,「%@」,needs_review,,1dafaeeb4699-720ae44d
+app,“%@” could not be moved to the Trash. %@,,"Note when Move to Trash failed. First %@ is a file or folder name, second the system's error message.",“%1$@” could not be moved to the Trash. %2$@,「%1$@」をゴミ箱に入れられませんでした。%2$@,needs_review,,fe747ccc61ba-48767bab
+app,“%@” is no longer on disk.,,Note when an item vanished while the scan was running. %@ is a file or folder name.,“%@” is no longer on disk.,「%@」はディスク上にもうありません。,needs_review,,e66f380dc7d7-b3e4f2e5
+app,“%@” is no longer on disk. It was removed from the list.,,Note when the item to trash had already been deleted. %@ is a file or folder name.,“%@” is no longer on disk. It was removed from the list.,「%@」はディスク上にもうありません。リストから削除しました。,needs_review,,4776d07a89f7-6a12fdee
+app,“%@” was not moved to the Trash: it is now a file. Rescan to update the list.,,Note when a folder was replaced by a file before Move to Trash. %@ is its name.,“%@” was not moved to the Trash: it is now a file. Rescan to update the list.,「%@」はゴミ箱に入れられませんでした：現在はファイルになっています。再スキャンしてリストを更新してください。,needs_review,,7a2b5d6e2a72-3ac3dd15
+app,“%@” was not moved to the Trash: it is now a folder. Rescan to update the list.,,Note when a file was replaced by a folder before Move to Trash. %@ is its name.,“%@” was not moved to the Trash: it is now a folder. Rescan to update the list.,「%@」はゴミ箱に入れられませんでした：現在はフォルダになっています。再スキャンしてリストを更新してください。,needs_review,,1d435031af70-1846b2b5
+infoplist,NSDesktopFolderUsageDescription,,"macOS shows this when MikeDirStat first reads the Desktop folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",MikeDirStat reads the names and sizes of the files on your Desktop to show what takes up space. It never opens or changes them.,MikeDirStatは、何が容量を使っているかを表示するために、デスクトップ上のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。,needs_review,,bd25b8e3e066-12223599
+infoplist,NSDocumentsFolderUsageDescription,,"macOS shows this when MikeDirStat first reads the Documents folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",MikeDirStat reads the names and sizes of the files in Documents to show what takes up space. It never opens or changes them.,MikeDirStatは、何が容量を使っているかを表示するために、「書類」フォルダ内のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。,needs_review,,121ab96b9f94-e4a17177
+infoplist,NSDownloadsFolderUsageDescription,,"macOS shows this when MikeDirStat first reads the Downloads folder. Desktop, Documents and Downloads are the folder names as Finder shows them.",MikeDirStat reads the names and sizes of the files in Downloads to show what takes up space. It never opens or changes them.,MikeDirStatは、何が容量を使っているかを表示するために、「ダウンロード」フォルダ内のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。,needs_review,,e45585a48feb-4fa9d434
+infoplist,NSNetworkVolumesUsageDescription,,macOS shows this when MikeDirStat first reads a network volume.,MikeDirStat reads the names and sizes of the files on this network volume to show what takes up space. It never opens or changes them.,MikeDirStatは、何が容量を使っているかを表示するために、このネットワークボリューム上のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。,needs_review,,c9b44df43a19-d66d0fb9
+infoplist,NSRemovableVolumesUsageDescription,,macOS shows this when MikeDirStat first reads a removable volume.,MikeDirStat reads the names and sizes of the files on this removable volume to show what takes up space. It never opens or changes them.,MikeDirStatは、何が容量を使っているかを表示するために、このリムーバブルボリューム上のファイルの名前とサイズを読み取ります。ファイルを開いたり変更したりすることはありません。,needs_review,,64cd9deae120-2cd2c2df
