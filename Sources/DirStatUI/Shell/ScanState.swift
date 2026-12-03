@@ -22,9 +22,15 @@ public enum PartialReason: Sendable, Equatable {
     /// The persistent banner text.
     public var bannerText: String {
         switch self {
-        case .stopped: return "Scan stopped early. Marked sizes are lower bounds."
-        case .volumeDisconnected: return "Volume was disconnected. Marked sizes are lower bounds."
-        case .rootVanished: return "The scanned folder was moved or deleted. Marked sizes are lower bounds."
+        case .stopped:
+            return String(localized: "Scan stopped early. Marked sizes are lower bounds.", bundle: .l10n,
+                          comment: "Banner over partial results after the user pressed Stop.")
+        case .volumeDisconnected:
+            return String(localized: "Volume was disconnected. Marked sizes are lower bounds.", bundle: .l10n,
+                          comment: "Banner over partial results after the scanned volume went away mid-scan.")
+        case .rootVanished:
+            return String(localized: "The scanned folder was moved or deleted. Marked sizes are lower bounds.", bundle: .l10n,
+                          comment: "Banner over partial results after the scanned folder vanished mid-scan.")
         }
     }
 }
@@ -52,29 +58,55 @@ public enum ScanFailure: Sendable, Equatable {
 
     public var title: String {
         switch self {
-        case .rootMissing: return "That folder no longer exists"
-        case .notAFolder: return "Drop a folder or volume"
-        case .cannotRead: return "MikeDirStat can't read this folder"
-        case .otherUsersMount: return "Another user mounted this share"
-        case .empty: return "This folder is empty"
+        case .rootMissing:
+            return String(localized: "That folder no longer exists", bundle: .l10n,
+                          comment: "Title of the message shown instead of results when the chosen folder is missing.")
+        case .notAFolder:
+            return String(localized: "Drop a folder or volume", bundle: .l10n,
+                          comment: "Title of the message shown when a file was dropped or chosen instead of a folder.")
+        case .cannotRead:
+            return String(localized: "MikeDirStat can't read this folder", bundle: .l10n,
+                          comment: "Title of the message shown when the chosen folder could not be opened.")
+        case .otherUsersMount:
+            return String(localized: "Another user mounted this share", bundle: .l10n,
+                          comment: "Title of the message shown when the chosen network share was mounted by another macOS user.")
+        case .empty:
+            return String(localized: "This folder is empty", bundle: .l10n,
+                          comment: "Title of the message shown when the chosen folder holds nothing.")
         }
     }
 
     public var detail: String {
         switch self {
-        case .rootMissing(let p): return "Nothing was found at \(p). It may have been moved, renamed or ejected."
-        case .notAFolder(let p): return "\((p as NSString).lastPathComponent) is a file. Choose a folder or a volume to scan."
+        case .rootMissing(let p):
+            return String(localized: "Nothing was found at \(p). It may have been moved, renamed or ejected.", bundle: .l10n,
+                          comment: "Message when the chosen folder is missing. %@ is its path.")
+        case .notAFolder(let p):
+            let name = (p as NSString).lastPathComponent
+            return String(localized: "\(name) is a file. Choose a folder or a volume to scan.", bundle: .l10n,
+                          comment: "Message when a file was dropped or chosen. %@ is the file name.")
         case .cannotRead(let p, let e):
             if e == EPERM {
-                return "macOS is protecting \(p). Grant Full Disk Access in System Settings, then try again."
+                return String(localized: "macOS is protecting \(p). Grant Full Disk Access in System Settings, then try again.",
+                              bundle: .l10n, comment: "Message when macOS privacy protection refused the chosen folder. %@ is its path.")
             }
-            if e == EACCES { return "\(p) belongs to another user or the system." }
-            return "\(p) could not be opened (\(String(cString: strerror(e))))."
+            if e == EACCES {
+                return String(localized: "\(p) belongs to another user or the system.", bundle: .l10n,
+                              comment: "Message when POSIX permissions refused the chosen folder. %@ is its path.")
+            }
+            let reason = String(cString: strerror(e))
+            return String(localized: "\(p) could not be opened (\(reason)).", bundle: .l10n,
+                          comment: "Message when the chosen folder could not be opened. First %@ is its path, second the system's error text.")
         case .otherUsersMount(_, let m):
-            let owner = m.ownerName.map { "the macOS user \($0)" } ?? "another macOS user"
-            return "\(m.volumeName) was mounted by \(owner), and macOS lets only that user read it. "
-                + "Eject it in their account or connect to it from this one, then try again."
-        case .empty(let p): return "\(p) has no files or folders to show."
+            if let owner = m.ownerName {
+                return String(localized: "\(m.volumeName) was mounted by the macOS user \(owner), and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.",
+                              bundle: .l10n, comment: "Message for a network share another user mounted. First %@ is the volume name, second that user's account name.")
+            }
+            return String(localized: "\(m.volumeName) was mounted by another macOS user, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again.",
+                          bundle: .l10n, comment: "Message for a network share another user mounted. %@ is the volume name.")
+        case .empty(let p):
+            return String(localized: "\(p) has no files or folders to show.", bundle: .l10n,
+                          comment: "Message when the chosen folder is empty. %@ is its path.")
         }
     }
 

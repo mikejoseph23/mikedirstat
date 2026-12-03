@@ -41,6 +41,10 @@ public protocol FileOperating: Sendable {
 public struct SystemFileOperations: FileOperating {
     public init() {}
 
+    /// The failure text when nothing more specific is known (shown in the Trash and Undo notes).
+    static let genericFailure = String(localized: "The operation could not be completed.", bundle: .l10n,
+                                       comment: "Error text when a Move to Trash or Undo failed for an unknown reason.")
+
     /// What `lstat` says is at `path`: nil when nothing is there, else whether it is a folder.
     /// A symlink is a link (not a folder), whatever it points to.
     static func kind(at path: String) -> Bool? {
@@ -55,7 +59,7 @@ public struct SystemFileOperations: FileOperating {
         guard let isDir = SystemFileOperations.kind(at: path) else { return .missing }
         guard isDir == isDirectory else { return .kindChanged(nowFolder: isDir) }
         let url = URL(fileURLWithPath: path, isDirectory: isDir)
-        var outcome: TrashOutcome = .failed("The operation could not be completed.")
+        var outcome: TrashOutcome = .failed(SystemFileOperations.genericFailure)
         var coordError: NSError?
         NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: url, options: .forDeleting, error: &coordError) { _ in
             do {
@@ -66,7 +70,8 @@ public struct SystemFileOperations: FileOperating {
                 if let r = result as URL? {
                     outcome = .trashed(r)
                 } else {
-                    outcome = .failed("The Trash did not report where the item went.")
+                    outcome = .failed(String(localized: "The Trash did not report where the item went.", bundle: .l10n,
+                                             comment: "Error after Move to Trash when the system did not say where the item went."))
                 }
             } catch {
                 outcome = SystemFileOperations.classify(error, path: path)
@@ -105,7 +110,7 @@ public struct SystemFileOperations: FileOperating {
 
         let src = URL(fileURLWithPath: trashPath)
         let dst = URL(fileURLWithPath: originalPath)
-        var outcome: RestoreOutcome = .failed("The operation could not be completed.")
+        var outcome: RestoreOutcome = .failed(SystemFileOperations.genericFailure)
         var coordError: NSError?
         NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: src, options: .forMoving,
                                                          writingItemAt: dst, options: .forReplacing,

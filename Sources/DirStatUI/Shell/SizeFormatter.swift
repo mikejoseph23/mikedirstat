@@ -12,8 +12,12 @@ public enum SizeUnits: String, Sendable, CaseIterable, Identifiable {
 
     public var title: String {
         switch self {
-        case .decimal: return "Decimal (1 KB = 1,000 bytes)"
-        case .binary: return "Binary (1 KiB = 1,024 bytes)"
+        case .decimal:
+            return String(localized: "Decimal (1 KB = 1,000 bytes)", bundle: .l10n,
+                          comment: "Settings, size units choice: powers of 1,000 with KB, MB, GB.")
+        case .binary:
+            return String(localized: "Binary (1 KiB = 1,024 bytes)", bundle: .l10n,
+                          comment: "Settings, size units choice: powers of 1,024 with KiB, MiB, GiB.")
         }
     }
 }
@@ -34,17 +38,41 @@ public struct SizeFormatter: Sendable, Equatable {
     public var decimalSeparator: String
     /// Grouping separator for byte counts below 1 KB and for item counts.
     public var groupingSeparator: String
+    /// Formats the numbers inside localized strings ("512 bytes", "12 items").
+    public var locale: Locale
 
     /// Shown for inaccessible and other-volume nodes, which have no real size.
     public static let unavailable = "—"
     /// Shown for zero sizes, including dataless (cloud-only) items.
-    public static let zeroBytes = "Zero bytes"
+    public static let zeroBytes = String(localized: "Zero bytes", bundle: .l10n,
+                                         comment: "File size of zero, shown in the Size column and elsewhere.")
 
-    static let decimalLabels = ["KB", "MB", "GB", "TB", "PB", "EB"]
-    static let binaryLabels = ["KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]
+    // Unit labels and the number-unit pattern are looked up once per run, not per row.
+    static let decimalLabels = [
+        String(localized: "KB", bundle: .l10n, comment: "Size unit: kilobyte (1,000 bytes)."),
+        String(localized: "MB", bundle: .l10n, comment: "Size unit: megabyte (1,000 KB)."),
+        String(localized: "GB", bundle: .l10n, comment: "Size unit: gigabyte (1,000 MB)."),
+        String(localized: "TB", bundle: .l10n, comment: "Size unit: terabyte (1,000 GB)."),
+        String(localized: "PB", bundle: .l10n, comment: "Size unit: petabyte (1,000 TB)."),
+        String(localized: "EB", bundle: .l10n, comment: "Size unit: exabyte (1,000 PB)."),
+    ]
+    static let binaryLabels = [
+        String(localized: "KiB", bundle: .l10n, comment: "Size unit: kibibyte (1,024 bytes, IEC label)."),
+        String(localized: "MiB", bundle: .l10n, comment: "Size unit: mebibyte (1,024 KiB, IEC label)."),
+        String(localized: "GiB", bundle: .l10n, comment: "Size unit: gibibyte (1,024 MiB, IEC label)."),
+        String(localized: "TiB", bundle: .l10n, comment: "Size unit: tebibyte (1,024 GiB, IEC label)."),
+        String(localized: "PiB", bundle: .l10n, comment: "Size unit: pebibyte (1,024 TiB, IEC label)."),
+        String(localized: "EiB", bundle: .l10n, comment: "Size unit: exbibyte (1,024 PiB, IEC label)."),
+    ]
+    /// "1.50 KB": the number, then the unit.
+    static let numberUnitPattern = String(
+        localized: "%1$@ %2$@", bundle: .l10n,
+        comment: "File size such as 1.50 KB. %1$@ is the number, %2$@ the unit (KB, MiB, ...). Reorder or change the space if needed.")
+    private static let numberUnitIsDefault = numberUnitPattern == "%1$@ %2$@"
 
     public init(units: SizeUnits = .decimal, locale: Locale = .current) {
         self.units = units
+        self.locale = locale
         decimalSeparator = locale.decimalSeparator ?? "."
         groupingSeparator = locale.groupingSeparator ?? ","
     }
@@ -55,7 +83,8 @@ public struct SizeFormatter: Sendable, Equatable {
         let base: Double = units == .decimal ? 1000 : 1024
         let labels = units == .decimal ? SizeFormatter.decimalLabels : SizeFormatter.binaryLabels
         if Double(bytes) < 1000 && bytes < UInt64(base) {
-            return bytes == 1 ? "1 byte" : "\(bytes) bytes"
+            return String(localized: "\(Int(bytes)) bytes", bundle: .l10n, locale: locale,
+                          comment: "File size below 1 KB. %lld is the number of bytes (plural).")
         }
         var value = Double(bytes)
         var unit = -1
@@ -75,7 +104,9 @@ public struct SizeFormatter: Sendable, Equatable {
             digits -= 1
             rounded = round(value, digits)
         }
-        return number(rounded, digits) + " " + labels[unit]
+        let num = number(rounded, digits)
+        if SizeFormatter.numberUnitIsDefault { return num + " " + labels[unit] }
+        return String(format: SizeFormatter.numberUnitPattern, num, labels[unit])
     }
 
     /// Formats a signed byte delta with an explicit sign ("+1.20 GB", "−512 bytes").
@@ -122,7 +153,15 @@ public struct SizeFormatter: Sendable, Equatable {
 
     /// "1 item", "12 items".
     public func items(_ n: Int) -> String {
-        n == 1 ? "1 item" : count(n) + " items"
+        let s = String(localized: "\(n) items", bundle: .l10n, locale: locale,
+                       comment: "Number of files and folders. %lld is the count (plural).")
+        // A locale without grouping in its number style (en_US_POSIX) prints "2000": show the
+        // grouped count the rest of the formatter uses.
+        let plain = String(n), grouped = count(n)
+        if plain != grouped, !s.contains(grouped), let r = s.range(of: plain) {
+            return s.replacingCharacters(in: r, with: grouped)
+        }
+        return s
     }
 
     // MARK: Helpers

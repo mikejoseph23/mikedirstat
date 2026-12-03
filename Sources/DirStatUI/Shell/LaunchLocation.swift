@@ -11,12 +11,14 @@ public enum LaunchLocation {
         case continueAnyway
     }
 
-    public static let alertTitle = "Move MikeDirStat to Applications before granting Full Disk Access"
-    public static let alertDetail = """
+    public static let alertTitle = String(
+        localized: "Move MikeDirStat to Applications before granting Full Disk Access", bundle: .l10n,
+        comment: "Launch alert title when the app runs from a disk image or another read-only location.")
+    public static let alertDetail = String(localized: """
         MikeDirStat is running from a disk image or another read-only location. macOS forgets \
         a Full Disk Access grant made to a copy running from there. Quit, drag MikeDirStat to \
         the Applications folder, and open it from there.
-        """
+        """, bundle: .l10n, comment: "Launch alert text when the app runs from a disk image or another read-only location.")
 
     /// True when the bundle at `bundlePath` should be moved before access is granted.
     public static func needsMove(bundlePath: String, isOnReadOnlyVolume: Bool) -> Bool {
@@ -45,8 +47,10 @@ public enum LaunchLocation {
         alert.alertStyle = .warning
         alert.messageText = alertTitle
         alert.informativeText = alertDetail
-        alert.addButton(withTitle: "Quit")
-        alert.addButton(withTitle: "Continue Anyway")
+        alert.addButton(withTitle: String(localized: "Quit", bundle: .l10n,
+                                          comment: "Button in the launch alert asking to move the app to Applications: quits the app."))
+        alert.addButton(withTitle: String(localized: "Continue Anyway", bundle: .l10n,
+                                          comment: "Button in the launch alert asking to move the app to Applications: keeps running from where it is."))
         NSApp.activate()
         return alert.runModal() == .alertFirstButtonReturn ? .quit : .continueAnyway
     }
