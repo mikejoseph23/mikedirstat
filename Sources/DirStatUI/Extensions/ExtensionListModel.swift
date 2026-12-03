@@ -15,8 +15,12 @@ struct ExtensionRow: Equatable, Sendable {
     /// Swatch color, RGB 0...255, taken from the treemap palette so both always agree.
     let color: SIMD3<Float>
 
-    /// "Extension" column text: ".jpg", or "(no extension)".
-    var displayName: String { ext == ExtensionTable.none || name.isEmpty ? ExtensionTable.noExtensionName : "." + name }
+    /// "Extension" column text: ".jpg", or "(no extension)" (localized; `ExtensionTable.noExtensionName`
+    /// stays English for the `mds` CLI). Display only: sorting, selection and type-select use `name` and `ext`.
+    var displayName: String { ext == ExtensionTable.none || name.isEmpty ? ExtensionRow.noExtensionLabel : "." + name }
+
+    static let noExtensionLabel = String(localized: "(no extension)", bundle: .l10n,
+                                         comment: "Extension list row for files whose name has no extension.")
 
     /// True when the extension has its own palette color (one of the top extensions).
     var hasOwnColor: Bool { Int(slot) < ExtensionStats.paletteSlotCount }
@@ -29,11 +33,12 @@ enum ExtensionColumn: String, CaseIterable, Sendable {
     var title: String {
         switch self {
         case .color: ""
-        case .name: "Extension"
-        case .kind: "Description"
-        case .bytes: "Bytes"
-        case .percent: "% of Total"
-        case .files: "Files"
+        case .name: String(localized: "Extension", bundle: .l10n, comment: "Extension list column title: the file name extension.")
+        case .kind: String(localized: "Description", bundle: .l10n, comment: "Extension list column title: the kind of file.")
+        case .bytes: String(localized: "Bytes", bundle: .l10n, comment: "Extension list column title: total size of the files.")
+        case .percent: String(localized: "% of Total", bundle: .l10n,
+                              comment: "Extension list column title: share of everything scanned, in percent.")
+        case .files: String(localized: "Files", bundle: .l10n, comment: "Extension list column title: number of files.")
         }
     }
 
@@ -160,16 +165,27 @@ enum ExtensionSorting {
 // MARK: Text
 
 enum ExtensionText {
-    /// "% of Total" text: one decimal ("12.3%"), "<0.1%" for a non-zero share that would
-    /// round to zero, "100%" and "0%" exact. Uses the locale's decimal separator.
+    /// "% of Total" and "% of Parent" text: one decimal ("12.3%"), "<0.1%" for a non-zero share
+    /// that would round to zero, "100%" and "0%" exact. Uses the locale's decimal separator and
+    /// the localized percent pattern (the sign's place and spacing differ by language).
     static func percent(_ fraction: Double, decimalSeparator: String = ".") -> String {
-        if fraction <= 0 { return "0%" }
-        if fraction >= 1 { return "100%" }
+        if fraction <= 0 { return percentSign("0") }
+        if fraction >= 1 { return percentSign("100") }
         let tenths = (fraction * 1000).rounded()
-        if tenths < 1 { return "<0" + decimalSeparator + "1%" }
-        if tenths >= 1000 { return "100%" }
+        if tenths < 1 {
+            let smallest = percentSign("0" + decimalSeparator + "1")
+            return String(localized: "<\(smallest)", bundle: .l10n,
+                          comment: "A share too small to show, as in “<0.1%”. %@ is the smallest percentage shown.")
+        }
+        if tenths >= 1000 { return percentSign("100") }
         let t = Int(tenths)
-        return "\(t / 10)\(decimalSeparator)\(t % 10)%"
+        return percentSign("\(t / 10)\(decimalSeparator)\(t % 10)")
+    }
+
+    /// A formatted number with the percent sign: "42.1%".
+    static func percentSign(_ number: String) -> String {
+        String(localized: "\(number)%", bundle: .l10n,
+               comment: "A percentage in the tree and the extension list. %@ is the number, already formatted, such as 42.1.")
     }
 
     /// The Description column: the system's name for the type (`UTType`), first letter
@@ -180,7 +196,8 @@ enum ExtensionText {
         if let t = UTType(filenameExtension: name), !t.isDynamic, let d = t.localizedDescription, !d.isEmpty {
             return d.prefix(1).uppercased() + d.dropFirst()
         }
-        return name.uppercased() + " file"
+        return String(localized: "\(name.uppercased()) file", bundle: .l10n,
+                      comment: "Description column for an extension macOS does not know. %@ is the extension in capitals, such as XYZ.")
     }
 }
 

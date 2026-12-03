@@ -79,7 +79,8 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
         t.delegate = self
         t.target = self
         t.action = #selector(rowClicked(_:))
-        t.setAccessibilityLabel("File types")
+        t.setAccessibilityLabel(String(localized: "File types", bundle: .l10n,
+                                       comment: "VoiceOver label of the extension list table."))
 
         scrollView.documentView = t
         scrollView.hasVerticalScroller = true
@@ -99,21 +100,24 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
         case .color:
             col.width = 18; col.minWidth = 18; col.maxWidth = 18
             col.resizingMask = []
-            col.headerToolTip = "Color in the treemap"
+            col.headerToolTip = String(localized: "Color in the treemap", bundle: .l10n,
+                                       comment: "Header tooltip of the extension list's color swatch column.")
         case .name:
             col.width = 92; col.minWidth = 48; col.maxWidth = 240
             col.resizingMask = .userResizingMask
         case .kind:
             col.width = 140; col.minWidth = 40; col.maxWidth = 10_000
             col.resizingMask = [.autoresizingMask, .userResizingMask]
-            col.headerToolTip = "The kind of file, as macOS describes it"
+            col.headerToolTip = String(localized: "The kind of file, as macOS describes it", bundle: .l10n,
+                                       comment: "Header tooltip of the extension list's Description column.")
         case .bytes:
             col.width = 70; col.minWidth = 60; col.maxWidth = 140
             col.resizingMask = .userResizingMask
         case .percent:
             col.width = 60; col.minWidth = 48; col.maxWidth = 120
             col.resizingMask = .userResizingMask
-            col.headerToolTip = "Share of everything scanned"
+            col.headerToolTip = String(localized: "Share of everything scanned", bundle: .l10n,
+                                       comment: "Header tooltip of the extension list's % of Total column.")
         case .files:
             col.width = 68; col.minWidth = 56; col.maxWidth = 140
             col.resizingMask = .userResizingMask
@@ -303,14 +307,18 @@ final class ExtensionTableController: NSObject, NSTableViewDataSource, NSTableVi
     /// What VoiceOver reads for a cell: counts and shares get their unit.
     static func spoken(_ col: ExtensionColumn, text: String, _ item: ExtensionRow) -> String {
         switch col {
-        case .percent: return "\(text) of the total"
-        case .files: return item.files == 1 ? "1 file" : "\(text) files"
+        case .percent:
+            return String(localized: "\(text) of the total", bundle: .l10n,
+                          comment: "VoiceOver text of a % of Total cell. %@ is a percentage, such as 12.3%.")
+        case .files:
+            return String(localized: "\(Int(clamping: item.files)) files", bundle: .l10n,
+                          comment: "VoiceOver text of a Files cell in the extension list. %lld is the number of files.")
         default: return text
         }
     }
 
     static func byteCountTip(_ bytes: UInt64, _ f: SizeFormatter) -> String {
-        bytes == 1 ? "1 byte" : f.count(Int(clamping: bytes)) + " bytes"
+        TreeRowFormat.byteCount(bytes)
     }
 
     func tableView(_ tableView: NSTableView, typeSelectStringFor tableColumn: NSTableColumn?, row: Int) -> String? {

@@ -153,7 +153,8 @@ final class TreeOutlineController: NSObject, NSOutlineViewDataSource, NSOutlineV
     }
 
     private func makeHeaderMenu() -> NSMenu {
-        let menu = NSMenu(title: "Columns")
+        let menu = NSMenu(title: String(localized: "Columns", bundle: .l10n,
+                                             comment: "Title of the tree header's menu that shows and hides columns."))
         for col in TreeColumn.allCases where col.canHide {
             let item = NSMenuItem(title: col.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
             item.target = self
@@ -644,7 +645,7 @@ final class TreeOutlineController: NSObject, NSOutlineViewDataSource, NSOutlineV
             (view as? TreeNameCell)?.configure(c, image: icons.image(for: c.icon, id: item.id, tree: tree))
         case .size: (view as? TreeSizeCell)?.configure(c)
         case .percent: (view as? TreePercentCell)?.configure(c)
-        case .items: (view as? TreeTextCell)?.configure(c.itemsText, spoken: c.itemsText.isEmpty ? "" : "\(c.itemsText) items")
+        case .items: (view as? TreeTextCell)?.configure(c.itemsText, spoken: c.itemsSpoken)
         case .modified: (view as? TreeTextCell)?.configure(c.modifiedText)
         case nil: break
         }

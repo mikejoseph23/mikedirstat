@@ -149,11 +149,15 @@ final class TreeNameCell: NSTableCellView {
             glyphViews = c.glyphs.map { g in
                 let v = NSImageView()
                 switch g {
-                case .hardLink: v.image = TreeStyle.symbol("link", label: "Hard link")
-                case .lock: v.image = TreeStyle.symbol("lock.fill", label: "No access")
+                case .hardLink: v.image = TreeStyle.symbol("link", label: String(localized: "Hard link", bundle: .l10n,
+                                                                                 comment: "VoiceOver description of the hard link glyph after a name."))
+                case .lock: v.image = TreeStyle.symbol("lock.fill", label: String(localized: "No access", bundle: .l10n,
+                                                                                 comment: "VoiceOver description of the lock glyph after a folder name the app could not read."))
                 case .zoomRoot:
-                    v.image = TreeStyle.symbol("magnifyingglass", label: "Treemap zoomed here")
-                    v.toolTip = "The treemap is zoomed to this folder"
+                    v.image = TreeStyle.symbol("magnifyingglass", label: String(localized: "Treemap zoomed here", bundle: .l10n,
+                                                                                 comment: "VoiceOver description of the glyph after the folder the treemap is zoomed to."))
+                    v.toolTip = String(localized: "The treemap is zoomed to this folder", bundle: .l10n,
+                                                  comment: "Tooltip on the glyph after the folder the treemap is zoomed to.")
                 }
                 TreeStyle.hideFromAccessibility(v)
                 addSubview(v)
@@ -239,8 +243,12 @@ final class TreeSizeCell: NSTableCellView {
             badgeKind = c.sizeBadge
             switch c.sizeBadge {
             case .none: badge.image = nil
-            case .lowerBound: badge.image = TreeStyle.symbol("circle.lefthalf.filled", TreeStyle.badgeConfig, label: "Lower bound")
-            case .cloud: badge.image = TreeStyle.symbol("icloud", TreeStyle.badgeConfig, label: "In iCloud")
+            case .lowerBound: badge.image = TreeStyle.symbol("circle.lefthalf.filled", TreeStyle.badgeConfig,
+                                                            label: String(localized: "Lower bound", bundle: .l10n,
+                                                                          comment: "VoiceOver description of the half-circle badge beside a size that is a minimum."))
+            case .cloud: badge.image = TreeStyle.symbol("icloud", TreeStyle.badgeConfig,
+                                                       label: String(localized: "In iCloud", bundle: .l10n,
+                                                                     comment: "VoiceOver description of the cloud badge beside a size."))
             }
         }
         badge.isHidden = c.sizeBadge == .none
@@ -334,10 +342,12 @@ final class TreePercentCell: NSTableCellView {
 
     func configure(_ c: TreeRowContent) {
         field.stringValue = c.percentText
-        TreeStyle.setSpoken(field, c.percentText.isEmpty ? "" : "\(c.percentText) of the enclosing folder")
+        let ofParent = c.percentText.isEmpty ? "" : String(localized: "\(c.percentText) of the enclosing folder", bundle: .l10n,
+                                                           comment: "Tooltip and VoiceOver text of a % of Parent cell. %@ is a percentage, such as 42.1%.")
+        TreeStyle.setSpoken(field, ofParent)
         bar.fraction = c.fraction ?? 0
         bar.isHidden = c.fraction == nil
-        toolTip = c.fraction == nil ? nil : "\(c.percentText) of the enclosing folder"
+        toolTip = c.fraction == nil ? nil : ofParent
     }
 
     override var backgroundStyle: NSView.BackgroundStyle {

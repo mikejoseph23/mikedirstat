@@ -42,10 +42,10 @@ private struct ExtensionsEmptyView: View {
             Image(systemName: "doc")
                 .font(.system(size: 22, weight: .light))
                 .foregroundStyle(.tertiary)
-            Text("No files")
+            Text("No files", comment: "Extension list empty state title: the scan found no files.")
                 .font(.headline)
                 .foregroundStyle(.secondary)
-            Text("Only empty folders were found")
+            Text("Only empty folders were found", comment: "Extension list empty state, below “No files”.")
                 .font(.callout)
                 .foregroundStyle(.tertiary)
         }

@@ -237,18 +237,23 @@ public final class FileActions {
 
     /// The menu title of Quick Look: "Quick Look “name”", as in Finder.
     public var quickLookTitle: String {
-        guard let app, let tree = app.tree, let id = selectedNode else { return "Quick Look" }
-        return "Quick Look \(ActionWording.quoted(tree.name(id)))"
+        guard let app, let tree = app.tree, let id = selectedNode else {
+            return String(localized: "Quick Look", bundle: .l10n, comment: "Menu item with nothing selected (the macOS feature name).")
+        }
+        return String(localized: "Quick Look \(ActionWording.quoted(tree.name(id)))", bundle: .l10n,
+                      comment: "Menu item, as in Finder. %@ is the selected item's name in quotation marks, such as “Photos”.")
     }
 
     public var undoTitle: String {
         _ = undoRevision
-        return undoManager.canUndo ? undoManager.undoMenuItemTitle : "Undo"
+        return undoManager.canUndo ? undoManager.undoMenuItemTitle
+            : String(localized: "Undo", bundle: .l10n, comment: "Edit menu item when there is nothing to undo (verb).")
     }
 
     public var redoTitle: String {
         _ = undoRevision
-        return undoManager.canRedo ? undoManager.redoMenuItemTitle : "Redo"
+        return undoManager.canRedo ? undoManager.redoMenuItemTitle
+            : String(localized: "Redo", bundle: .l10n, comment: "Edit menu item when there is nothing to redo (verb).")
     }
 
     /// The folder "Zoom Treemap to Folder" goes to: the selected folder, or a file's folder.

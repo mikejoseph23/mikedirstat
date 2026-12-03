@@ -23,7 +23,9 @@ final class FileActionMenu: NSObject, NSMenuDelegate {
 
     /// The menu, retaining this delegate.
     func makeMenu() -> NSMenu {
-        let menu = RetainingMenu(title: place == .tree ? "Tree" : "Treemap")
+        let menu = RetainingMenu(title: place == .tree
+            ? String(localized: "Tree", bundle: .l10n, comment: "Title of the tree's context menu (the folder tree pane).")
+            : String(localized: "Treemap", bundle: .l10n, comment: "Title of the treemap's context menu."))
         menu.owner = self
         menu.delegate = self
         menu.autoenablesItems = false
@@ -34,21 +36,24 @@ final class FileActionMenu: NSObject, NSMenuDelegate {
     func entries() -> [(FileAction, String)?] {
         let a = app.actions
         var out: [(FileAction, String)?] = [
-            (.revealInFinder, "Reveal in Finder"),
+            (.revealInFinder, String(localized: "Reveal in Finder", bundle: .l10n, comment: "Context menu item.")),
             (.quickLook, a.quickLookTitle),
-            (.copyPath, "Copy Path"),
+            (.copyPath, String(localized: "Copy Path", bundle: .l10n,
+                               comment: "Context menu item: copies the item's file path to the clipboard.")),
             nil,
         ]
         switch place {
         case .tree:
-            out.append((.zoomToFolder, "Zoom Treemap to Folder"))
+            out.append((.zoomToFolder, String(localized: "Zoom Treemap to Folder", bundle: .l10n,
+                                              comment: "Tree context menu item: zooms the treemap to the selected folder.")))
         case .treemap:
-            out.append((.zoomIn, "Zoom In"))
-            out.append((.zoomOut, "Zoom Out"))
-            out.append((.resetZoom, "Reset Zoom"))
+            out.append((.zoomIn, String(localized: "Zoom In", bundle: .l10n, comment: "Treemap context menu item.")))
+            out.append((.zoomOut, String(localized: "Zoom Out", bundle: .l10n, comment: "Treemap context menu item.")))
+            out.append((.resetZoom, String(localized: "Reset Zoom", bundle: .l10n,
+                                           comment: "Treemap context menu item: shows the whole scan again.")))
         }
         out.append(nil)
-        out.append((.moveToTrash, "Move to Trash"))
+        out.append((.moveToTrash, String(localized: "Move to Trash", bundle: .l10n, comment: "Context menu item.")))
         return out
     }
 

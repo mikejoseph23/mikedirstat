@@ -15,11 +15,14 @@ enum TreeColumn: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .name: return "Name"
-        case .size: return "Size"
-        case .percent: return "% of Parent"
-        case .items: return "Items"
-        case .modified: return "Modified"
+        case .name: return String(localized: "Name", bundle: .l10n, comment: "Tree column title (noun).")
+        case .size: return String(localized: "Size", bundle: .l10n, comment: "Tree column title (noun).")
+        case .percent: return String(localized: "% of Parent", bundle: .l10n,
+                                     comment: "Tree column title: share of the enclosing folder's size, in percent.")
+        case .items: return String(localized: "Items", bundle: .l10n,
+                                   comment: "Tree column title: number of files and folders inside a folder.")
+        case .modified: return String(localized: "Modified", bundle: .l10n,
+                                      comment: "Tree column title: date the item was last modified.")
         }
     }
 
