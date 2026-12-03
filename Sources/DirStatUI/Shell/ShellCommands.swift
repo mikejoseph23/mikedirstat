@@ -19,7 +19,9 @@ public struct ShellCommands: Commands {
             Button("Choose Folder…") { app.chooseFolder() }
                 .keyboardShortcut("o", modifiers: .command)
         }
-        CommandMenu(Text("Scan", comment: "Title of the Scan menu in the menu bar (noun).")) {
+        // Its own key: "Scan" alone is the verb on the Choose Folder panel's button.
+        CommandMenu(String(localized: "Scan (menu title)", defaultValue: "Scan", bundle: .l10n,
+                           comment: "Title of the Scan menu in the menu bar (noun): the menu with Rescan and Stop Scan.")) {
             Button("Rescan") { app.rescan() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(!app.canRescan)

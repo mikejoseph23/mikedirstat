@@ -1,7 +1,1329 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-
+    "% of Parent" : {
+      "comment" : "Tree column title: share of the enclosing folder's size, in percent."
+    },
+    "% of Total" : {
+      "comment" : "Extension list column title: share of everything scanned, in percent."
+    },
+    "%.1f s" : {
+      "comment" : "Scan duration under 10 seconds, such as 0.8 s. s is the abbreviation for seconds."
+    },
+    "%1$@ %2$@" : {
+      "comment" : "File size such as 1.50 KB. %1$@ is the number, %2$@ the unit (KB, MiB, ...). Reorder or change the space if needed."
+    },
+    "%@ available of %@" : {
+      "comment" : "Start screen, volume row. The first %@ is the free space, the second the capacity, such as 120 GB available of 500 GB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ available of %2$@"
+          }
+        }
+      }
+    },
+    "%@ belongs to another user or the system." : {
+      "comment" : "Message when POSIX permissions refused the chosen folder. %@ is its path."
+    },
+    "%@ could not be opened (%@)." : {
+      "comment" : "Message when the chosen folder could not be opened. First %@ is its path, second the system's error text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ could not be opened (%2$@)."
+          }
+        }
+      }
+    },
+    "%@ file" : {
+      "comment" : "Description column for an extension macOS does not know. %@ is the extension in capitals, such as XYZ."
+    },
+    "%@ has no files or folders to show." : {
+      "comment" : "Message when the chosen folder is empty. %@ is its path."
+    },
+    "%@ in %lld folders listed" : {
+      "comment" : "Status bar tooltip line. %@ is an item count with its noun, such as 1,234 items; %lld is the number of folders listed.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ in %lld folder listed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ in %lld folders listed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ in iCloud, zero bytes on this Mac" : {
+      "comment" : "Size cell tooltip of a cloud-only item. %@ is its size in iCloud, such as 1.20 GB."
+    },
+    "%@ is a file. Choose a folder or a volume to scan." : {
+      "comment" : "Message when a file was dropped or chosen. %@ is the file name."
+    },
+    "%@ is a link to %@" : {
+      "comment" : "Status bar tooltip of a scanned symbolic link. The first %@ is the link's path, the second the folder it points to.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is a link to %2$@"
+          }
+        }
+      }
+    },
+    "%@ is empty" : {
+      "comment" : "Treemap placeholder title. %@ is the name of the zoomed folder."
+    },
+    "%@ is no longer available" : {
+      "comment" : "Toast after clicking a recent folder that no longer exists. %@ is its name."
+    },
+    "%@ logical size (%@)" : {
+      "comment" : "Size cell tooltip line. %1$@ is the logical (content) size, such as 2.00 MB; %2$@ is the same size in bytes, such as 1,999,000 bytes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ logical size (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ no longer exists. Click to remove it from the list." : {
+      "comment" : "Tooltip of a recent folder that no longer exists. %@ is its path."
+    },
+    "%@ of %@" : {
+      "comment" : "VoiceOver, treemap selection details: the item's share of its folder. The first %@ is a percentage such as 60.0%, the second the folder's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@ of the enclosing folder" : {
+      "comment" : "Tooltip and VoiceOver text of a % of Parent cell. %@ is a percentage, such as 42.1%."
+    },
+    "%@ of the total" : {
+      "comment" : "VoiceOver text of a % of Total cell. %@ is a percentage, such as 12.3%."
+    },
+    "%@ of used space" : {
+      "comment" : "Scan progress of a volume. %@ is a percentage such as 42%: how much of the volume's used space was scanned."
+    },
+    "%@ on disk (%@)" : {
+      "comment" : "Size cell tooltip line. %1$@ is the size on disk, such as 2.00 MB; %2$@ is the same size in bytes, such as 1,999,000 bytes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on disk (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ used" : {
+      "comment" : "VoiceOver label of a volume's capacity bar. %@ is a percentage such as 42%."
+    },
+    "%@ was mounted by another macOS user, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again." : {
+      "comment" : "Message for a network share another user mounted. %@ is the volume name."
+    },
+    "%@ was mounted by the macOS user %@, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again." : {
+      "comment" : "Message for a network share another user mounted. First %@ is the volume name, second that user's account name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was mounted by the macOS user %2$@, and macOS lets only that user read it. Eject it in their account or connect to it from this one, then try again."
+          }
+        }
+      }
+    },
+    "%@ was not scanned" : {
+      "comment" : "Treemap placeholder title after a scan that ended early. %@ is the name of the zoomed folder."
+    },
+    "%@%%" : {
+      "comment" : "A percentage in the tree and the extension list. %@ is the number, already formatted, such as 42.1."
+    },
+    "%lld bytes" : {
+      "comment" : "An exact size in bytes, in tooltips. %lld is the number of bytes.\nFile size below 1 KB. %lld is the number of bytes (plural).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld byte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bytes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bytes = %@" : {
+      "comment" : "Settings, Sizes: a sample size. %lld is a byte count; %@ is the same size in the chosen units, such as 1.5 GB.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld byte = %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bytes = %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days ago" : {
+      "comment" : "Scan age. %lld is the number of days (plural).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days ago"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files" : {
+      "comment" : "VoiceOver text of a Files cell in the extension list. %lld is the number of files.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders" : {
+      "comment" : "Number of folders. %lld is the count (plural).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders belong to other users or the system" : {
+      "comment" : "Status bar note. %lld is the number of folders (plural) whose permissions keep this user out.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder belongs to other users or the system"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders belong to other users or the system"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders could not be read" : {
+      "comment" : "Status bar note. %lld is the number of folders (plural) that returned an error when opened.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder could not be read"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders could not be read"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders may need Full Disk Access" : {
+      "comment" : "Status bar note when the app cannot tell whether it has Full Disk Access. %lld is the number of folders (plural).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder may need Full Disk Access"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders may need Full Disk Access"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders need Full Disk Access" : {
+      "comment" : "Status bar note. %lld is the number of folders (plural) that could not be read without Full Disk Access.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder needs Full Disk Access"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders need Full Disk Access"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders protected by macOS" : {
+      "comment" : "Status bar note. %lld is the number of folders (plural) macOS keeps every app out of.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder protected by macOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders protected by macOS"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld h %02lld min" : {
+      "comment" : "Scan duration, such as 1 h 02 min. First number hours, second minutes (two digits).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld h %2$02lld min"
+          }
+        }
+      }
+    },
+    "%lld hr ago" : {
+      "comment" : "Scan age. %lld is hours (abbreviated unit)."
+    },
+    "%lld items" : {
+      "comment" : "Number of files and folders. %lld is the count (plural).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld links" : {
+      "comment" : "Number of hard links to a file, inside the hard link tooltip. %lld is the count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld link"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld links"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld min %02lld s" : {
+      "comment" : "Scan duration, such as 3 min 05 s. First number minutes, second seconds (two digits).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld min %2$02lld s"
+          }
+        }
+      }
+    },
+    "%lld min ago" : {
+      "comment" : "Scan age. %lld is minutes (abbreviated unit)."
+    },
+    "%lld percent of the default" : {
+      "comment" : "VoiceOver value of the treemap lighting slider. %lld is a whole number, 100 being the default lighting.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld percent of the default"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld percent of the default"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld s" : {
+      "comment" : "Scan duration in seconds, such as 42 s. s is the abbreviation for seconds."
+    },
+    "(no extension)" : {
+      "comment" : "Extension list row for files whose name has no extension."
+    },
+    ", " : {
+      "comment" : "Separator between the phrases VoiceOver reads for one tree cell, as in “Photos, folder, needs Full Disk Access”.\nSeparator between the phrases of a VoiceOver description (name, kind, size, share)."
+    },
+    "<%@" : {
+      "comment" : "A share too small to show, as in “<0.1%”. %@ is the smallest percentage shown."
+    },
+    "APFS clone: may free less space than shown" : {
+      "comment" : "Size cell tooltip line for a file that shares storage with a copy (APFS clone)."
+    },
+    "APFS clones (copies that share their blocks with the original) are counted in full for every copy, the way du counts them, so the scanned total can be larger than the space the volume actually uses. Trashing a clone may free less space than its size." : {
+      "comment" : "Tooltip for the Scanned X, more than the Y used status bar text. du is the Unix command; do not translate it."
+    },
+    "About MikeDirStat" : {
+      "comment" : "App menu item that opens the About panel."
+    },
+    "Allocated %@, logical %@" : {
+      "comment" : "Status bar tooltip line. The first %@ is the size on disk, the second the logical size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Allocated %1$@, logical %2$@"
+          }
+        }
+      }
+    },
+    "Another user mounted this share" : {
+      "comment" : "Title of the message shown when the chosen network share was mounted by another macOS user."
+    },
+    "Another volume is mounted here. It was not scanned." : {
+      "comment" : "Tooltip on a tree row that is a mount point of another disk."
+    },
+    "Another volume, not scanned" : {
+      "comment" : "Tooltip on the Size cell of a mount point of another disk."
+    },
+    "Available when the scan finishes." : {
+      "comment" : "Tooltip on a disabled file action while a scan is running."
+    },
+    "Back to the results (Esc)" : {
+      "comment" : "Tooltip of the close button on the New Scan screen shown over existing results. Esc is the Escape key."
+    },
+    "Binary (1 KiB = 1,024 bytes)" : {
+      "comment" : "Settings, size units choice: powers of 1,024 with KiB, MiB, GiB."
+    },
+    "Bytes" : {
+      "comment" : "Extension list column title: total size of the files."
+    },
+    "Capacity unknown" : {
+      "comment" : "Start screen, volume row, when the volume does not report its size."
+    },
+    "Changed during scan: %lld" : {
+      "comment" : "Status bar tooltip line. %lld is the number of items that changed or vanished while scanning."
+    },
+    "Check for Updates…" : {
+      "comment" : "App menu item, after About MikeDirStat."
+    },
+    "Choose Folder…" : {
+      "comment" : "Button on the start screen and File menu item: opens the folder picker."
+    },
+    "Choose a folder or volume to scan" : {
+      "comment" : "Message at the top of the Choose Folder panel."
+    },
+    "Click a tile to select it and double-click to zoom in. With the treemap focused, the arrow keys move the selection and Return zooms in." : {
+      "comment" : "VoiceOver help of the treemap view."
+    },
+    "Cloud-only folders (not downloaded): %lld" : {
+      "comment" : "Status bar tooltip line. %lld is a number of folders."
+    },
+    "Color in the treemap" : {
+      "comment" : "Header tooltip of the extension list's color swatch column."
+    },
+    "Columns" : {
+      "comment" : "Title of the tree header's menu that shows and hides columns."
+    },
+    "Continue Anyway" : {
+      "comment" : "Button in the launch alert asking to move the app to Applications: keeps running from where it is."
+    },
+    "Copy Path" : {
+      "comment" : "Context menu item: copies the item's file path to the clipboard.\nFile action: copies the selected item's path. Menu item and toolbar button."
+    },
+    "Could not be read" : {
+      "comment" : "Grey note after a folder name: reading it failed."
+    },
+    "Couldn’t put “%@” back: %@ It is still in the Trash." : {
+      "comment" : "Note when Undo of a Move to Trash failed. First %@ is the item's name, second the system's error message (a full sentence).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t put “%1$@” back: %2$@ It is still in the Trash."
+          }
+        }
+      }
+    },
+    "Couldn’t put “%@” back: an item with that name is already in “%@”. It is still in the Trash." : {
+      "comment" : "Note when Undo of a Move to Trash failed. First %@ is the item's name, second its folder's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t put “%1$@” back: an item with that name is already in “%2$@”. It is still in the Trash."
+          }
+        }
+      }
+    },
+    "Couldn’t put “%@” back: it is no longer in the Trash." : {
+      "comment" : "Note when Undo of a Move to Trash failed because the item left the Trash. %@ is the item's name."
+    },
+    "Couldn’t put “%@” back: its folder “%@” is gone. It is still in the Trash." : {
+      "comment" : "Note when Undo of a Move to Trash failed. First %@ is the item's name, second its folder's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t put “%1$@” back: its folder “%2$@” is gone. It is still in the Trash."
+          }
+        }
+      }
+    },
+    "Couldn’t put “%@” back: the volume is not available. It is still in that volume’s Trash." : {
+      "comment" : "Note when Undo of a Move to Trash failed because the volume was ejected. %@ is the item's name."
+    },
+    "Current folder" : {
+      "comment" : "VoiceOver value of the path bar segment for the folder the treemap shows."
+    },
+    "Cushion treemaps after van Wijk and van de Wetering, in the style of WinDirStat." : {
+      "comment" : "About panel, second credits line. Van Wijk and van de Wetering are the authors of the cushion treemap paper; WinDirStat is a Windows app."
+    },
+    "Decimal (1 KB = 1,000 bytes)" : {
+      "comment" : "Settings, size units choice: powers of 1,000 with KB, MB, GB."
+    },
+    "Description" : {
+      "comment" : "Extension list column title: the kind of file."
+    },
+    "Dismiss" : {
+      "comment" : "Tooltip of the close button of the note after an action."
+    },
+    "Drop a folder or volume" : {
+      "comment" : "Title of the message shown when a file was dropped or chosen instead of a folder.\nToast after a file (not a folder) was dropped on the window."
+    },
+    "Drop to scan" : {
+      "comment" : "Label shown over the window while a folder is dragged onto it."
+    },
+    "EB" : {
+      "comment" : "Size unit: exabyte (1,000 PB)."
+    },
+    "EiB" : {
+      "comment" : "Size unit: exbibyte (1,024 PiB, IEC label)."
+    },
+    "Estimated from the logical size" : {
+      "comment" : "Size cell tooltip line: the on-disk size is an estimate."
+    },
+    "Every file type, its color in the treemap and its share appear here when the scan finishes." : {
+      "comment" : "Extension list placeholder while scanning."
+    },
+    "Everything in this folder takes zero bytes on disk." : {
+      "comment" : "Treemap placeholder detail."
+    },
+    "Example" : {
+      "comment" : "Settings, Sizes: label of a sample size shown in the chosen units."
+    },
+    "Extension" : {
+      "comment" : "Extension list column title: the file name extension."
+    },
+    "File types" : {
+      "comment" : "Title of the extension list's placeholder while scanning.\nVoiceOver label of the extension list table."
+    },
+    "Files" : {
+      "comment" : "Extension list column title: number of files."
+    },
+    "Finishing up…" : {
+      "comment" : "Scan progress title while the scan is being finalized."
+    },
+    "Finishing…" : {
+      "comment" : "Status bar while the scan is being finalized."
+    },
+    "Flat" : {
+      "comment" : "Settings, left end of the treemap lighting slider: no shading."
+    },
+    "Folders" : {
+      "comment" : "Scan progress, caption under the number of folders found."
+    },
+    "Folders not scanned: %lld" : {
+      "comment" : "Status bar tooltip line. %lld is a number of folders."
+    },
+    "Full Disk Access Settings…" : {
+      "comment" : "Help menu item: opens the Full Disk Access page of System Settings. Use Apple’s name for Full Disk Access."
+    },
+    "Full Disk Access is off" : {
+      "comment" : "Status bar item shown when the app lacks Full Disk Access."
+    },
+    "GB" : {
+      "comment" : "Size unit: gigabyte (1,000 MB)."
+    },
+    "GiB" : {
+      "comment" : "Size unit: gibibyte (1,024 MiB, IEC label)."
+    },
+    "Grant Access" : {
+      "comment" : "Status bar link button: opens System Settings so the user can grant Full Disk Access."
+    },
+    "Hard link" : {
+      "comment" : "VoiceOver description of the hard link glyph after a name."
+    },
+    "Hard link (%@), counted at %@" : {
+      "comment" : "Tooltip on a hard link's name. %1$@ is the number of links, such as “3 links”; %2$@ is the path of the link whose size is counted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hard link (%1$@), counted at %2$@"
+          }
+        }
+      }
+    },
+    "Hard link (%@), counted here" : {
+      "comment" : "Tooltip on a hard link's name. %@ is the number of links, such as “3 links”; the file's size is counted at this link."
+    },
+    "Hard link, counted at %@" : {
+      "comment" : "Size cell tooltip line. %@ is the path of the hard link whose size is counted."
+    },
+    "Hard-linked files: %lld, counted once" : {
+      "comment" : "Status bar tooltip line. %lld is the number of hard-linked files, each counted once in the totals."
+    },
+    "In Trash this session: %@" : {
+      "comment" : "Status chip. %@ is a size such as 1.20 GB: what was moved to the Trash since launch."
+    },
+    "In iCloud" : {
+      "comment" : "VoiceOver description of the cloud badge beside a size."
+    },
+    "In iCloud, not downloaded" : {
+      "comment" : "Grey note after a folder name in the tree: the folder is only in iCloud."
+    },
+    "In iCloud, not downloaded, zero bytes on this Mac" : {
+      "comment" : "Size cell tooltip of a cloud-only folder."
+    },
+    "In iCloud, zero bytes on this Mac" : {
+      "comment" : "Size cell tooltip of a cloud-only file."
+    },
+    "Incomplete" : {
+      "comment" : "Label above the treemap after a scan that ended early.\nStatus bar label after a scan that ended early."
+    },
+    "Items" : {
+      "comment" : "Scan progress, caption under the number of items found.\nTree column title: number of files and folders inside a folder."
+    },
+    "KB" : {
+      "comment" : "Size unit: kilobyte (1,000 bytes)."
+    },
+    "KiB" : {
+      "comment" : "Size unit: kibibyte (1,024 bytes, IEC label)."
+    },
+    "Lighting" : {
+      "comment" : "Settings, Treemap: label of the cushion shading slider."
+    },
+    "Lower bound" : {
+      "comment" : "VoiceOver description of the half-circle badge beside a size that is a minimum."
+    },
+    "MB" : {
+      "comment" : "Size unit: megabyte (1,000 KB)."
+    },
+    "May free less space than shown: this file shares blocks with copies." : {
+      "comment" : "Note after trashing an APFS clone."
+    },
+    "May need Full Disk Access" : {
+      "comment" : "Grey note after a folder name: the app may need Full Disk Access to read it."
+    },
+    "MiB" : {
+      "comment" : "Size unit: mebibyte (1,024 KiB, IEC label)."
+    },
+    "MikeDirStat Website" : {
+      "comment" : "Help menu item: opens the app’s web page."
+    },
+    "MikeDirStat can't read this folder" : {
+      "comment" : "Title of the message shown when the chosen folder could not be opened."
+    },
+    "MikeDirStat couldn’t read this folder, so it won’t move it to the Trash." : {
+      "comment" : "Tooltip on a disabled Move to Trash for a folder the scan could not read."
+    },
+    "MikeDirStat is running from a disk image or another read-only location. macOS forgets a Full Disk Access grant made to a copy running from there. Quit, drag MikeDirStat to the Applications folder, and open it from there." : {
+      "comment" : "Launch alert text when the app runs from a disk image or another read-only location."
+    },
+    "MikeDirStat only reads sizes and names. It never opens, uploads or changes your files, and it never downloads cloud-only files. After granting access, quit and reopen MikeDirStat." : {
+      "comment" : "First-run Full Disk Access sheet: privacy reassurance paragraph."
+    },
+    "Modified" : {
+      "comment" : "Tree column title: date the item was last modified."
+    },
+    "Move MikeDirStat to Applications before granting Full Disk Access" : {
+      "comment" : "Launch alert title when the app runs from a disk image or another read-only location."
+    },
+    "Move to Trash" : {
+      "comment" : "Context menu item.\nFile action: menu item and toolbar button."
+    },
+    "Move to Trash of “%@”" : {
+      "comment" : "Undo action name, shown as Undo Move to Trash of “name” in the Edit menu. %@ is a file or folder name."
+    },
+    "Moved “%@” to the Trash." : {
+      "comment" : "Note after Move to Trash. %@ is a file or folder name."
+    },
+    "Moving items to the Trash frees no space until the Trash is emptied. Items that free nothing (hard links with other links, files that share blocks with copies) are not counted. If the scanned folder contains the Trash, its row updates only after a Rescan." : {
+      "comment" : "Tooltip for the In Trash this session status chip."
+    },
+    "Name" : {
+      "comment" : "Tree column title (noun)."
+    },
+    "Needs Full Disk Access" : {
+      "comment" : "Grey note after a folder name: the app needs Full Disk Access to read it."
+    },
+    "Network volume" : {
+      "comment" : "Start screen, volume row, when the capacity of a network share is unknown."
+    },
+    "New Scan" : {
+      "comment" : "Title of the start screen shown over the current results."
+    },
+    "New Scan (⌘N)" : {
+      "comment" : "Toolbar button tooltip with its keyboard shortcut. Keep (⌘N) as it is."
+    },
+    "New Scan…" : {
+      "comment" : "File menu item and toolbar button: shows the start screen to choose what to scan."
+    },
+    "No access" : {
+      "comment" : "VoiceOver description of the lock glyph after a folder name the app could not read."
+    },
+    "No files" : {
+      "comment" : "Extension list empty state title: the scan found no files."
+    },
+    "No permission" : {
+      "comment" : "Grey note after a folder name: file permissions do not allow reading it."
+    },
+    "No size" : {
+      "comment" : "Size cell tooltip and VoiceOver text when the item has no size."
+    },
+    "No space freed: other links to this file remain." : {
+      "comment" : "Note after trashing a hard-linked file whose other links are still in the scanned folder."
+    },
+    "No volumes found" : {
+      "comment" : "Start screen, Volumes section, when no disk is listed."
+    },
+    "Not found" : {
+      "comment" : "Start screen, recent folder row: the folder no longer exists."
+    },
+    "Not fully scanned, lower bound" : {
+      "comment" : "Tooltip on a folder's size: the scan did not finish inside it, so the size is a minimum."
+    },
+    "Not listed yet" : {
+      "comment" : "Size cell tooltip and VoiceOver text: the scan has not listed this folder yet."
+    },
+    "Not scanned" : {
+      "comment" : "Grey note after a folder name in the tree: the scan ended before the folder was listed."
+    },
+    "Nothing in this folder takes space. Use the path bar to zoom out." : {
+      "comment" : "Treemap placeholder detail. The path bar is the row of folder names above the treemap."
+    },
+    "Nothing to draw" : {
+      "comment" : "Treemap placeholder title: every item in the scan takes zero bytes."
+    },
+    "Nothing was found at %@. It may have been moved, renamed or ejected." : {
+      "comment" : "Message when the chosen folder is missing. %@ is its path."
+    },
+    "Notice" : {
+      "comment" : "VoiceOver label of a banner above the panes."
+    },
+    "On-disk and logical size, to the byte" : {
+      "comment" : "Settings: explanation under the “Show sizes in the Size column’s tooltip” checkbox."
+    },
+    "Only empty folders were found" : {
+      "comment" : "Extension list empty state, below “No files”."
+    },
+    "Open Full Disk Access Settings" : {
+      "comment" : "Button on the start screen card about Full Disk Access: opens that page of System Settings."
+    },
+    "Open System Settings" : {
+      "comment" : "Default button of the first-run Full Disk Access sheet. Use Apple’s name for System Settings."
+    },
+    "Open System Settings, Privacy & Security, Full Disk Access. The grant takes effect after relaunching MikeDirStat." : {
+      "comment" : "Tooltip of the Grant Access link. System Settings, Privacy & Security and Full Disk Access are the names macOS shows: use Apple’s translations."
+    },
+    "Open Trash" : {
+      "comment" : "Button in the “In Trash this session” popover: opens the Trash in Finder."
+    },
+    "Optional, and you can change it any time in System Settings." : {
+      "comment" : "First-run Full Disk Access sheet: subtitle under the title."
+    },
+    "Other links to this file exist outside the scanned folder; emptying the Trash will not free its space." : {
+      "comment" : "Note after trashing a hard-linked file with links outside the scanned folder."
+    },
+    "Other volume, not scanned" : {
+      "comment" : "Grey note after a name in the tree: another disk is mounted at this folder."
+    },
+    "Other volumes, not scanned: %lld" : {
+      "comment" : "Status bar tooltip line. %lld is the number of other volumes mounted inside the scanned folder."
+    },
+    "PB" : {
+      "comment" : "Size unit: petabyte (1,000 TB)."
+    },
+    "PiB" : {
+      "comment" : "Size unit: pebibyte (1,024 TiB, IEC label)."
+    },
+    "Pick a volume or folder to see what takes up the space." : {
+      "comment" : "Start screen subtitle under the app name."
+    },
+    "Protected by macOS" : {
+      "comment" : "Grey note after a folder name: macOS privacy protection blocks it."
+    },
+    "Put “%@” back." : {
+      "comment" : "Note after Undo of a Move to Trash. %@ is a file or folder name."
+    },
+    "Quick Look" : {
+      "comment" : "Menu item with nothing selected (the macOS feature name).\nToolbar button that previews the selected item (macOS feature name)."
+    },
+    "Quick Look %@" : {
+      "comment" : "Menu item, as in Finder. %@ is the selected item's name in quotation marks, such as “Photos”."
+    },
+    "Quit" : {
+      "comment" : "Button in the launch alert asking to move the app to Applications: quits the app."
+    },
+    "Recent" : {
+      "comment" : "Start screen section title: recently scanned folders."
+    },
+    "Redo" : {
+      "comment" : "Edit menu item when there is nothing to redo (verb)."
+    },
+    "Rescan" : {
+      "comment" : "Verb. Button in the banner about a scan that ended early."
+    },
+    "Rescan from scratch (⇧⌘R)" : {
+      "comment" : "Toolbar button tooltip with its keyboard shortcut. Keep (⇧⌘R) as it is."
+    },
+    "Reset Zoom" : {
+      "comment" : "Treemap action: menu item that shows the whole scan again.\nTreemap context menu item: shows the whole scan again."
+    },
+    "Restore Default" : {
+      "comment" : "Settings button under the treemap lighting slider: puts the slider back to its default."
+    },
+    "Reveal in Finder" : {
+      "comment" : "Context menu item.\nFile action: menu item and toolbar button."
+    },
+    "Scan" : {
+      "comment" : "Verb. Default button of the Choose Folder panel."
+    },
+    "Scan %@" : {
+      "comment" : "Tooltip of a volume or recent folder on the start screen. Scan is a verb; %@ is a path."
+    },
+    "Scan (menu title)" : {
+      "comment" : "Title of the Scan menu in the menu bar (noun): the menu with Rescan and Stop Scan.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scan"
+          }
+        }
+      }
+    },
+    "Scan Anyway" : {
+      "comment" : "Button of the first-run Full Disk Access sheet: scan without granting access."
+    },
+    "Scan stopped early. Marked sizes are lower bounds." : {
+      "comment" : "Banner over partial results after the user pressed Stop."
+    },
+    "Scan took %@" : {
+      "comment" : "Status bar tooltip line. %@ is a duration such as 4.2 s."
+    },
+    "Scanned %@ of %@ used" : {
+      "comment" : "Status bar, volume scan. First %@ is the size scanned, second the volume's used space.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scanned %1$@ of %2$@ used"
+          }
+        }
+      }
+    },
+    "Scanned %@, %@" : {
+      "comment" : "Status bar. First %@ is the scan time (or date and time), second how long ago, such as 25 min ago.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scanned %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Scanned %@, more than the %@ used" : {
+      "comment" : "Status bar, volume scan. First %@ is the size scanned, second the volume's used space.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scanned %1$@, more than the %2$@ used"
+          }
+        }
+      }
+    },
+    "Scanned folder" : {
+      "comment" : "VoiceOver label of the status bar item that shows the scanned folder’s path."
+    },
+    "Scanning %@" : {
+      "comment" : "Scan progress title. %@ is the name of the folder or volume."
+    },
+    "Scanning…" : {
+      "comment" : "Status bar while scanning."
+    },
+    "See every folder with Full Disk Access" : {
+      "comment" : "Title of the first-run Full Disk Access sheet and of the start screen card about it."
+    },
+    "See what takes up the space: a live directory tree, a cushion-shaded treemap and a file type list." : {
+      "comment" : "About panel, first credits line: what the app does."
+    },
+    "Select Enclosing Folder" : {
+      "comment" : "Menu item: selects the folder that contains the selected item."
+    },
+    "Select an item first." : {
+      "comment" : "Tooltip on a disabled file action when nothing is selected."
+    },
+    "Settling hard links and building the color legend" : {
+      "comment" : "Scan progress, while the scan is being finalized."
+    },
+    "Share of everything scanned" : {
+      "comment" : "Header tooltip of the extension list's % of Total column."
+    },
+    "Show in Trash" : {
+      "comment" : "Button in the note after a failed action: shows the item in the Trash."
+    },
+    "Show sizes in the Size column’s tooltip" : {
+      "comment" : "Settings checkbox. Size is the tree column title."
+    },
+    "Showing %@. Nothing selected." : {
+      "comment" : "VoiceOver value of the treemap. %@ is the name of the folder it shows."
+    },
+    "Showing %@. Selected: %@." : {
+      "comment" : "VoiceOver value of the treemap. The first %@ is the name of the folder it shows; the second is the selected item's name and details, separated by commas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Showing %1$@. Selected: %2$@."
+          }
+        }
+      }
+    },
+    "Size" : {
+      "comment" : "Scan progress, caption under the total size found so far.\nTree column title (noun)."
+    },
+    "Sizes" : {
+      "comment" : "Settings section title: how file sizes are shown."
+    },
+    "Sizes approximate on this volume" : {
+      "comment" : "Status bar note for file systems that do not report allocated sizes."
+    },
+    "Some links are outside this scan" : {
+      "comment" : "Second line of a hard link's tooltip: other links to the file are outside the scanned folder."
+    },
+    "Some protected folders may be missing from the results, and macOS will ask about each protected folder. Grant Full Disk Access in System Settings, then quit and reopen MikeDirStat." : {
+      "comment" : "Tooltip for the Full Disk Access is off status bar item."
+    },
+    "Space" : {
+      "comment" : "Name of the Space bar key, shown in a tooltip as the shortcut."
+    },
+    "Startup disk" : {
+      "comment" : "Start screen, next to the name of the volume macOS started from."
+    },
+    "Stop" : {
+      "comment" : "Verb. Toolbar button that stops the scan."
+    },
+    "Stop Scan" : {
+      "comment" : "Scan menu item (verb): stops the running scan."
+    },
+    "Stop the scan and keep what was found (⌘.)" : {
+      "comment" : "Toolbar Stop button tooltip with its keyboard shortcut. Keep (⌘.) as it is."
+    },
+    "Strong" : {
+      "comment" : "Settings, right end of the treemap lighting slider: strongest shading."
+    },
+    "Symbolic link (not followed)" : {
+      "comment" : "Tooltip on the name of a symbolic link in the tree."
+    },
+    "System data vaults and locations protected by System Integrity Protection. No app can read them." : {
+      "comment" : "Tooltip for the status bar note about folders protected by macOS."
+    },
+    "TB" : {
+      "comment" : "Size unit: terabyte (1,000 GB)."
+    },
+    "That folder no longer exists" : {
+      "comment" : "Title of the message shown instead of results when the chosen folder is missing."
+    },
+    "That item is no longer there" : {
+      "comment" : "Toast after a drop: the dropped item was removed before it could be scanned."
+    },
+    "The Trash did not report where the item went." : {
+      "comment" : "Error after Move to Trash when the system did not say where the item went."
+    },
+    "The current results stay until the new scan starts." : {
+      "comment" : "New Scan screen shown over existing results: subtitle."
+    },
+    "The difference is normal. It is usually made of:\n• local Time Machine snapshots and purgeable space,\n• the other volumes in this container, including swap (System/Volumes/VM),\n• folders MikeDirStat could not read." : {
+      "comment" : "Tooltip for the Scanned X of Y used status bar text. Keep the line breaks and bullets."
+    },
+    "The kind of file, as macOS describes it" : {
+      "comment" : "Header tooltip of the extension list's Description column."
+    },
+    "The operation could not be completed." : {
+      "comment" : "Error text when a Move to Trash or Undo failed for an unknown reason."
+    },
+    "The scan ended before this folder was listed." : {
+      "comment" : "Tooltip on the name of a folder the scan never listed."
+    },
+    "The scan ended early. Marked sizes are lower bounds." : {
+      "comment" : "Tooltip of the Incomplete label in the status bar. Marked sizes carry a half-circle badge."
+    },
+    "The scan ended early. Sizes of marked folders are lower bounds." : {
+      "comment" : "Tooltip of the Incomplete label above the treemap."
+    },
+    "The scan stopped before this folder was read. Use the path bar to zoom out." : {
+      "comment" : "Treemap placeholder detail. The path bar is the row of folder names above the treemap."
+    },
+    "The scanned folder is no longer there. Rescan or choose another folder." : {
+      "comment" : "Note when the scanned folder itself was deleted or moved."
+    },
+    "The scanned folder itself can’t be moved to the Trash. Rescan or choose another folder." : {
+      "comment" : "Tooltip on a disabled Move to Trash when the scanned folder itself is selected."
+    },
+    "The scanned folder was moved or deleted. Marked sizes are lower bounds." : {
+      "comment" : "Banner over partial results after the scanned folder vanished mid-scan."
+    },
+    "The treemap is zoomed to this folder" : {
+      "comment" : "Tooltip on the glyph after the folder the treemap is zoomed to."
+    },
+    "The volume is no longer connected. The results stay on screen; actions work again once it is reconnected." : {
+      "comment" : "Banner above the panes after the scanned volume was ejected or disconnected."
+    },
+    "The volume is not available." : {
+      "comment" : "Tooltip on a disabled file action, or a note, when the scanned volume was ejected."
+    },
+    "Their permissions only let their owner in. Full Disk Access does not change that." : {
+      "comment" : "Tooltip for the status bar note about folders that belong to other users."
+    },
+    "These folders returned an error when opened, such as an I/O error." : {
+      "comment" : "Tooltip for the status bar note about folders that could not be read."
+    },
+    "This file is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices." : {
+      "comment" : "Tooltip on a disabled Move to Trash for a cloud-only file."
+    },
+    "This file system did not report allocated sizes, so they were estimated from file lengths rounded up to the block size." : {
+      "comment" : "Tooltip for the Sizes approximate on this volume status bar note."
+    },
+    "This folder belongs to another user or the system." : {
+      "comment" : "Tooltip on a folder whose permissions do not allow reading it."
+    },
+    "This folder could not be read: %@." : {
+      "comment" : "Tooltip on a folder that failed to read. %@ is the system's error message (English)."
+    },
+    "This folder is empty" : {
+      "comment" : "Title of the message shown when the chosen folder holds nothing."
+    },
+    "This folder is no longer here" : {
+      "comment" : "Treemap placeholder title: the zoomed folder was moved to the Trash."
+    },
+    "This folder is only in iCloud. It was not downloaded or scanned." : {
+      "comment" : "Tooltip on the name of a folder that is only in iCloud."
+    },
+    "This folder is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices." : {
+      "comment" : "Tooltip on a disabled Move to Trash for a cloud-only folder."
+    },
+    "This is another volume. Eject it in Finder instead." : {
+      "comment" : "Tooltip on a disabled Move to Trash for a mounted volume inside the scan."
+    },
+    "This item is already in the Trash." : {
+      "comment" : "Tooltip on a disabled Move to Trash for an item inside a Trash folder."
+    },
+    "This item is only in iCloud. Quick Look would download it." : {
+      "comment" : "Tooltip on a disabled Quick Look for a cloud-only item."
+    },
+    "This volume has no Trash. Delete the item in Finder." : {
+      "comment" : "Note after Move to Trash failed on a volume without a Trash (often a network share)."
+    },
+    "This volume is read-only." : {
+      "comment" : "Tooltip on a disabled Move to Trash on a read-only volume."
+    },
+    "TiB" : {
+      "comment" : "Size unit: tebibyte (1,024 GiB, IEC label)."
+    },
+    "Tree" : {
+      "comment" : "Title of the tree's context menu (the folder tree pane)."
+    },
+    "Treemap" : {
+      "comment" : "Title of the treemap's context menu.\nVoiceOver label of the treemap view."
+    },
+    "Treemap lighting" : {
+      "comment" : "VoiceOver label of the lighting slider in Settings."
+    },
+    "Treemap path" : {
+      "comment" : "VoiceOver label of the path bar (row of folder names) above the treemap."
+    },
+    "Treemap zoomed here" : {
+      "comment" : "VoiceOver description of the glyph after the folder the treemap is zoomed to."
+    },
+    "Undo" : {
+      "comment" : "Edit menu item when there is nothing to undo (verb)."
+    },
+    "Units" : {
+      "comment" : "Settings, Sizes: label of the choice between decimal and binary size units."
+    },
+    "Use the path bar to zoom out." : {
+      "comment" : "Treemap placeholder detail. The path bar is the row of folder names above the treemap."
+    },
+    "Volume was disconnected. Marked sizes are lower bounds." : {
+      "comment" : "Banner over partial results after the scanned volume went away mid-scan."
+    },
+    "Volumes" : {
+      "comment" : "Start screen section title."
+    },
+    "Wait for the current Trash operation to finish." : {
+      "comment" : "Tooltip on a disabled file action while a Move to Trash or Undo is in progress."
+    },
+    "Waiting on a slow volume or a macOS permission prompt…" : {
+      "comment" : "Scan progress note when no new items have arrived for a while."
+    },
+    "Without Full Disk Access, macOS will ask about each protected folder." : {
+      "comment" : "First-run Full Disk Access sheet: note above the buttons."
+    },
+    "Zero bytes" : {
+      "comment" : "File size of zero, shown in the Size column and elsewhere."
+    },
+    "Zoom In" : {
+      "comment" : "Treemap action: menu item and toolbar button.\nTreemap context menu item."
+    },
+    "Zoom Out" : {
+      "comment" : "Treemap action: menu item and toolbar button.\nTreemap context menu item."
+    },
+    "Zoom Treemap to Folder" : {
+      "comment" : "Tree context menu item: zooms the treemap to the selected folder."
+    },
+    "Zoom out to %@" : {
+      "comment" : "Tooltip of a folder in the path bar above the treemap. %@ is the folder's name."
+    },
+    "Zooms the treemap out to this folder" : {
+      "comment" : "VoiceOver hint of a folder in the path bar above the treemap."
+    },
+    "folder" : {
+      "comment" : "VoiceOver kind after a name in the tree (noun).\nVoiceOver, treemap selection details, after the item's name: the item is a folder."
+    },
+    "hard link" : {
+      "comment" : "VoiceOver phrase after a name in the tree: the item is a hard link."
+    },
+    "hard link counted elsewhere" : {
+      "comment" : "VoiceOver phrase after a size: this hard link's size is counted at another link."
+    },
+    "in %@" : {
+      "comment" : "Status bar, after the size and item count of a finished scan: how long it took. %@ is a duration such as 4.2 s."
+    },
+    "in iCloud, not downloaded" : {
+      "comment" : "VoiceOver phrase after a size: the item is only in iCloud."
+    },
+    "just now" : {
+      "comment" : "Scan age under a minute, as in Scanned 14:32, just now."
+    },
+    "lower bound, not fully scanned" : {
+      "comment" : "VoiceOver phrase after a size: the folder was not fully scanned, so the size is a minimum."
+    },
+    "macOS is protecting %@. Grant Full Disk Access in System Settings, then try again." : {
+      "comment" : "Message when macOS privacy protection refused the chosen folder. %@ is its path."
+    },
+    "macOS keeps apps out of Mail, Messages, Safari, other apps' data and similar folders unless you grant Full Disk Access. Without it, those folders are counted as inaccessible and the totals come out low." : {
+      "comment" : "First-run Full Disk Access sheet: main explanation. Mail, Messages and Safari are Apple app names: use the names macOS shows in your language."
+    },
+    "macOS privacy protection blocked this folder. Full Disk Access would let MikeDirStat read it." : {
+      "comment" : "Tooltip on a folder macOS privacy protection blocks."
+    },
+    "macOS privacy protection kept MikeDirStat out. Full Disk Access usually opens them." : {
+      "comment" : "Tooltip for the status bar note about folders that may need Full Disk Access."
+    },
+    "macOS privacy protection kept MikeDirStat out. Grant Full Disk Access in System Settings, relaunch, and rescan." : {
+      "comment" : "Tooltip for the status bar note about folders that need Full Disk Access."
+    },
+    "macOS protects this folder (privacy or System Integrity Protection)." : {
+      "comment" : "Tooltip on a folder macOS blocks even with Full Disk Access."
+    },
+    "or drop a folder anywhere in this window" : {
+      "comment" : "Start screen, to the right of the Choose Folder… button."
+    },
+    "other volume, not scanned" : {
+      "comment" : "VoiceOver kind after a name in the tree: another disk is mounted here."
+    },
+    "outside the zoomed folder" : {
+      "comment" : "VoiceOver, treemap selection details: the selected item is not inside the folder the treemap shows."
+    },
+    "package" : {
+      "comment" : "VoiceOver kind after a name in the tree (noun): an app or bundle shown as one file."
+    },
+    "smaller items" : {
+      "comment" : "Treemap hover line, after a folder's path: the tile stands for items too small to draw one by one."
+    },
+    "special file" : {
+      "comment" : "VoiceOver kind after a name in the tree (noun): a device, socket or pipe."
+    },
+    "still scanning" : {
+      "comment" : "VoiceOver phrase after a folder name: the scan is still inside this folder."
+    },
+    "symbolic link, not followed" : {
+      "comment" : "VoiceOver kind after a name in the tree."
+    },
+    "treemap zoomed here" : {
+      "comment" : "VoiceOver phrase after a folder name: the treemap is zoomed to this folder."
+    },
+    "“%@”" : {
+      "comment" : "A file or folder name in quotation marks. Use your language's quotation marks."
+    },
+    "“%@” could not be moved to the Trash. %@" : {
+      "comment" : "Note when Move to Trash failed. First %@ is a file or folder name, second the system's error message.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” could not be moved to the Trash. %2$@"
+          }
+        }
+      }
+    },
+    "“%@” is no longer on disk." : {
+      "comment" : "Note when an item vanished while the scan was running. %@ is a file or folder name."
+    },
+    "“%@” is no longer on disk. It was removed from the list." : {
+      "comment" : "Note when the item to trash had already been deleted. %@ is a file or folder name."
+    },
+    "“%@” was not moved to the Trash: it is now a file. Rescan to update the list." : {
+      "comment" : "Note when a folder was replaced by a file before Move to Trash. %@ is its name."
+    },
+    "“%@” was not moved to the Trash: it is now a folder. Rescan to update the list." : {
+      "comment" : "Note when a file was replaced by a folder before Move to Trash. %@ is its name."
+    }
   },
   "version" : "1.0"
 }

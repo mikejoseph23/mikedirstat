@@ -3,7 +3,8 @@
 #
 # SwiftPM compiles a String Catalog but never extracts keys from Swift source
 # (Xcode does that on every build). This does the same job by hand: a debug
-# build makes the compiler write one .stringsdata file per source file (every
+# build (only its files are read; a release build's may be older) makes the
+# compiler write one .stringsdata file per source file (every
 # `String(localized:)` and SwiftUI literal, with its comment), and
 # `xcstringstool sync` merges them into the catalog. New keys are added, keys
 # the code no longer uses are marked stale (removed when untranslated), and
@@ -32,7 +33,7 @@ while IFS= read -r f; do
     if [[ -n "$(find Sources/DirStatUI Sources/MikeDirStat -name "$name" -print -quit)" ]]; then
         ARGS+=(--stringsdata "$f")
     fi
-done < <(find .build -type f -name '*.stringsdata' \( -path '*/DirStatUI-*' -o -path '*/MikeDirStat-*' \) | sort)
+done < <(find .build -type f -name '*.stringsdata' \( -path '*/Debug/DirStatUI-*' -o -path '*/Debug/MikeDirStat-*' \) | sort)
 [[ ${#ARGS[@]} -gt 0 ]] || { echo "ERROR: the build wrote no .stringsdata files (this needs a toolchain that emits them)." >&2; exit 1; }
 
 if [[ "$CHECK" == "1" ]]; then
