@@ -2,114 +2,89 @@
 
 ## Project Overview
 
-MikeDirStat is a native macOS take on [WinDirStat](https://windirstat.net/). It scans a folder or volume and shows a size-sorted folder tree, a cushion-shaded treemap and a file type list, all linked. Swift 6 (tools 6.0), SwiftPM only (no Xcode project), macOS 15+, not sandboxed, Developer ID signed and notarized, bundle ID `com.interappdev.mikedirstat`. Locked architecture (see `architecture-decisions.md`):
-
-- **Scanner:** `getattrlistbulk` on up to 8 threads.
-- **Sizes:** allocated size per file, matching `du`.
-- **Store:** an mmap column store.
-- **Treemap:** Core Graphics.
-- **UI:** a SwiftUI shell hosting AppKit `NSOutlineView` and `NSTableView`.
-
-Auto-update uses Sparkle 2. There is **no hosted CI**: building, testing, signing, notarizing and publishing all run locally on the Mac Studio.
+MikeDirStat is a native macOS take on [WinDirStat](https://windirstat.net/): it scans a folder or volume and shows a size-sorted folder tree, a cushion-shaded treemap and a file type list, all linked. Swift 6 (tools 6.0), SwiftPM only (no Xcode project), macOS 15+, not sandboxed, Developer ID signed and notarized, MIT licensed. SwiftUI shell hosting AppKit `NSOutlineView` and `NSTableView`; `getattrlistbulk` scanner; mmap column store; Core Graphics treemap; Sparkle 2 auto-update. There is **no hosted CI**: build, test, sign, notarize and publish all run locally.
 
 ## Current Status
 
-**1.0.0 (build 2) is live at https://www.iadev.net/mikedirstat/. Milestones 1 to 16A are done; only Milestone 17 (final regression) remains. The user may post it on Hacker News tomorrow (2026-11-19).**
+**The app is localized into French, German, Spanish, Japanese and Simplified Chinese (drafts, all needs review). 1.0.0 (build 2) is the live release; 1.0.1 (build 3) is versioned but not published.**
 
-- **Published today:** 0.1.0, then 1.0.0 (same code), then two page-only updates: `1.0.0-site.1` added the favicon, `1.0.0-site.2` added the WinDirStat tribute. Every `verify-published.sh` run passed.
-- **GitHub:** private repo `mikejoseph23/mikedirstat`, source hosting only. `develop` is 4 commits ahead of `origin/develop` (unpushed). `main` is still the first commit `d3baa8e`; it gets the merge at the end of M17.
-- **Server setup is done:**
-  - folder `C:\WebApps\Downloads\mikedirstat` and vdir `/mikedirstat` on iadev-2025 (created through `az vm run-command`);
-  - LymeDeploy project `mikedirstat-downloads` (id 32).
-- **Blocked on the user:** backing up the Sparkle key (see Notes).
+- **Just finished (2026-12-03):** internationalization (every UI string through a String Catalog) and five translations, 299 strings per language. `swift test` passes; `/iadev:localize check` is clean.
+- **Unpushed:** `develop` is 7 commits ahead of `origin/develop` (the localization work). Push needs the user's say-so.
+- **Uncommitted, the user's own:** the planning docs were moved from the repo root into `docs/_archive/` (shows as 5 deletions plus untracked `docs/`). Leave it for the user to commit.
+- **Waiting on:** native-speaker review of the translations.
 
 ## What's Done
 
-- **M1 to M14:** foundation, spikes, architecture lock, scanner, shell, tree, treemap, extension list, file actions, and the testing milestones (human gates bypassed).
-- **M16:** release pipeline (`make-dmg.sh`, `stage-release.sh`, `pack-for-lymedeploy.sh`, `verify-published.sh`, `deploy/deploy.yaml`).
-- **M16A:** Sparkle auto-update, with its own EdDSA key (keychain account `mikedirstat`) and a signed appcast published in the same package.
-- **M15:** polish, performance and accessibility:
-  - icon, About panel, Settings, scale-up zoom;
-  - the AX fix for huge trees;
-  - memory at 76.5 B/node.
-- **Website:** product page (`website/index.html`) with a screenshot of the release scanning Xcode.app, a favicon and home-screen icon (`scripts/make-favicons.swift`), and the WinDirStat tribute.
-- **GitHub Actions workflow removed** at the user's request.
+- Milestones 1 to 16A (scanner, shell, tree, treemap, extension list, file actions, polish, release pipeline, Sparkle). 1.0.0 published 2026-11-18.
+- Since then: other-user network share message, styled DMG window, MIT license, version bump to 1.0.1 (build 3).
+- **Localization phase 1:** `defaultLocalization: "en"`, `Sources/DirStatUI/Resources/Localizable.xcstrings` (294 keys with translator comments, 14 plural entries) and `InfoPlist.xcstrings` (5 folder access prompts), `Bundle.l10n`, `scripts/sync-strings.sh`, and `make-app.sh` installing the `.lproj` folders in the app.
+- **Localization phase 2:** `localization.json`, `localization-glossary.md` (never-translated list plus a 58-row terms table per language), translations for fr, de, es, ja, zh-Hans, review sheets in `localization/review/`.
+- German and Japanese checked on screen (main window, Settings, menus): no clipping after shortening "(no extension)".
 
 ## What's Next
 
-1. **Before a Hacker News post** (recommended to the user; they haven't decided yet):
-   - Sparkle key backup.
-   - A macOS 15 test pass: the app is only verified on macOS 26.
-   - Add to the page whether it's free and whether it's open source (the plan's "Free or licensed" question is still open).
-   - Add a privacy line: "No analytics; the only network request is the update check."
-   - Offered to draft a "Show HN" title and first comment.
-2. **Milestone 17: Final Regression and Release Candidate** (Sonnet), in `mikedirstat-plan.md`. It now regression-tests a shipped version. It must publish **1.0.1 (build 3) or later**, which will also be the first real Sparkle update over the internet. It includes:
-   - the macOS 15 pass and Put Back on macOS 15;
-   - the Full Disk Access grant surviving an update;
-   - the worker-count curve on a base M-series Mac;
-   - VoiceOver, Reduce Motion and Increase Contrast checks by a person;
-   - a look at the Rescan memory spike (in `BACKLOG.md`).
-
-   Dispatch with `/iadev:orchestrator mikedirstat-plan.md`. State: `.orchestrator/mikedirstat/state.json`. Prompt generator: `.orchestrator/mikedirstat/make_prompt.py`.
-3. **Manual checks still owed by the user:**
-   - a scan with Wi-Fi off;
-   - iCloud Remove Download, then a scan;
-   - an SMB share;
-   - the first-run Full Disk Access sheet;
-   - the "protected by macOS" wording with access revoked;
-   - dragging the window frame;
-   - Put Back in Finder.
+1. **Translation review.** A native speaker edits `localization/review/<locale>.csv` (correct `translation`, set `status` to `reviewed`). Then `/iadev:localize review import <locale>` (dry run), `--write`, re-export, commit. Points to raise with reviewers:
+   - French "carte proportionnelle" for treemap is a guess ("treemap" may be preferred).
+   - Chinese keeps "Finder" in Latin letters by the owner's rule; Apple's name is 访达.
+   - The long Full Disk Access status bar notes (de, fr, zh-Hans) and the Edit menu's "Undo Move to Trash of …" wording were not checked on screen.
+   - French, Spanish and Chinese were not screenshot-checked at all.
+2. **English source nits** (not changed; the owner decides): straight apostrophes in "MikeDirStat can't read this folder" and "other apps' data"; `strerror` text inside messages stays English.
+3. **Not localized yet:** `website/index.html` and `release-notes/` (the skill has no HTML adapter; the page copy would need moving into a JSON catalog first).
+4. **Milestone 17 (final regression, release candidate)** in `docs/_archive/mikedirstat-plan.md` is still open: TSan and `MDS_PERF=1` runs, macOS 15 pass, Full Disk Access surviving an update, then publish **1.0.1 (build 3) or later**. That release would be the first to ship the translations: add them to `release-notes/1.0.1.md`.
+5. **Sparkle key backup** (user step) if still not done: see `CLAUDE.md`, Release section.
 
 ## Planning Docs
 
-- `mikedirstat-plan.md`: the master plan (milestones 1 to 17 plus 16A), tracker and progress log. The source of truth.
-- `mikedirstat-edge-cases.md`: edge-case Q&As by tag (P1-xx, P2-xx).
+All in `docs/_archive/` now (moved by the user, not yet committed):
+
+- `mikedirstat-plan.md`: master plan, milestones 1 to 17 plus 16A. Only M17 is open.
 - `architecture-decisions.md`: locked decisions and budgets.
+- `spike-apfs-sizes-findings.md`, `spike-treemap-rendering-findings.md`: spike results.
+
+`CLAUDE.md` still names `mikedirstat-plan.md` and `mikedirstat-edge-cases.md` at the root; update the paths once the move is committed.
 
 ## Key File Paths
 
 ```
 ~/git/mikedirstat/
-├── Package.swift                  # single-writer; Sparkle linked by MikeDirStat target only
-├── Sources/DirStatCore/           # scanner, model, treemap layout and renderer
-├── Sources/DirStatUI/             # SwiftUI shell, tree, treemap, extensions, actions (AppState.swift single-writer)
-├── Sources/DirStatRelease/        # update feed rules, appcast generation and checks
-├── Sources/MikeDirStat/           # @main, Info.plist (version lives here), Updater.swift, AppIcon.icns
-├── Sources/mds/                   # CLI: scan, bench, render, synth, release
-├── release-notes/<version>.md     # required per published version
-├── scripts/                       # make-app, make-dmg, stage-release, pack-for-lymedeploy, verify-published, make-favicons.swift, draw-app-icon.swift
-├── deploy/deploy.yaml, web.config # LymeDeploy project mikedirstat-downloads
-├── website/                       # index.html (stamped template), screenshot.png, favicon.png, apple-touch-icon.png
-└── .orchestrator/mikedirstat/     # orchestrator state, prompts, processed summaries (gitignored)
+├── Package.swift                          # single-writer; defaultLocalization "en"; DirStatUI processes Resources/
+├── Sources/DirStatUI/
+│   ├── Resources/Localizable.xcstrings    # every UI string, all six languages (keys = English text)
+│   ├── Resources/InfoPlist.xcstrings      # folder access prompts, maintained by hand
+│   ├── Shell/Localization.swift           # Bundle.l10n (main bundle in the app, SwiftPM bundle in tests)
+│   ├── Shell/SizeFormatter.swift, StatusWording.swift   # sizes, counts, status wording
+│   └── AppState.swift                     # single-writer
+├── Sources/MikeDirStat/                   # @main, Info.plist (version), Updater.swift
+├── Sources/DirStatCore/, Sources/mds/     # scanner and CLI: English only, not localized
+├── localization.json                      # manifest: surfaces app + infoplist, five languages "in progress"
+├── localization-glossary.md               # never-translated terms, register, per-language terms tables
+├── localization/review/<locale>.csv       # review sheets for native speakers
+├── localization/state/<locale>.json       # source text each translation was made from
+├── scripts/sync-strings.sh                # merge keys extracted by the compiler into the catalog (--check)
+├── scripts/make-app.sh                    # builds build/MikeDirStat.app, installs <lang>.lproj
+└── docs/_archive/                         # planning docs (uncommitted move)
 ```
 
 ## Recent Git Log
 
 ```
-dd87bdc Website: a tip of the hat to WinDirStat
-0630e38 Website: favicon and home screen icon drawn from the app icon; pack supports page-only republishes (--package-version <v>-site.<N>)
-672b427 Plan and docs: record the 1.0.0 publish
-e7db1eb Version 1.0.0 (build 2)
-4f55ec2 Plan and docs: record the 0.1.0 publish
-e63f1e7 Website: screenshot of the 0.1.0 release scanning Xcode.app
-c7f9073 Plan: mark Milestone 15 complete; docs: no hosted CI, releases run on the Mac
-4e96392 Polish, performance and accessibility (Milestone 15)
+0a599d8 Translate the app into French, German, Spanish, Japanese and Simplified Chinese
+ad06cc0 Localization manifest and glossary for French, German, Spanish, Japanese and Simplified Chinese
+d842456 Fill the String Catalog from the code: 294 keys with translator comments
+e5f3a4a Localize the tree, extension list, context menus and file action titles
+99395b6 Route the shell, treemap and menu strings through the String Catalog
+248470a Route status, size, action and scan failure wording through the string catalog
+8e612a3 Localization plumbing: String Catalogs in DirStatUI, installed in the app by make-app.sh
+834ec2f Open source under the MIT license; link the repo from the download page
 ```
 
 ## Any Other Notes
 
-- **Release:**
-  1. `./scripts/make-dmg.sh --version X.Y.Z --build N` (notarizes, a few minutes).
-  2. Write `release-notes/X.Y.Z.md`.
-  3. Commit the `Info.plist` bump.
-  4. `./scripts/stage-release.sh`.
-  5. `./scripts/pack-for-lymedeploy.sh` (packs, pushes, deploys, verifies).
-
-  Bump the version **and** the build every time.
-- **Page-only update:** `stage-release.sh`, then `pack-for-lymedeploy.sh --package-version <v>-site.<N>`. The next one is `1.0.0-site.3`; the feed refuses a changed package under a version it already has.
-- **Cloudflare:** the page and appcast are `DYNAMIC`. The DMG and images are cached for 4 hours, so a changed image needs a purge or a new file name.
-- **Sparkle key backup (user step, not done):** `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account mikedirstat -x ~/mikedirstat-sparkle-key.txt`, store it in LastPass, delete the file. Losing the key strands every install.
-- **Screenshots:** use the release app (`dist/MikeDirStat.app`) on a non-personal folder (Xcode.app). Back up the prefs first with `defaults export com.interappdev.mikedirstat`, then restore them. The window ID helper is in the session scratchpad, which may be gone; it's a few lines of `CGWindowListCopyWindowInfo`.
-- **Hands-on safety:** destructive keys (trash, undo) only on temp folders the worker created (after the M14 `~/.lmstudio` incident). M15's Copy Path checks overwrote the user's clipboard; save it first next time.
-- **iadev-2025:** reachable through `az vm run-command` (runs as SYSTEM, production box, no secrets over that channel). The LymeDeploy doctor shows PMO-PROD-VM offline. That machine is unrelated to this project.
-- **Attribution hook:** blocks Bash commands containing "Claude" or "Anthropic", so use case-mangled grep patterns when checking commits.
+- **Adding or changing a string:** write it as `String(localized: "…", bundle: .l10n, comment: "…")` (SwiftUI literals are keys already), run `./scripts/sync-strings.sh`, give a new plural key its English `one` form in the catalog, then `/iadev:localize update`. Details are in `CLAUDE.md`, Localization section.
+- **The catalog lives in DirStatUI, not the app target**, because that is where the strings are; the app looks them up in its main bundle after `make-app.sh` copies the `.lproj` folders.
+- **Try a language:** `./scripts/make-app.sh`, then `open -n build/MikeDirStat.app --args -AppleLanguages "(de)" -MDSAutoScanPath <temp folder>`. Scan only a temp folder; quit by pid.
+- **Two English fixes rode along:** a size tooltip and a VoiceOver count said "(1 bytes)" and "1 items"; plural forms made them singular.
+- **Keys that hold no words** (`%1$@ %2$@`, `%@%%`, `, `, `<%@`, `“%@”`) carry each language's spacing, separator and quotation marks.
+- **The Scan menu title has its own key** (`Scan (menu title)`), apart from the verb on the Choose Folder button.
+- **Attribution hook:** blocks any shell command that combines a commit with the words it screens for, including the name of the project instructions file. Keep those words out of commit messages and out of the same command line.
+- **Release steps, Sparkle, Cloudflare, server notes:** unchanged; see `CLAUDE.md`, Release section.
