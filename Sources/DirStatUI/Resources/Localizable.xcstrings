@@ -235,7 +235,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido abrir %1$@ (%2$@)."
+            "value" : "No se pudo abrir %1$@ (%2$@)."
           }
         },
         "fr" : {
@@ -441,7 +441,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ en iCloud, cero bytes en este Mac"
+            "value" : "%@ en iCloud, cero bytes en esta Mac"
           }
         },
         "fr" : {
@@ -476,7 +476,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ es un archivo. Elige una carpeta o un volumen para analizar."
+            "value" : "%@ es un archivo. Elija una carpeta o un volumen para analizar."
           }
         },
         "fr" : {
@@ -663,7 +663,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ ya no existe. Haz clic para quitarlo de la lista."
+            "value" : "%@ ya no existe. Haga clic para quitarlo de la lista."
           }
         },
         "fr" : {
@@ -920,7 +920,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Otro usuario de macOS ha montado %@ y macOS solo permite leerlo a ese usuario. Expúlsalo en su cuenta o conéctate a él desde esta y vuelve a intentarlo."
+            "value" : "Otro usuario de macOS montó %@ y macOS solo permite leerlo a ese usuario. Expúlselo en su cuenta o conéctese a él desde esta y vuelva a intentarlo."
           }
         },
         "fr" : {
@@ -961,7 +961,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El usuario de macOS %2$@ ha montado %1$@ y macOS solo permite leerlo a ese usuario. Expúlsalo en su cuenta o conéctate a él desde esta y vuelve a intentarlo."
+            "value" : "El usuario de macOS %2$@ montó %1$@ y macOS solo permite leerlo a ese usuario. Expúlselo en su cuenta o conéctese a él desde esta y vuelva a intentarlo."
           }
         },
         "fr" : {
@@ -996,7 +996,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ no se ha analizado"
+            "value" : "%@ no se analizó"
           }
         },
         "fr" : {
@@ -1031,7 +1031,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ %%"
+            "value" : "%@%%"
           }
         },
         "fr" : {
@@ -1705,13 +1705,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "No se ha podido leer %lld carpeta"
+                  "value" : "No se pudo leer %lld carpeta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "No se han podido leer %lld carpetas"
+                  "value" : "No se pudieron leer %lld carpetas"
                 }
               }
             }
@@ -2185,13 +2185,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld ítem"
+                  "value" : "%lld elemento"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "needs_review",
-                  "value" : "%lld ítems"
+                  "value" : "%lld elementos"
                 }
               }
             }
@@ -2706,7 +2706,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Los clones APFS (copias que comparten sus bloques con el original) se cuentan completos en cada copia, como los cuenta du, así que el total analizado puede ser mayor que el espacio que realmente usa el volumen. Al trasladar un clon a la Papelera puede liberarse menos espacio que su tamaño."
+            "value" : "Los clones APFS (copias que comparten sus bloques con el original) se cuentan completos en cada copia, como los cuenta du, así que el total analizado puede ser mayor que el espacio que realmente usa el volumen. Al mover un clon a la papelera puede liberarse menos espacio que su tamaño."
           }
         },
         "fr" : {
@@ -2817,7 +2817,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Otro usuario ha montado este recurso compartido"
+            "value" : "Otro usuario montó este recurso compartido"
           }
         },
         "fr" : {
@@ -2852,7 +2852,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aquí hay otro volumen montado. No se ha analizado."
+            "value" : "Aquí hay otro volumen montado. No se analizó."
           }
         },
         "fr" : {
@@ -2992,7 +2992,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Binario (1 KiB = 1024 bytes)"
+            "value" : "Binario (1 KiB = 1,024 bytes)"
           }
         },
         "fr" : {
@@ -3202,7 +3202,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elige una carpeta o un volumen para analizar"
+            "value" : "Elija una carpeta o un volumen para analizar"
           }
         },
         "fr" : {
@@ -3237,7 +3237,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Haz clic en un recuadro para seleccionarlo y doble clic para acercarlo. Con el mapa de árbol enfocado, las teclas de flecha mueven la selección y Retorno acerca."
+            "value" : "Haga clic en un recuadro para seleccionarlo y doble clic para acercarlo. Con el mapa de árbol enfocado, las teclas de flecha mueven la selección y Retorno acerca."
           }
         },
         "fr" : {
@@ -3447,7 +3447,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido leer"
+            "value" : "No se pudo leer"
           }
         },
         "fr" : {
@@ -3488,7 +3488,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido devolver “%1$@”: %2$@ Sigue en la Papelera."
+            "value" : "No se pudo devolver “%1$@”: %2$@ Sigue en la papelera."
           }
         },
         "fr" : {
@@ -3529,7 +3529,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido devolver “%1$@”: ya hay un ítem con ese nombre en “%2$@”. Sigue en la Papelera."
+            "value" : "No se pudo devolver “%1$@”: ya hay un elemento con ese nombre en “%2$@”. Sigue en la papelera."
           }
         },
         "fr" : {
@@ -3564,7 +3564,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido devolver “%@”: ya no está en la Papelera."
+            "value" : "No se pudo devolver “%@”: ya no está en la papelera."
           }
         },
         "fr" : {
@@ -3605,7 +3605,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido devolver “%1$@”: su carpeta “%2$@” ya no existe. Sigue en la Papelera."
+            "value" : "No se pudo devolver “%1$@”: su carpeta “%2$@” ya no existe. Sigue en la papelera."
           }
         },
         "fr" : {
@@ -3640,7 +3640,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido devolver “%@”: el volumen no está disponible. Sigue en la Papelera de ese volumen."
+            "value" : "No se pudo devolver “%@”: el volumen no está disponible. Sigue en la papelera de ese volumen."
           }
         },
         "fr" : {
@@ -3745,7 +3745,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Decimal (1 KB = 1000 bytes)"
+            "value" : "Decimal (1 KB = 1,000 bytes)"
           }
         },
         "fr" : {
@@ -3850,7 +3850,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Suelta una carpeta o un volumen"
+            "value" : "Suelte una carpeta o un volumen"
           }
         },
         "fr" : {
@@ -3885,7 +3885,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Suelta para analizar"
+            "value" : "Suelte para analizar"
           }
         },
         "fr" : {
@@ -4025,7 +4025,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cuando termine el análisis, aquí verás cada tipo de archivo, su color en el mapa de árbol y su porcentaje."
+            "value" : "Cuando termine el análisis, aquí verá cada tipo de archivo, su color en el mapa de árbol y su porcentaje."
           }
         },
         "fr" : {
@@ -4410,7 +4410,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajustes de Acceso total al disco…"
+            "value" : "Configuración de Acceso total al disco…"
           }
         },
         "fr" : {
@@ -4766,7 +4766,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "En la Papelera en esta sesión: %@"
+            "value" : "En la papelera en esta sesión: %@"
           }
         },
         "fr" : {
@@ -4871,7 +4871,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "En iCloud, sin descargar, cero bytes en este Mac"
+            "value" : "En iCloud, sin descargar, cero bytes en esta Mac"
           }
         },
         "fr" : {
@@ -4906,7 +4906,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "En iCloud, cero bytes en este Mac"
+            "value" : "En iCloud, cero bytes en esta Mac"
           }
         },
         "fr" : {
@@ -4976,7 +4976,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ítems"
+            "value" : "Elementos"
           }
         },
         "fr" : {
@@ -5361,7 +5361,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "MikeDirStat no ha podido leer esta carpeta, así que no la trasladará a la Papelera."
+            "value" : "MikeDirStat no pudo leer esta carpeta, así que no la moverá a la papelera."
           }
         },
         "fr" : {
@@ -5396,7 +5396,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "MikeDirStat se está ejecutando desde una imagen de disco u otra ubicación de solo lectura. macOS olvida el permiso de Acceso total al disco concedido a una copia que se ejecuta desde ahí. Sal de la app, arrastra MikeDirStat a la carpeta Aplicaciones y ábrela desde allí."
+            "value" : "MikeDirStat se está ejecutando desde una imagen de disco u otra ubicación de solo lectura. macOS olvida el permiso de Acceso total al disco concedido a una copia que se ejecuta desde ahí. Salga de la app, arrastre MikeDirStat a la carpeta Aplicaciones y ábrala desde allí."
           }
         },
         "fr" : {
@@ -5431,7 +5431,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "MikeDirStat solo lee tamaños y nombres. Nunca abre, sube ni modifica tus archivos, y nunca descarga archivos que solo están en iCloud. Tras dar el acceso, sal de MikeDirStat y vuelve a abrirlo."
+            "value" : "MikeDirStat solo lee tamaños y nombres. Nunca abre, sube ni modifica sus archivos, y nunca descarga archivos que solo están en iCloud. Tras dar el acceso, salga de MikeDirStat y vuelva a abrirlo."
           }
         },
         "fr" : {
@@ -5501,7 +5501,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mueve MikeDirStat a Aplicaciones antes de dar Acceso total al disco"
+            "value" : "Mueva MikeDirStat a Aplicaciones antes de dar Acceso total al disco"
           }
         },
         "fr" : {
@@ -5536,7 +5536,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trasladar a la Papelera"
+            "value" : "Mover a la papelera"
           }
         },
         "fr" : {
@@ -5571,7 +5571,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Traslado a la Papelera de “%@”"
+            "value" : "Mover “%@” a la papelera"
           }
         },
         "fr" : {
@@ -5606,7 +5606,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se ha trasladado “%@” a la Papelera."
+            "value" : "Se movió “%@” a la papelera."
           }
         },
         "fr" : {
@@ -5641,7 +5641,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trasladar ítems a la Papelera no libera espacio hasta que se vacía la Papelera. No se cuentan los ítems que no liberan nada (enlaces duros con otros enlaces, archivos que comparten bloques con copias). Si la carpeta analizada contiene la Papelera, su fila solo se actualiza tras Volver a analizar."
+            "value" : "Mover elementos a la papelera no libera espacio hasta que se vacía la papelera. No se cuentan los elementos que no liberan nada (enlaces duros con otros enlaces, archivos que comparten bloques con copias). Si la carpeta analizada contiene la papelera, su fila solo se actualiza tras Volver a analizar."
           }
         },
         "fr" : {
@@ -6026,7 +6026,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha liberado espacio: quedan otros enlaces a este archivo."
+            "value" : "No se liberó espacio: quedan otros enlaces a este archivo."
           }
         },
         "fr" : {
@@ -6061,7 +6061,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se han encontrado volúmenes"
+            "value" : "No se encontraron volúmenes"
           }
         },
         "fr" : {
@@ -6236,7 +6236,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nada en esta carpeta ocupa espacio. Usa la barra de ruta para alejar."
+            "value" : "Nada en esta carpeta ocupa espacio. Use la barra de ruta para alejar."
           }
         },
         "fr" : {
@@ -6306,7 +6306,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha encontrado nada en %@. Puede que se haya movido, cambiado de nombre o expulsado."
+            "value" : "No se encontró nada en %@. Puede que se haya movido, cambiado de nombre o expulsado."
           }
         },
         "fr" : {
@@ -6411,7 +6411,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Solo se han encontrado carpetas vacías"
+            "value" : "Solo se encontraron carpetas vacías"
           }
         },
         "fr" : {
@@ -6446,7 +6446,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abrir ajustes de Acceso total al disco"
+            "value" : "Abrir configuración de Acceso total al disco"
           }
         },
         "fr" : {
@@ -6481,7 +6481,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abrir Ajustes del Sistema"
+            "value" : "Abrir Configuración del Sistema"
           }
         },
         "fr" : {
@@ -6516,7 +6516,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre Ajustes del Sistema, Privacidad y seguridad, Acceso total al disco. El permiso se aplica al volver a abrir MikeDirStat."
+            "value" : "Abra Configuración del Sistema, Privacidad y seguridad, Acceso total al disco. El permiso se aplica al volver a abrir MikeDirStat."
           }
         },
         "fr" : {
@@ -6551,7 +6551,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abrir la Papelera"
+            "value" : "Abrir la papelera"
           }
         },
         "fr" : {
@@ -6586,7 +6586,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Opcional; puedes cambiarlo cuando quieras en Ajustes del Sistema."
+            "value" : "Opcional; puede cambiarlo cuando quiera en Configuración del Sistema."
           }
         },
         "fr" : {
@@ -6621,7 +6621,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Existen otros enlaces a este archivo fuera de la carpeta analizada; al vaciar la Papelera no se liberará su espacio."
+            "value" : "Existen otros enlaces a este archivo fuera de la carpeta analizada; al vaciar la papelera no se liberará su espacio."
           }
         },
         "fr" : {
@@ -6796,7 +6796,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elige un volumen o una carpeta para ver qué ocupa el espacio."
+            "value" : "Elija un volumen o una carpeta para ver qué ocupa el espacio."
           }
         },
         "fr" : {
@@ -6866,7 +6866,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se ha devuelto “%@”."
+            "value" : "Se devolvió “%@”."
           }
         },
         "fr" : {
@@ -6901,7 +6901,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vista Rápida"
+            "value" : "Vista rápida"
           }
         },
         "fr" : {
@@ -6936,7 +6936,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vista Rápida de %@"
+            "value" : "Vista rápida de %@"
           }
         },
         "fr" : {
@@ -7216,7 +7216,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mostrar en el Finder"
+            "value" : "Mostrar en Finder"
           }
         },
         "fr" : {
@@ -7234,7 +7234,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在 Finder 中显示"
+            "value" : "在访达中显示"
           }
         }
       }
@@ -7433,7 +7433,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El análisis ha tardado %@"
+            "value" : "El análisis tardó %@"
           }
         },
         "fr" : {
@@ -7696,7 +7696,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mira todas las carpetas con Acceso total al disco"
+            "value" : "Vea todas las carpetas con Acceso total al disco"
           }
         },
         "fr" : {
@@ -7731,7 +7731,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Descubre qué ocupa el espacio: un árbol de directorios en vivo, un mapa de árbol con efecto cojín y una lista de tipos de archivo."
+            "value" : "Descubra qué ocupa el espacio: un árbol de directorios en vivo, un mapa de árbol con efecto cojín y una lista de tipos de archivo."
           }
         },
         "fr" : {
@@ -7801,7 +7801,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Selecciona antes un ítem."
+            "value" : "Seleccione antes un elemento."
           }
         },
         "fr" : {
@@ -7906,7 +7906,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mostrar en la Papelera"
+            "value" : "Mostrar en la papelera"
           }
         },
         "fr" : {
@@ -8192,7 +8192,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Puede que falten en los resultados algunas carpetas protegidas, y macOS preguntará por cada una. Concede Acceso total al disco en Ajustes del Sistema, y luego sal de MikeDirStat y vuelve a abrirlo."
+            "value" : "Puede que falten en los resultados algunas carpetas protegidas, y macOS preguntará por cada una. Conceda Acceso total al disco en Configuración del Sistema, y luego salga de MikeDirStat y vuelva a abrirlo."
           }
         },
         "fr" : {
@@ -8577,7 +8577,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ese ítem ya no está"
+            "value" : "Ese elemento ya no está"
           }
         },
         "fr" : {
@@ -8612,7 +8612,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La Papelera no ha indicado adónde ha ido el ítem."
+            "value" : "La papelera no indicó adónde fue el elemento."
           }
         },
         "fr" : {
@@ -8682,7 +8682,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La diferencia es normal. Suele deberse a:\n• instantáneas locales de Time Machine y espacio purgable,\n• los demás volúmenes de este contenedor, incluido el espacio de intercambio (System/Volumes/VM),\n• carpetas que MikeDirStat no ha podido leer."
+            "value" : "La diferencia es normal. Suele deberse a:\n• instantáneas locales de Time Machine y espacio purgable,\n• los demás volúmenes de este contenedor, incluido el espacio de intercambio (System/Volumes/VM),\n• carpetas que MikeDirStat no pudo leer."
           }
         },
         "fr" : {
@@ -8752,7 +8752,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido completar la operación."
+            "value" : "No se pudo completar la operación."
           }
         },
         "fr" : {
@@ -8787,7 +8787,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El análisis ha terminado antes de listar esta carpeta."
+            "value" : "El análisis terminó antes de listar esta carpeta."
           }
         },
         "fr" : {
@@ -8822,7 +8822,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El análisis ha terminado antes de tiempo. Los tamaños marcados son mínimos."
+            "value" : "El análisis terminó antes de tiempo. Los tamaños marcados son mínimos."
           }
         },
         "fr" : {
@@ -8857,7 +8857,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El análisis ha terminado antes de tiempo. Los tamaños de las carpetas marcadas son mínimos."
+            "value" : "El análisis terminó antes de tiempo. Los tamaños de las carpetas marcadas son mínimos."
           }
         },
         "fr" : {
@@ -8892,7 +8892,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El análisis se ha detenido antes de leer esta carpeta. Usa la barra de ruta para alejar."
+            "value" : "El análisis se detuvo antes de leer esta carpeta. Use la barra de ruta para alejar."
           }
         },
         "fr" : {
@@ -8927,7 +8927,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La carpeta analizada ya no está. Vuelve a analizar o elige otra carpeta."
+            "value" : "La carpeta analizada ya no está. Vuelva a analizar o elija otra carpeta."
           }
         },
         "fr" : {
@@ -8962,7 +8962,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La propia carpeta analizada no se puede trasladar a la Papelera. Vuelve a analizar o elige otra carpeta."
+            "value" : "La propia carpeta analizada no se puede mover a la papelera. Vuelva a analizar o elija otra carpeta."
           }
         },
         "fr" : {
@@ -8997,7 +8997,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La carpeta analizada se ha movido o eliminado. Los tamaños marcados son mínimos."
+            "value" : "La carpeta analizada se movió o se eliminó. Los tamaños marcados son mínimos."
           }
         },
         "fr" : {
@@ -9172,7 +9172,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estas carpetas han devuelto un error al abrirlas, como un error de E/S."
+            "value" : "Estas carpetas devolvieron un error al abrirlas, como un error de E/S."
           }
         },
         "fr" : {
@@ -9207,7 +9207,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este archivo solo está en iCloud. Trasladarlo a la Papelera no libera espacio en este Mac y lo elimina de tus otros dispositivos."
+            "value" : "Este archivo solo está en iCloud. Moverlo a la papelera no libera espacio en esta Mac y lo elimina de sus otros dispositivos."
           }
         },
         "fr" : {
@@ -9242,7 +9242,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este sistema de archivos no ha indicado los tamaños asignados, así que se han estimado a partir de la longitud de los archivos redondeada al tamaño de bloque."
+            "value" : "Este sistema de archivos no indicó los tamaños asignados, así que se estimaron a partir de la longitud de los archivos redondeada al tamaño de bloque."
           }
         },
         "fr" : {
@@ -9312,7 +9312,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido leer esta carpeta: %@."
+            "value" : "No se pudo leer esta carpeta: %@."
           }
         },
         "fr" : {
@@ -9417,7 +9417,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta carpeta solo está en iCloud. No se ha descargado ni analizado."
+            "value" : "Esta carpeta solo está en iCloud. No se descargó ni se analizó."
           }
         },
         "fr" : {
@@ -9452,7 +9452,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta carpeta solo está en iCloud. Trasladarla a la Papelera no libera espacio en este Mac y la elimina de tus otros dispositivos."
+            "value" : "Esta carpeta solo está en iCloud. Moverla a la papelera no libera espacio en esta Mac y la elimina de sus otros dispositivos."
           }
         },
         "fr" : {
@@ -9487,7 +9487,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este es otro volumen. Mejor expúlsalo desde el Finder."
+            "value" : "Este es otro volumen. Expúlselo mejor en Finder."
           }
         },
         "fr" : {
@@ -9505,7 +9505,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "这是另一个宗卷。请改为在 Finder 中推出它。"
+            "value" : "这是另一个宗卷。请改为在访达中推出它。"
           }
         }
       }
@@ -9522,7 +9522,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este ítem ya está en la Papelera."
+            "value" : "Este elemento ya está en la papelera."
           }
         },
         "fr" : {
@@ -9557,7 +9557,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este ítem solo está en iCloud. Vista Rápida lo descargaría."
+            "value" : "Este elemento solo está en iCloud. Vista rápida lo descargaría."
           }
         },
         "fr" : {
@@ -9592,7 +9592,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este volumen no tiene Papelera. Elimina el ítem desde el Finder."
+            "value" : "Este volumen no tiene papelera. Elimine el elemento en Finder."
           }
         },
         "fr" : {
@@ -9610,7 +9610,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "此宗卷没有废纸篓。请在 Finder 中删除该项目。"
+            "value" : "此宗卷没有废纸篓。请在访达中删除该项目。"
           }
         }
       }
@@ -9942,7 +9942,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Usa la barra de ruta para alejar."
+            "value" : "Use la barra de ruta para alejar."
           }
         },
         "fr" : {
@@ -9977,7 +9977,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se ha desconectado el volumen. Los tamaños marcados son mínimos."
+            "value" : "Se desconectó el volumen. Los tamaños marcados son mínimos."
           }
         },
         "fr" : {
@@ -10047,7 +10047,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Espera a que termine la operación actual con la Papelera."
+            "value" : "Espere a que termine la operación actual con la papelera."
           }
         },
         "fr" : {
@@ -10537,7 +10537,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ahora mismo"
+            "value" : "justo ahora"
           }
         },
         "fr" : {
@@ -10607,7 +10607,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "macOS está protegiendo %@. Concede Acceso total al disco en Ajustes del Sistema y vuelve a intentarlo."
+            "value" : "macOS está protegiendo %@. Conceda Acceso total al disco en Configuración del Sistema y vuelva a intentarlo."
           }
         },
         "fr" : {
@@ -10642,7 +10642,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "macOS impide a las apps acceder a Mail, Mensajes, Safari, los datos de otras apps y carpetas similares si no concedes Acceso total al disco. Sin él, esas carpetas se cuentan como inaccesibles y los totales salen más bajos."
+            "value" : "macOS impide a las apps acceder a Mail, Mensajes, Safari, los datos de otras apps y carpetas similares si no concede Acceso total al disco. Sin él, esas carpetas se cuentan como inaccesibles y los totales salen más bajos."
           }
         },
         "fr" : {
@@ -10677,7 +10677,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La protección de privacidad de macOS ha bloqueado esta carpeta. Con Acceso total al disco, MikeDirStat podría leerla."
+            "value" : "La protección de privacidad de macOS bloqueó esta carpeta. Con Acceso total al disco, MikeDirStat podría leerla."
           }
         },
         "fr" : {
@@ -10712,7 +10712,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La protección de privacidad de macOS ha impedido el acceso de MikeDirStat. Con Acceso total al disco suele poder entrar."
+            "value" : "La protección de privacidad de macOS impidió el acceso de MikeDirStat. Con Acceso total al disco suele poder entrar."
           }
         },
         "fr" : {
@@ -10747,7 +10747,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La protección de privacidad de macOS ha impedido el acceso de MikeDirStat. Concede Acceso total al disco en Ajustes del Sistema, vuelve a abrir la app y vuelve a analizar."
+            "value" : "La protección de privacidad de macOS impidió el acceso de MikeDirStat. Conceda Acceso total al disco en Configuración del Sistema, vuelva a abrir la app y vuelva a analizar."
           }
         },
         "fr" : {
@@ -10817,7 +10817,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "o suelta una carpeta en cualquier parte de esta ventana"
+            "value" : "o suelte una carpeta en cualquier parte de esta ventana"
           }
         },
         "fr" : {
@@ -10957,7 +10957,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ítems más pequeños"
+            "value" : "elementos más pequeños"
           }
         },
         "fr" : {
@@ -11173,7 +11173,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha podido trasladar “%1$@” a la Papelera. %2$@"
+            "value" : "No se pudo mover “%1$@” a la papelera. %2$@"
           }
         },
         "fr" : {
@@ -11243,7 +11243,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“%@” ya no está en el disco. Se ha quitado de la lista."
+            "value" : "“%@” ya no está en el disco. Se quitó de la lista."
           }
         },
         "fr" : {
@@ -11278,7 +11278,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha trasladado “%@” a la Papelera: ahora es un archivo. Vuelve a analizar para actualizar la lista."
+            "value" : "No se movió “%@” a la papelera: ahora es un archivo. Vuelva a analizar para actualizar la lista."
           }
         },
         "fr" : {
@@ -11313,7 +11313,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se ha trasladado “%@” a la Papelera: ahora es una carpeta. Vuelve a analizar para actualizar la lista."
+            "value" : "No se movió “%@” a la papelera: ahora es una carpeta. Vuelva a analizar para actualizar la lista."
           }
         },
         "fr" : {

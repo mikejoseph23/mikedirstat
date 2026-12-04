@@ -202,7 +202,7 @@ app,Reset Zoom,,"Treemap action: menu item that shows the whole scan again.
 Treemap context menu item: shows the whole scan again.",Reset Zoom,重置缩放,needs_review,,dda1ffaa5e92-c9cdc967
 app,Restore Default,,Settings button under the treemap lighting slider: puts the slider back to its default.,Restore Default,恢复默认,needs_review,,2323aed9d026-ba2e93e7
 app,Reveal in Finder,,"Context menu item.
-File action: menu item and toolbar button.",Reveal in Finder,在 Finder 中显示,needs_review,,f701fb35d3a2-1280364b
+File action: menu item and toolbar button.",Reveal in Finder,在访达中显示,needs_review,,f701fb35d3a2-ded07da9
 app,Scan,,Verb. Default button of the Choose Folder panel.,Scan,扫描,needs_review,,3da8e54e729f-c2a291b6
 app,Scan %@,,Tooltip of a volume or recent folder on the start screen. Scan is a verb; %@ is a path.,Scan %@,扫描 %@,needs_review,,3aeccd5dfd8c-75f08106
 app,Scan (menu title),,Title of the Scan menu in the menu bar (noun): the menu with Rescan and Stop Scan.,Scan,扫描,needs_review,,7b578cbc59ce-c2a291b6
@@ -276,10 +276,10 @@ app,This folder is empty,,Title of the message shown when the chosen folder hold
 app,This folder is no longer here,,Treemap placeholder title: the zoomed folder was moved to the Trash.,This folder is no longer here,此文件夹已不在此处,needs_review,,9d041ffd69a5-d91abc8a
 app,This folder is only in iCloud. It was not downloaded or scanned.,,Tooltip on the name of a folder that is only in iCloud.,This folder is only in iCloud. It was not downloaded or scanned.,此文件夹仅存储在 iCloud 中，未下载也未扫描。,needs_review,,7c6bad465cf2-0659919f
 app,This folder is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.,,Tooltip on a disabled Move to Trash for a cloud-only folder.,This folder is only in iCloud. Moving it to the Trash frees no space on this Mac and deletes it from your other devices.,此文件夹仅存储在 iCloud 中。将它移到废纸篓不会释放这台 Mac 上的空间，还会将它从你的其他设备上删除。,needs_review,,072ff984de32-2e1c1ae9
-app,This is another volume. Eject it in Finder instead.,,Tooltip on a disabled Move to Trash for a mounted volume inside the scan.,This is another volume. Eject it in Finder instead.,这是另一个宗卷。请改为在 Finder 中推出它。,needs_review,,53cdc5bf94ff-2a80fa17
+app,This is another volume. Eject it in Finder instead.,,Tooltip on a disabled Move to Trash for a mounted volume inside the scan.,This is another volume. Eject it in Finder instead.,这是另一个宗卷。请改为在访达中推出它。,needs_review,,53cdc5bf94ff-d8c12a23
 app,This item is already in the Trash.,,Tooltip on a disabled Move to Trash for an item inside a Trash folder.,This item is already in the Trash.,此项目已在废纸篓中。,needs_review,,7d767a175222-5acda323
 app,This item is only in iCloud. Quick Look would download it.,,Tooltip on a disabled Quick Look for a cloud-only item.,This item is only in iCloud. Quick Look would download it.,此项目仅存储在 iCloud 中。快速查看会下载它。,needs_review,,4bbb46c02171-25d709de
-app,This volume has no Trash. Delete the item in Finder.,,Note after Move to Trash failed on a volume without a Trash (often a network share).,This volume has no Trash. Delete the item in Finder.,此宗卷没有废纸篓。请在 Finder 中删除该项目。,needs_review,,d2875a646951-8a9f3f8f
+app,This volume has no Trash. Delete the item in Finder.,,Note after Move to Trash failed on a volume without a Trash (often a network share).,This volume has no Trash. Delete the item in Finder.,此宗卷没有废纸篓。请在访达中删除该项目。,needs_review,,d2875a646951-f2b2e52c
 app,This volume is read-only.,,Tooltip on a disabled Move to Trash on a read-only volume.,This volume is read-only.,此宗卷为只读。,needs_review,,f0f955ee3fa9-36ff59c6
 app,TiB,,"Size unit: tebibyte (1,024 GiB, IEC label).",TiB,TiB,needs_review,,9920e59140cf-15c1ec43
 app,Tree,,Title of the tree's context menu (the folder tree pane).,Tree,目录树,needs_review,,a6d6e0b589d3-75bed270

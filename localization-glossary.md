@@ -12,13 +12,14 @@ First-party names stay as written in every language; inflect around them, never 
 | --- | --- |
 | MikeDirStat | The product name. |
 | macOS | Apple's operating system. |
-| Finder | The macOS file manager. Kept in Latin letters in every language, by the owner's decision (Apple's Simplified Chinese name is 访达). |
 | APFS | Apple File System. |
 | iCloud | Apple's cloud storage. |
 | Mac | The computer ("this Mac"). |
 | Time Machine | The macOS backup feature. |
 | Safari | Apple's browser. |
 | WinDirStat | The Windows app whose treemap style this app follows. |
+
+Finder (the macOS file manager) stays "Finder" in French, German, Spanish and Japanese, as Apple writes it there; Simplified Chinese uses Apple's name 访达. Each language's Terms table lists it.
 
 Also kept as-is: file extensions, file names and paths (such as System/Volumes/VM), the Unix command du, the names van Wijk and van de Wetering, and keyboard shortcut symbols (⌘N, ⇧⌘R, ⌘., Esc).
 
@@ -73,6 +74,7 @@ French. Apple's macOS wording wherever macOS has a name for the thing.
 | System Integrity Protection | Protection de l’intégrité du système | Apple's name. |
 | Quick Look | Coup d’œil | Apple's name. With a name: « Coup d’œil sur %@ ». |
 | Reveal in Finder | Afficher dans le Finder | |
+| Finder | Finder | Unchanged. Apple keeps the name in Latin letters here. |
 | Copy Path | Copier le chemin | |
 | Applications | Applications | The folder: « le dossier Applications ». |
 | Desktop | Bureau | |
@@ -140,6 +142,7 @@ German. Apple's macOS wording wherever macOS has a name for the thing.
 | System Integrity Protection | Systemintegritätsschutz | Apple's name. |
 | Quick Look | Übersicht | Apple's name. With a name: „Übersicht von %@“. |
 | Reveal in Finder | Im Finder zeigen | |
+| Finder | Finder | Unchanged. Apple keeps the name in Latin letters here. |
 | Copy Path | Pfad kopieren | |
 | Applications | Programme | The folder: „Ordner ‚Programme‘“ or „Programmordner“. |
 | Desktop | Schreibtisch | |
@@ -174,7 +177,7 @@ Typography and register: Sie; infinitive for buttons and menu items; „Anführu
 
 ## Terms (es)
 
-Spanish (Spain, as macOS ships it). Apple's macOS wording wherever macOS has a name for the thing.
+Spanish for Latin America (es-419), formal address (usted), as macOS ships it there. Apple's es-419 wording wherever macOS has a name for the thing. Decided 2026-12-03 for all the owner's products.
 
 | English | Spanish | Notes |
 | --- | --- | --- |
@@ -185,8 +188,8 @@ Spanish (Spain, as macOS ships it). Apple's macOS wording wherever macOS has a n
 | folder | carpeta | f. |
 | file | archivo | m. |
 | volume | volumen | m., plural «volúmenes». |
-| item | ítem | m., plural «ítems». Finder's word. |
-| Items | Ítems | Column title. |
+| item | elemento | m., plural «elementos». Finder's word. |
+| Items | Elementos | Column title. |
 | package | paquete | m. |
 | symbolic link | enlace simbólico | m. |
 | hard link | enlace duro | m. |
@@ -195,18 +198,20 @@ Spanish (Spain, as macOS ships it). Apple's macOS wording wherever macOS has a n
 | tree | árbol | m. The folder tree pane. |
 | tile | recuadro | m. One rectangle of the treemap. |
 | path bar | barra de ruta | f. |
-| Trash | Papelera | Capital P as in Finder: «la Papelera». |
-| Move to Trash | Trasladar a la Papelera | Finder's wording. |
-| Put back | devolver | Note after Undo: «Se ha devuelto …». |
+| Trash | papelera | Lowercase in running text as macOS writes it: «la papelera». |
+| Move to Trash | Mover a la papelera | Finder's wording. |
+| Put back | devolver | Note after Undo: «Se devolvió …». |
 | Undo | Deshacer | |
 | Redo | Rehacer | |
 | Quit | Salir | |
 | Full Disk Access | Acceso total al disco | Apple's name. |
-| System Settings | Ajustes del Sistema | Apple's name. |
+| System Settings | Configuración del Sistema | Apple's name. |
 | Privacy & Security | Privacidad y seguridad | Apple's name. |
 | System Integrity Protection | Protección de la integridad del sistema | Apple's name. |
-| Quick Look | Vista Rápida | Apple's name. With a name: «Vista Rápida de %@». |
-| Reveal in Finder | Mostrar en el Finder | |
+| Quick Look | Vista rápida | Apple's name. With a name: «Vista rápida de %@». |
+| Finder | Finder | Unchanged, with no article: «en Finder». |
+| Reveal in Finder | Mostrar en Finder | |
+| this Mac | esta Mac | Feminine: «esta Mac», «en esta Mac». |
 | Copy Path | Copiar ruta | |
 | Applications | Aplicaciones | The folder: «la carpeta Aplicaciones». |
 | Desktop | Escritorio | |
@@ -230,14 +235,15 @@ Spanish (Spain, as macOS ships it). Apple's macOS wording wherever macOS has a n
 | Modified | Modificación | Column title (fecha de modificación). |
 | Extension | Extensión | |
 | Zoom In / Zoom Out | Acercar / Alejar | |
-| Settings | Ajustes | |
+| just now | justo ahora | |
+| Settings | Configuración | |
 | lighting | iluminación | Flat = «Plana», Strong = «Intensa». |
 | Incomplete | Incompleto | |
 | only in iCloud | solo en iCloud | «not downloaded» = «sin descargar». |
 | permission | permiso | |
 | Grant Access | Dar acceso | |
 
-Typography and register: tú, as macOS does (never usted, never vosotros); infinitive for buttons and menu items; opening ¿ and ¡; “ ” quotes as macOS uses for item names (the quoted-name pattern stays “%@”); sentence case; a no-break space (U+00A0) between a number and %, so the percent pattern is «%@ %%» with U+00A0; «solo» without accent.
+Typography and register: usted (never tú, never vosotros): imperatives «elija», «haga clic», «salga», possessive «su», pronoun «le»; infinitive for buttons and menu items; opening ¿ and ¡; curly “ ” quotes for item names (the quoted-name pattern stays “%@”); sentence case; Latin American usage: simple past, not the present perfect («No se pudo abrir», «Se movió», never «No se ha podido», «Se ha movido»); «elemento», never «ítem»; no space between a number and %, so the percent pattern is «%@%%»; «solo» without accent; thousands with a comma as in the source («1,024 bytes»); «Retorno» for the Return key.
 
 ## Terms (ja)
 
@@ -274,6 +280,7 @@ Japanese. Apple's macOS wording wherever macOS has a name for the thing.
 | System Integrity Protection | システム整合性保護 | Apple's name. |
 | Quick Look | クイックルック | Apple's name. With a name: 「%@をクイックルック」. |
 | Reveal in Finder | Finderに表示 | |
+| Finder | Finder | Unchanged. Apple keeps the name in Latin letters here. |
 | Copy Path | パスをコピー | |
 | Applications | アプリケーション | The folder: 「アプリケーション」フォルダ. |
 | Desktop | デスクトップ | |
@@ -340,7 +347,8 @@ Chinese (Simplified). Apple's macOS wording wherever macOS has a name for the th
 | Privacy & Security | 隐私与安全性 | Apple's name. |
 | System Integrity Protection | 系统完整性保护 | Apple's name. |
 | Quick Look | 快速查看 | Apple's name. With a name: “快速查看%@”. |
-| Reveal in Finder | 在 Finder 中显示 | Finder stays in Latin letters (owner's rule), with a space on each side. |
+| Finder | 访达 | Apple's name. |
+| Reveal in Finder | 在访达中显示 | |
 | Copy Path | 拷贝路径 | Apple uses 拷贝 for Copy. |
 | Applications | 应用程序 | The folder: “应用程序”文件夹. |
 | Desktop | 桌面 | |
@@ -371,4 +379,4 @@ Chinese (Simplified). Apple's macOS wording wherever macOS has a name for the th
 | permission | 权限 | |
 | Grant Access | 授予访问权限 | |
 
-Typography and register: 你 (not 您), as current macOS does; full-width punctuation ，。！？：；and “ ” quotes (the quoted-name pattern stays “%@”); no 。 on buttons, menus, labels and column titles; a space between Chinese and Latin words or numbers (这台 Mac, 12 个项目, 1.5 GB), none next to full-width punctuation or a placeholder that holds a quoted name; percent pattern stays %@%%. Counts take no plural: give only the `other` form.
+Typography and register: 你 (not 您), as current macOS does; full-width punctuation ，。！？：；and “ ” quotes (the quoted-name pattern stays “%@”); no 。 on buttons, menus, labels and column titles; a space between Chinese and Latin words or numbers (这台 Mac, 12 个项目, 1.5 GB; no spaces around 访达 or other Chinese names), none next to full-width punctuation or a placeholder that holds a quoted name; percent pattern stays %@%%. Counts take no plural: give only the `other` form.
